@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, typecheck, test
+    name: Lint, typecheck, test, build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -28,6 +28,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Proves the web app still compiles for production on every change.
+      - run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
 
   secrets-scan:
     name: Secret scan (gitleaks)

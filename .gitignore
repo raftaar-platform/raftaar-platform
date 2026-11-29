@@ -3,6 +3,7 @@ node_modules/
 dist/
 coverage/
 .turbo/
+.next/
 *.tsbuildinfo
 
 # environment and secrets — NEVER commit these
