@@ -4,7 +4,7 @@ export interface Column<T> {
   readonly key: string;
   readonly label: string;
   readonly render: (row: T) => ReactNode;
-  readonly align?: "left" | "right";
+  readonly align?: "start" | "end";
 }
 
 /** A table on wide screens; each row becomes a card on phones (labels come from data-label). */
@@ -26,7 +26,7 @@ export function DataTable<T>({
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" style={{ textAlign: c.align ?? "left" }}>
+              <th key={c.key} scope="col" style={{ textAlign: c.align ?? "start" }}>
                 {c.label}
               </th>
             ))}
@@ -36,7 +36,7 @@ export function DataTable<T>({
           {rows.map((r) => (
             <tr key={rowKey(r)}>
               {columns.map((c) => (
-                <td key={c.key} data-label={c.label} style={{ textAlign: c.align ?? "left" }}>
+                <td key={c.key} data-label={c.label} style={{ textAlign: c.align ?? "start" }}>
                   {c.render(r)}
                 </td>
               ))}

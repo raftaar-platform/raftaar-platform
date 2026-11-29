@@ -7,10 +7,12 @@ export function Dialog({
   openLabel,
   title,
   children,
+  closeLabel = "Close",
 }: {
   readonly openLabel: string;
   readonly title: string;
   readonly children: ReactNode;
+  readonly closeLabel?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   return (
@@ -29,7 +31,7 @@ export function Dialog({
         <div className="rx-dialog__body">{children}</div>
         <form method="dialog" className="rx-dialog__actions">
           <button type="submit" className="rx-btn rx-btn--primary">
-            Close
+            {closeLabel}
           </button>
         </form>
       </dialog>
