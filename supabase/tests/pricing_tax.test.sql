@@ -22,7 +22,7 @@ begin
   -- 1. admin 1 drafts v1 with a general slab table and one route-specific rate
   perform set_config('request.jwt.claims', json_build_object('sub', u_adm1, 'role', 'authenticated')::text, true);
   insert into public.pricing_rule_sets (country_code, version, name, created_by)
-  values ('PK', 1, 'Pilot rates', u_adm1) returning id into v1;
+  values ('PK', 101, 'Pilot rates', u_adm1) returning id into v1;
   insert into public.pricing_rates (rule_set_id, service, weight_from_g, weight_to_g, base_minor,
       per_extra_kg_minor, cod_fee_bps, cod_fee_min_minor, insurance_bps)
   values (v1, 'intra_city', 0, 500, 20000, 0, 100, 3000, 50),
@@ -31,7 +31,7 @@ begin
       weight_from_g, weight_to_g, base_minor, cod_fee_bps, cod_fee_min_minor)
   values (v1, 'intra_city', isb_city, isb_city, 0, 500, 18000, 100, 3000);
   insert into public.pricing_rule_sets (country_code, version, name, created_by)
-  values ('PK', 99, 'Empty', u_adm1) returning id into empty_set;
+  values ('PK', 199, 'Empty', u_adm1) returning id into empty_set;
 
   failed := false;
   begin perform public.activate_rule_set(v1); exception when insufficient_privilege then failed := true; end;
@@ -141,7 +141,7 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', u_adm2, 'role', 'authenticated')::text, true);
   insert into public.pricing_rule_sets (country_code, version, name, created_by)
-  values ('PK', 2, 'New rates', u_adm2) returning id into v2;
+  values ('PK', 102, 'New rates', u_adm2) returning id into v2;
   insert into public.pricing_rates (rule_set_id, service, weight_from_g, weight_to_g, base_minor)
   values (v2, 'intra_city', 0, 1000, 21000);
   perform set_config('request.jwt.claims', json_build_object('sub', u_adm1, 'role', 'authenticated')::text, true);
@@ -161,7 +161,7 @@ begin
   q := private.quote('PK', 'intra_city', isb_city, isb_city, 400, 0, 0, v1);
   assert (q->>'delivery_fee_minor')::bigint = 18000, 'old quote reproducible from the retired set';
   select count(*) into n from public.parcels
-  where id = p1 and pricing_rule_set_id = v1 and delivery_fee_minor = 18000 and (price_breakdown->>'rule_set_version')::int = 1;
+  where id = p1 and pricing_rule_set_id = v1 and delivery_fee_minor = 18000 and (price_breakdown->>'rule_set_version')::int = 101;
   assert n = 1, 'booked parcel still carries v1 price';
   failed := false;
   begin update public.parcels set delivery_fee_minor = 21000 where id = p1; exception when check_violation then failed := true; end;
