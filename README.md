@@ -19,7 +19,18 @@ hub and gateway apps, rider app, finance, admin and public tracking.
 | Shared logic | `packages/domain` — state machine, money, AWB, rider wallet rules               |
 
 Specs live outside the repo (Product Specification Pack and Feature Flow Catalogue).
-Architecture decisions are recorded in [`docs/adr`](docs/adr).
+Architecture decisions are recorded in [`docs/adr`](docs/adr):
+
+| ADR                                                | Decision                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------- |
+| [0001](docs/adr/0001-stack-and-hosting.md)         | Supabase + Vercel, no separate server                         |
+| [0002](docs/adr/0002-notifications-email-first.md) | Email-first OTP and proof of delivery; WhatsApp and SMS later |
+| [0003](docs/adr/0003-progress-videos-remotion.md)  | Build-in-public progress videos with Remotion                 |
+| [0004](docs/adr/0004-urdu-voiceover-azure.md)      | Urdu voiceover for videos via Azure AI Speech                 |
+| [0005](docs/adr/0005-email-sender-brevo-pg-net.md) | Email delivery from the database via Brevo and pg_net         |
+| [0006](docs/adr/0006-web-app-first.md)             | One web app first (installable PWA); native apps later        |
+
+Environments (local, CI, preview, staging, production): [`docs/runbooks/environments.md`](docs/runbooks/environments.md).
 
 ## Layout
 
