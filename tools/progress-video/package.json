@@ -9,10 +9,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "props": "node --experimental-strip-types scripts/build-props.ts",
+    "voice": "node --experimental-strip-types scripts/voiceover.ts",
     "render": "remotion render src/index.ts ProgressUpdate out/progress.mp4 --props=out/props.json"
   },
   "dependencies": {
     "@remotion/cli": "4.0.547",
+    "@remotion/media-utils": "4.0.547",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.547"

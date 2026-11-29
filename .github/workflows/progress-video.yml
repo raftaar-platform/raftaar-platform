@@ -61,6 +61,16 @@ jobs:
           node --experimental-strip-types scripts/build-props.ts
           echo "skip=$(cat out/skip)" >> "$GITHUB_OUTPUT"
 
+      # Urdu narration (ADR 0004). Music only when the secret or the PR's
+      # "Voiceover:" line is missing. The key stays in GitHub secrets.
+      - name: Add Urdu voiceover
+        if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
+        working-directory: tools/progress-video
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: node --experimental-strip-types scripts/voiceover.ts
+
       - name: Render video
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
         working-directory: tools/progress-video

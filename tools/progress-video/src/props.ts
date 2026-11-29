@@ -16,6 +16,17 @@ export type ProgressProps = {
   /** Track from the founder's library and where its 16 s cut starts. */
   readonly musicFile: string;
   readonly musicStartSeconds: number;
+  /** First 2 s on screen: the reason to keep watching. */
+  readonly hook: string;
+  /** Last screen: one clear action for the viewer. */
+  readonly cta: string;
+  /** Urdu narration text (from the PR's "Voiceover:" line); empty = music only. */
+  readonly voiceoverText: string;
+  /** Rendered narration in public/, or null when no voice was generated. */
+  readonly voiceoverFile: string | null;
+  /** Platform progress shown as a bar; 0 total = hidden. */
+  readonly tasksDone: number;
+  readonly tasksTotal: number;
 };
 
 export interface MergedPullRequest {
@@ -169,19 +180,44 @@ export function publicHeadline(body: string): string | null {
   return m?.[1] ? sanitize(m[1], MAX_HEADLINE) : null;
 }
 
+const MAX_HOOK = 60;
+const MAX_CTA = 60;
+/** About 15 s of Urdu speech at a natural pace. */
+export const MAX_VOICEOVER = 240;
+
+function labelled(body: string, label: string, max: number): string | null {
+  const m = new RegExp(`^\\s*${label}:\\s*(.+)$`, "im").exec(publicSection(body));
+  return m?.[1] ? sanitize(m[1], max) : null;
+}
+
+export const publicHook = (body: string) => labelled(body, "Hook", MAX_HOOK);
+export const publicCta = (body: string) => labelled(body, "CTA", MAX_CTA);
+
+/** Narration is never cut mid-sentence: too long means no voice, so the PR gets fixed. */
+export function publicVoiceover(body: string): string {
+  const m = /^\s*Voiceover:\s*(.+)$/im.exec(publicSection(body));
+  const raw = m?.[1]?.trim() ?? "";
+  if (!raw || raw.length > MAX_VOICEOVER) return "";
+  return sanitize(raw, MAX_VOICEOVER + 1) ?? "";
+}
+
+export const defaultCta = (updateNumber: number) => `Follow for update #${updateNumber + 1}`;
+
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function buildProps(
   pr: MergedPullRequest,
   testsPassed: number,
   updateNumber: number,
+  progress: { done: number; total: number } = { done: 0, total: 0 },
 ): ProgressProps {
   const task = TASK_RE.exec(pr.title)?.[0] ?? TASK_RE.exec(pr.body)?.[0] ?? "Update";
   const date = new Date(pr.mergedAt);
+  const headline = capitalise(publicHeadline(pr.body) ?? headlineFrom(pr.title));
   return {
     updateNumber,
     taskId: task,
-    headline: capitalise(publicHeadline(pr.body) ?? headlineFrom(pr.title)),
+    headline,
     highlights: highlightsFrom(pr.body),
     testsPassed,
     dateLabel: date.toLocaleDateString("en-GB", {
@@ -191,5 +227,11 @@ export function buildProps(
     }),
     musicFile: musicFor(updateNumber).file,
     musicStartSeconds: musicFor(updateNumber).startSeconds,
+    hook: capitalise(publicHook(pr.body) ?? headline),
+    cta: publicCta(pr.body) ?? defaultCta(updateNumber),
+    voiceoverText: publicVoiceover(pr.body),
+    voiceoverFile: null,
+    tasksDone: Math.max(0, Math.trunc(progress.done)),
+    tasksTotal: Math.max(0, Math.trunc(progress.total)),
   };
 }

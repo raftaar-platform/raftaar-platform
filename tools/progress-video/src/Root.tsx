@@ -1,5 +1,6 @@
-import { Composition } from "remotion";
-import { DURATION, FPS, ProgressUpdate } from "./ProgressUpdate";
+import { getAudioDurationInSeconds } from "@remotion/media-utils";
+import { Composition, staticFile } from "remotion";
+import { DURATION, durationFor, FPS, ProgressUpdate } from "./ProgressUpdate";
 import type { ProgressProps } from "./props";
 
 const sample: ProgressProps = {
@@ -15,6 +16,12 @@ const sample: ProgressProps = {
   dateLabel: "29 Nov 2026",
   musicFile: "music/the-final-mile.mp3",
   musicStartSeconds: 0,
+  hook: "Where does your COD cash go?",
+  cta: "Follow for update #2",
+  voiceoverText: "",
+  voiceoverFile: null,
+  tasksDone: 12,
+  tasksTotal: 117,
 };
 
 export function Root() {
@@ -27,6 +34,11 @@ export function Root() {
       width={1080}
       height={1920}
       defaultProps={sample}
+      calculateMetadata={async ({ props }) => {
+        if (!props.voiceoverFile) return { durationInFrames: DURATION };
+        const seconds = await getAudioDurationInSeconds(staticFile(props.voiceoverFile));
+        return { durationInFrames: durationFor(seconds) };
+      }}
     />
   );
 }
