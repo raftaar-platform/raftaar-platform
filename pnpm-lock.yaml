@@ -63,6 +63,15 @@ importers:
 
   packages/domain: {}
 
+  packages/schemas:
+    dependencies:
+      '@raftaar/domain':
+        specifier: workspace:*
+        version: link:../domain
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/tokens: {}
 
   tools/progress-video:
