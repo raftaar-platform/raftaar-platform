@@ -1,0 +1,44 @@
+name: Database tests
+
+# Runs supabase/tests/*.test.sql against the project database. Each test file runs in a
+# transaction that always rolls back (it ends by raising ALL_TESTS_PASSED), so nothing is
+# ever written. A run passes only if that exact message is the error returned.
+
+on:
+  pull_request:
+    paths: ["supabase/**"]
+  push:
+    branches: [main]
+    paths: ["supabase/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Skip when not configured
+        if: env.SUPABASE_DB_URL == ''
+        run: echo "::warning::SUPABASE_DB_URL secret is not set — database tests skipped."
+      - name: Run SQL tests
+        if: env.SUPABASE_DB_URL != ''
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          status=0
+          for f in supabase/tests/*.test.sql; do
+            out=$(psql "$SUPABASE_DB_URL" -X -q -f "$f" 2>&1 || true)
+            if echo "$out" | grep -q "ALL_TESTS_PASSED"; then
+              echo "PASS $f"
+            else
+              echo "FAIL $f"; echo "$out"; status=1
+            fi
+          done
+          exit $status
