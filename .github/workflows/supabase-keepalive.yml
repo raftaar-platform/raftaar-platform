@@ -1,0 +1,29 @@
+name: Supabase keep-alive
+
+# The Supabase free plan pauses a project after 7 days without activity.
+# This runs a trivial query once a day from outside Supabase so the project stays
+# awake. It is NOT a backup — see nightly-backup.yml for that.
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 02:17 UTC daily (07:17 PKT)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Skip when not configured
+        if: env.SUPABASE_DB_URL == ''
+        run: echo "::warning::SUPABASE_DB_URL secret is not set — keep-alive skipped."
+      - name: Run a read-only query
+        if: env.SUPABASE_DB_URL != ''
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tAc "select now();"

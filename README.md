@@ -8,15 +8,15 @@ hub and gateway apps, rider app, finance, admin and public tracking.
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Language | TypeScript everywhere (strict) |
-| Monorepo | pnpm workspaces + Turborepo |
-| Web apps | React + Vite (planned under `apps/`) |
-| Rider app | Expo React Native with offline SQLite outbox (planned) |
-| Backend | Supabase: Postgres 17, RLS, triggers, Edge Functions (Deno/TS), pg_cron, queues |
-| Hosting | Vercel (web), Supabase (data + functions) |
-| Shared logic | `packages/domain` — state machine, money, AWB, rider wallet rules |
+| Layer        | Choice                                                                          |
+| ------------ | ------------------------------------------------------------------------------- |
+| Language     | TypeScript everywhere (strict)                                                  |
+| Monorepo     | pnpm workspaces + Turborepo                                                     |
+| Web apps     | React + Vite (planned under `apps/`)                                            |
+| Rider app    | Expo React Native with offline SQLite outbox (planned)                          |
+| Backend      | Supabase: Postgres 17, RLS, triggers, Edge Functions (Deno/TS), pg_cron, queues |
+| Hosting      | Vercel (web), Supabase (data + functions)                                       |
+| Shared logic | `packages/domain` — state machine, money, AWB, rider wallet rules               |
 
 Specs live outside the repo (Product Specification Pack and Feature Flow Catalogue).
 Architecture decisions are recorded in [`docs/adr`](docs/adr).
