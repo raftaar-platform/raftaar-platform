@@ -17,7 +17,13 @@ begin
   insert into public.sellers (business_name, status) values ('Shop B', 'active') returning id into s_b;
   insert into public.role_assignments (profile_id, role, seller_id) values (u_a, 'seller_owner', s_a), (u_b, 'seller_owner', s_b);
   insert into public.role_assignments (profile_id, role) values (u_fin, 'finance'), (u_fin2, 'finance');
-  insert into public.riders (profile_id, home_node_id, kind, active) values (u_rider, isb, 'employee', true);
+  insert into public.riders (profile_id, home_node_id, kind) values (u_rider, isb, 'employee');
+  -- T-073: riders need verified documents before they can be active
+  insert into public.rider_documents (rider_id, kind, file_path, expires_on, status, reviewed_by, reviewed_at)
+  select rd.profile_id, k, rd.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_fin, now()
+  from public.riders rd cross join lateral unnest(private.required_rider_docs(rd.vehicle)) k
+  where rd.profile_id = any(array[u_rider]);
+  update public.riders set active = true where profile_id = any(array[u_rider]);
 
   -- delivered prepaid parcel for seller A, buyer has email
   insert into public.parcels (country_code, seller_id, booked_via, service, origin_node_id, destination_node_id,

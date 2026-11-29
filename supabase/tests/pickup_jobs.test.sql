@@ -16,8 +16,14 @@ begin
     (u_r2, 'r2@example.test'), (u_r3, 'r3@example.test');
   insert into public.profiles (id, full_name) values
     (u_req, 'Requester'), (u_r1, 'Rider One'), (u_r2, 'Rider Two'), (u_r3, 'Rider Three');
-  insert into public.riders (profile_id, home_node_id, kind, active) values
-    (u_r1, isb, 'gig', true), (u_r2, isb, 'gig', true), (u_r3, isb, 'gig', true);
+  insert into public.riders (profile_id, home_node_id, kind) values
+    (u_r1, isb, 'gig'), (u_r2, isb, 'gig'), (u_r3, isb, 'gig');
+  -- T-073: riders need verified documents before they can be active
+  insert into public.rider_documents (rider_id, kind, file_path, expires_on, status, reviewed_by, reviewed_at)
+  select rd.profile_id, k, rd.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_req, now()
+  from public.riders rd cross join lateral unnest(private.required_rider_docs(rd.vehicle)) k
+  where rd.profile_id = any(array[u_r1, u_r2, u_r3]);
+  update public.riders set active = true where profile_id = any(array[u_r1, u_r2, u_r3]);
 
   -- offer below the 70% floor is rejected (official 200.00 -> floor 140.00)
   failed := false;

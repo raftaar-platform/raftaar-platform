@@ -12,6 +12,7 @@ import {
   DEFAULT_DISPATCH_CONFIG,
   formatAwb,
   PARCEL_STATES,
+  REQUIRED_RIDER_DOCS,
 } from "../src/index.js";
 
 const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "../../../supabase/migrations");
@@ -70,5 +71,15 @@ describe("TypeScript ↔ SQL parity", () => {
     const m = /values \('PK', (\d+), (\d+)\);/.exec(mc);
     expect(Number(m?.[1])).toBe(DEFAULT_CASH_LIMITS.PKR?.warnAt.amountMinor);
     expect(Number(m?.[2])).toBe(DEFAULT_CASH_LIMITS.PKR?.lockAt.amountMinor);
+  });
+
+  it("requires the same rider documents per vehicle as the database (T-073)", () => {
+    const file = readdirSync(migrationsDir).find((f) => f.endsWith("_rider_documents.sql"));
+    const sql = readFileSync(join(migrationsDir, file ?? ""), "utf8");
+    for (const [vehicle, kinds] of Object.entries(REQUIRED_RIDER_DOCS)) {
+      const m = new RegExp(`when '${vehicle}'\\s+then array\\[([^\\]]+)\\]`).exec(sql);
+      const fromSql = (m?.[1] ?? "").split(",").map((s) => s.trim().replace(/'/g, ""));
+      expect(fromSql, vehicle).toEqual([...kinds]);
+    }
   });
 });

@@ -27,5 +27,8 @@ missing from this table is a review blocker.
 | `submit_offline_events(device, events)`                            | Any signed-in user (rider app)                           | Max 500 per batch; stored once per client event id; content immutable afterwards                                          | T-024 |
 | `quote_price(service, origin, destination, weight, cod, declared)` | Any signed-in user                                       | Weight 1 g–100 kg; uses the country's ACTIVE rule set; returns the full breakdown with rule-set version                   | T-025 |
 | `activate_rule_set(rule_set, effective_from)`                      | Admin, super admin                                       | Role check; set is DRAFT and not empty; caller is not the creator (maker-checker); retires the previous set; audited      | T-025 |
+| `submit_rider_document(kind, file_path, last4, expires_on)`        | The rider (own documents only)                           | Caller is a rider; file in own folder; CNIC and licence need a future expiry; replaces an earlier pending upload; audited | T-073 |
+| `review_rider_document(document, approve, reason)`                 | Admin, manager of the rider's home hub                   | Never the rider; document PENDING; rejection needs a reason; not expired; audited; rider notified by email                | T-073 |
+| `set_rider_active(rider, active)`                                  | Admin, manager of the rider's home hub                   | Never the rider; activation passes the documents gate (all documents for the vehicle verified and valid); audited         | T-073 |
 
 Helpers in the `private` schema are not exposed through the API.

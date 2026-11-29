@@ -21,7 +21,13 @@ begin
   select u, 'Money Person ' || i
   from unnest(array[u_seller, u_rider, u_hub, u_fin1, u_fin2]) with ordinality t(u, i);
   insert into public.sellers (business_name, status) values ('Shop M', 'active') returning id into s_id;
-  insert into public.riders (profile_id, home_node_id, kind, active) values (u_rider, isb, 'employee', true);
+  insert into public.riders (profile_id, home_node_id, kind) values (u_rider, isb, 'employee');
+  -- T-073: riders need verified documents before they can be active
+  insert into public.rider_documents (rider_id, kind, file_path, expires_on, status, reviewed_by, reviewed_at)
+  select rd.profile_id, k, rd.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_hub, now()
+  from public.riders rd cross join lateral unnest(private.required_rider_docs(rd.vehicle)) k
+  where rd.profile_id = any(array[u_rider]);
+  update public.riders set active = true where profile_id = any(array[u_rider]);
   insert into public.role_assignments (profile_id, role, seller_id) values (u_seller, 'seller_owner', s_id);
   insert into public.role_assignments (profile_id, role, node_id) values (u_hub, 'hub_staff', isb);
   insert into public.role_assignments (profile_id, role) values (u_fin1, 'finance'), (u_fin2, 'finance');

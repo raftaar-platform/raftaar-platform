@@ -19,9 +19,15 @@ begin
   insert into public.profiles (id, full_name)
   select u, 'Person ' || i
   from unnest(array[u_req, near, mid, far, out_r, off_r, stale, bike]) with ordinality t(u, i);
-  insert into public.riders (profile_id, home_node_id, kind, active, vehicle)
-  select u, isb, 'gig', true, case when u = bike then 'bicycle' else 'motorcycle' end
+  insert into public.riders (profile_id, home_node_id, kind, vehicle)
+  select u, isb, 'gig', case when u = bike then 'bicycle' else 'motorcycle' end
   from unnest(array[near, mid, far, out_r, off_r, stale, bike]) u;
+  -- T-073: riders need verified documents before they can be active
+  insert into public.rider_documents (rider_id, kind, file_path, expires_on, status, reviewed_by, reviewed_at)
+  select rd.profile_id, k, rd.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_req, now()
+  from public.riders rd cross join lateral unnest(private.required_rider_docs(rd.vehicle)) k
+  where rd.profile_id = any(array[near, mid, far, out_r, off_r, stale, bike]);
+  update public.riders set active = true where profile_id = any(array[near, mid, far, out_r, off_r, stale, bike]);
 
   -- positions: km north of the pickup (1 km = 1/111.2 degree latitude)
   insert into public.rider_presence (rider_id, online, lat, lng, recorded_at) values
