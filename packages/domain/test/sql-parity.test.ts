@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   allowedNextStates,
+  DEFAULT_CASH_LIMITS,
   DEFAULT_DISPATCH_CONFIG,
   formatAwb,
   PARCEL_STATES,
@@ -61,5 +62,13 @@ describe("TypeScript ↔ SQL parity", () => {
     expect(def("round_seconds")).toBe(DEFAULT_DISPATCH_CONFIG.roundSeconds);
     expect(def("nearest_first_rounds")).toBe(DEFAULT_DISPATCH_CONFIG.nearestFirstRounds);
     expect(def("max_open_jobs")).toBe(DEFAULT_DISPATCH_CONFIG.maxOpenJobs);
+  });
+
+  it("uses the same rider cash limits as money_settings (BR-02)", () => {
+    const file = readdirSync(migrationsDir).find((f) => f.endsWith("_money_core.sql"));
+    const mc = readFileSync(join(migrationsDir, file ?? ""), "utf8");
+    const m = /values \('PK', (\d+), (\d+)\);/.exec(mc);
+    expect(Number(m?.[1])).toBe(DEFAULT_CASH_LIMITS.PKR?.warnAt.amountMinor);
+    expect(Number(m?.[2])).toBe(DEFAULT_CASH_LIMITS.PKR?.lockAt.amountMinor);
   });
 });

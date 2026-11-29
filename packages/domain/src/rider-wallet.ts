@@ -26,3 +26,8 @@ export function riderCashStatus(cashInHand: Money, limits?: CashLimits): CashSta
   if (compare(cashInHand, l.warnAt) >= 0) return "WARN";
   return "OK";
 }
+
+/** BR-02: a locked rider gets no cash-on-delivery jobs until cash is deposited. */
+export function canTakeCodJob(cashInHand: Money, limits?: CashLimits): boolean {
+  return riderCashStatus(cashInHand, limits) !== "LOCKED";
+}
