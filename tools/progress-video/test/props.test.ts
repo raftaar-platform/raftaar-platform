@@ -1,5 +1,15 @@
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { buildProps, headlineFrom, highlightsFrom, sanitize } from "../src/props.js";
+import {
+  buildProps,
+  headlineFrom,
+  highlightsFrom,
+  MUSIC_LIBRARY,
+  musicFor,
+  sanitize,
+} from "../src/props.js";
 
 describe("public copy is safe", () => {
   it("drops lines that mention secrets, schema or security internals", () => {
@@ -78,5 +88,29 @@ describe("headline and highlights", () => {
       testsPassed: 120,
       dateLabel: "29 Nov 2026",
     });
+  });
+});
+
+describe("music", () => {
+  it("never uses the same track twice in a row", () => {
+    for (let u = 1; u < 40; u++) expect(musicFor(u).file).not.toBe(musicFor(u + 1).file);
+  });
+
+  it("uses every track within one cycle", () => {
+    const files = new Set(MUSIC_LIBRARY.map((_, i) => musicFor(i + 1).file));
+    expect(files.size).toBe(MUSIC_LIBRARY.length);
+  });
+
+  it("keeps every cut inside its track", () => {
+    for (const t of MUSIC_LIBRARY)
+      for (const s of t.starts) expect(s + 16.5).toBeLessThanOrEqual(t.durationSeconds);
+  });
+
+  it("every library file exists", () => {
+    for (const t of MUSIC_LIBRARY) {
+      expect(existsSync(join(dirname(fileURLToPath(import.meta.url)), "../public", t.file))).toBe(
+        true,
+      );
+    }
   });
 });
