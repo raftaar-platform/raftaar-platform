@@ -1,0 +1,79 @@
+name: Progress video
+
+# Build in public (Spec 8.2): after a pull request is merged into main, render a short
+# vertical video from the PR's "## Public update" section. PRs without that section
+# (e.g. dependency bumps) are skipped. The video is stored as an artifact for review;
+# posting to YouTube / Instagram goes through the founders' Make.com scenario once
+# MAKE_VIDEO_WEBHOOK is configured, and always waits for a founder's approval there.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Find the merged pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" > /tmp/prs.json
+          number=$(jq -r '.[0].number // empty' /tmp/prs.json)
+          if [ -z "$number" ]; then echo "found=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          jq -r '.[0].body // ""' /tmp/prs.json > /tmp/pr_body.md
+          {
+            echo "found=true"
+            echo "number=$number"
+            echo "title=$(jq -r '.[0].title' /tmp/prs.json)"
+            echo "merged_at=$(jq -r '.[0].merged_at // .[0].updated_at' /tmp/prs.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build video copy
+        id: props
+        if: steps.pr.outputs.found == 'true'
+        working-directory: tools/progress-video
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_TITLE: ${{ steps.pr.outputs.title }}
+          PR_MERGED_AT: ${{ steps.pr.outputs.merged_at }}
+          PR_BODY_FILE: /tmp/pr_body.md
+          UPDATE_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          node --experimental-strip-types scripts/build-props.ts
+          echo "skip=$(cat out/skip)" >> "$GITHUB_OUTPUT"
+
+      - name: Render video
+        if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
+        working-directory: tools/progress-video
+        run: |
+          npx remotion render src/index.ts ProgressUpdate out/progress.mp4 \
+            --props=out/props.json --browser-executable="$(command -v google-chrome)"
+
+      - name: Store video for review
+        if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: progress-video-pr-${{ steps.pr.outputs.number }}
+          path: |
+            tools/progress-video/out/progress.mp4
+            tools/progress-video/out/props.json
+          retention-days: 30
