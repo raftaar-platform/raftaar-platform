@@ -1,5 +1,7 @@
 version: 2
 updates:
+  # Minor and patch updates only. Major upgrades (TypeScript, ESLint, Vitest, Node types)
+  # change behaviour and are done as planned tasks with their own tests.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -8,6 +10,10 @@ updates:
     groups:
       dev-tooling:
         dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
