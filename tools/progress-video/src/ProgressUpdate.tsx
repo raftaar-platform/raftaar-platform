@@ -1,10 +1,12 @@
 import type { CSSProperties } from "react";
 import {
   AbsoluteFill,
+  Audio,
   interpolate,
   Sequence,
   spring,
   useCurrentFrame,
+  staticFile,
   useVideoConfig,
 } from "remotion";
 import type { ProgressProps } from "./props";
@@ -198,6 +200,16 @@ export function ProgressUpdate(props: ProgressProps) {
   };
   return (
     <AbsoluteFill>
+      <Audio
+        src={staticFile("music/the-final-mile.mp3")}
+        startFrom={Math.round(props.musicStartSeconds * FPS)}
+        volume={(f) =>
+          interpolate(f, [0, 15, DURATION - 45, DURATION - 1], [0, 0.8, 0.8, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })
+        }
+      />
       <Sequence {...seq(SCENES.intro)}>
         <Intro updateNumber={props.updateNumber} dateLabel={props.dateLabel} />
       </Sequence>

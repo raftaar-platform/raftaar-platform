@@ -13,6 +13,8 @@ export type ProgressProps = {
   readonly highlights: readonly string[];
   readonly testsPassed: number;
   readonly dateLabel: string;
+  /** Where in the founder's track this video's music starts (seconds). */
+  readonly musicStartSeconds: number;
 };
 
 export interface MergedPullRequest {
@@ -64,6 +66,20 @@ export function sanitize(line: string, max: number): string | null {
   if (BLOCKED.some((re) => re.test(s))) return null;
   if (s.length > max) s = s.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
   return s;
+}
+
+/**
+ * Sections of "The Final Mile" (founder's custom track, 2:53) that suit a 16 s cut:
+ * the calm opening build and the two high-energy stretches. Videos rotate through
+ * them so consecutive posts don't sound the same.
+ */
+export const MUSIC_STARTS_SECONDS = [0, 50, 115, 60, 125, 135] as const;
+
+export function musicStartFor(updateNumber: number): number {
+  const i =
+    ((Math.trunc(updateNumber) % MUSIC_STARTS_SECONDS.length) + MUSIC_STARTS_SECONDS.length) %
+    MUSIC_STARTS_SECONDS.length;
+  return MUSIC_STARTS_SECONDS[i] ?? 0;
 }
 
 const TASK_RE = /\bT-(\d{3})\b/;
@@ -126,5 +142,6 @@ export function buildProps(
       month: "short",
       year: "numeric",
     }),
+    musicStartSeconds: musicStartFor(updateNumber),
   };
 }

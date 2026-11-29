@@ -13,6 +13,7 @@ const sample: ProgressProps = {
   ],
   testsPassed: 120,
   dateLabel: "29 Nov 2026",
+  musicStartSeconds: 0,
 };
 
 export function Root() {

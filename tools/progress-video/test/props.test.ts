@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildProps, headlineFrom, highlightsFrom, sanitize } from "../src/props.js";
+import {
+  buildProps,
+  headlineFrom,
+  highlightsFrom,
+  MUSIC_STARTS_SECONDS,
+  musicStartFor,
+  sanitize,
+} from "../src/props.js";
 
 describe("public copy is safe", () => {
   it("drops lines that mention secrets, schema or security internals", () => {
@@ -78,5 +85,17 @@ describe("headline and highlights", () => {
       testsPassed: 120,
       dateLabel: "29 Nov 2026",
     });
+  });
+});
+
+describe("music", () => {
+  it("rotates through the track sections so consecutive videos differ", () => {
+    const starts = [1, 2, 3, 4, 5, 6].map(musicStartFor);
+    expect(new Set(starts).size).toBe(MUSIC_STARTS_SECONDS.length);
+    expect(musicStartFor(7)).toBe(musicStartFor(1));
+  });
+
+  it("keeps every cut inside the 173 s track", () => {
+    for (const s of MUSIC_STARTS_SECONDS) expect(s + 16.5).toBeLessThan(167);
   });
 });
