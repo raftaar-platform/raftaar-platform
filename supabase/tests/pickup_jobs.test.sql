@@ -57,9 +57,9 @@ begin
   assert r.expires_at > now(), 'expiry set';
 
   -- broadcast offer to riders 1 and 2 (rider 3 not offered)
-  insert into public.job_offers (request_id, rider_id, wave, exclusive, distance_m, rider_earning_minor, expires_at)
-  values (req, u_r1, 1, false, 500, 11900, now() + interval '2 minutes'),
-         (req, u_r2, 1, false, 1200, 11900, now() + interval '2 minutes');
+  insert into public.job_offers (request_id, rider_id, wave, exclusive, radius_m, distance_m, rider_earning_minor, expires_at)
+  values (req, u_r1, 1, false, 3000, 500, 11900, now() + interval '2 minutes'),
+         (req, u_r2, 1, false, 3000, 1200, 11900, now() + interval '2 minutes');
 
   execute 'set local role authenticated';
 
@@ -113,12 +113,12 @@ begin
   values ('PK', u_req, 'House 9, F-7', 33.7200, 73.0600, 'Shop 3, I-8', isb_city, 500,
       'OFFICIAL', 25000)
   returning id into req2;
-  insert into public.job_offers (request_id, rider_id, wave, exclusive, distance_m, rider_earning_minor, expires_at)
-  values (req2, u_r3, 1, true, 300, 21250, now() + interval '30 seconds');
+  insert into public.job_offers (request_id, rider_id, wave, exclusive, radius_m, distance_m, rider_earning_minor, expires_at)
+  values (req2, u_r3, 1, true, 3000, 300, 21250, now() + interval '30 seconds');
 
   -- expired offer cannot be accepted
-  insert into public.job_offers (request_id, rider_id, wave, exclusive, distance_m, rider_earning_minor, expires_at)
-  values (req2, u_r2, 2, true, 900, 21250, now() - interval '1 second');
+  insert into public.job_offers (request_id, rider_id, wave, exclusive, radius_m, distance_m, rider_earning_minor, expires_at)
+  values (req2, u_r2, 2, true, 3000, 900, 21250, now() - interval '1 second');
 
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated')::text, true);
