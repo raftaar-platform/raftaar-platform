@@ -20,9 +20,9 @@ begin
     (u_r1, isb, 'gig'), (u_r2, isb, 'gig'), (u_r3, isb, 'gig');
   -- T-073: riders need verified documents before they can be active
   insert into public.rider_documents (rider_id, kind, file_path, expires_on, status, reviewed_by, reviewed_at)
-  select r.profile_id, k, r.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_req, now()
-  from public.riders r cross join lateral unnest(private.required_rider_docs(r.vehicle)) k
-  where r.profile_id = any(array[u_r1, u_r2, u_r3]);
+  select rd.profile_id, k, rd.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_req, now()
+  from public.riders rd cross join lateral unnest(private.required_rider_docs(rd.vehicle)) k
+  where rd.profile_id = any(array[u_r1, u_r2, u_r3]);
   update public.riders set active = true where profile_id = any(array[u_r1, u_r2, u_r3]);
 
   -- offer below the 70% floor is rejected (official 200.00 -> floor 140.00)

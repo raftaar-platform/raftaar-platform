@@ -24,9 +24,9 @@ begin
   from unnest(array[near, mid, far, out_r, off_r, stale, bike]) u;
   -- T-073: riders need verified documents before they can be active
   insert into public.rider_documents (rider_id, kind, file_path, expires_on, status, reviewed_by, reviewed_at)
-  select r.profile_id, k, r.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_req, now()
-  from public.riders r cross join lateral unnest(private.required_rider_docs(r.vehicle)) k
-  where r.profile_id = any(array[near, mid, far, out_r, off_r, stale, bike]);
+  select rd.profile_id, k, rd.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_req, now()
+  from public.riders rd cross join lateral unnest(private.required_rider_docs(rd.vehicle)) k
+  where rd.profile_id = any(array[near, mid, far, out_r, off_r, stale, bike]);
   update public.riders set active = true where profile_id = any(array[near, mid, far, out_r, off_r, stale, bike]);
 
   -- positions: km north of the pickup (1 km = 1/111.2 degree latitude)
