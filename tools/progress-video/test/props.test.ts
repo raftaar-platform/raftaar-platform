@@ -1,10 +1,13 @@
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   buildProps,
   headlineFrom,
   highlightsFrom,
-  MUSIC_STARTS_SECONDS,
-  musicStartFor,
+  MUSIC_LIBRARY,
+  musicFor,
   sanitize,
 } from "../src/props.js";
 
@@ -89,13 +92,25 @@ describe("headline and highlights", () => {
 });
 
 describe("music", () => {
-  it("rotates through the track sections so consecutive videos differ", () => {
-    const starts = [1, 2, 3, 4, 5, 6].map(musicStartFor);
-    expect(new Set(starts).size).toBe(MUSIC_STARTS_SECONDS.length);
-    expect(musicStartFor(7)).toBe(musicStartFor(1));
+  it("never uses the same track twice in a row", () => {
+    for (let u = 1; u < 40; u++) expect(musicFor(u).file).not.toBe(musicFor(u + 1).file);
   });
 
-  it("keeps every cut inside the 173 s track", () => {
-    for (const s of MUSIC_STARTS_SECONDS) expect(s + 16.5).toBeLessThan(167);
+  it("uses every track within one cycle", () => {
+    const files = new Set(MUSIC_LIBRARY.map((_, i) => musicFor(i + 1).file));
+    expect(files.size).toBe(MUSIC_LIBRARY.length);
+  });
+
+  it("keeps every cut inside its track", () => {
+    for (const t of MUSIC_LIBRARY)
+      for (const s of t.starts) expect(s + 16.5).toBeLessThanOrEqual(t.durationSeconds);
+  });
+
+  it("every library file exists", () => {
+    for (const t of MUSIC_LIBRARY) {
+      expect(existsSync(join(dirname(fileURLToPath(import.meta.url)), "../public", t.file))).toBe(
+        true,
+      );
+    }
   });
 });

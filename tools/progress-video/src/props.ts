@@ -13,7 +13,8 @@ export type ProgressProps = {
   readonly highlights: readonly string[];
   readonly testsPassed: number;
   readonly dateLabel: string;
-  /** Where in the founder's track this video's music starts (seconds). */
+  /** Track from the founder's library and where its 16 s cut starts. */
+  readonly musicFile: string;
   readonly musicStartSeconds: number;
 };
 
@@ -69,17 +70,63 @@ export function sanitize(line: string, max: number): string | null {
 }
 
 /**
- * Sections of "The Final Mile" (founder's custom track, 2:53) that suit a 16 s cut:
- * the calm opening build and the two high-energy stretches. Videos rotate through
- * them so consecutive posts don't sound the same.
+ * The founder's music library (tools/progress-video/public/music). For each track we
+ * keep the sections that suit a 16 s cut, found by loudness analysis: the calm build
+ * near the start and the high-energy stretches.
  */
-export const MUSIC_STARTS_SECONDS = [0, 50, 115, 60, 125, 135] as const;
+export interface MusicTrack {
+  readonly file: string;
+  readonly title: string;
+  readonly durationSeconds: number;
+  readonly starts: readonly number[];
+}
 
-export function musicStartFor(updateNumber: number): number {
-  const i =
-    ((Math.trunc(updateNumber) % MUSIC_STARTS_SECONDS.length) + MUSIC_STARTS_SECONDS.length) %
-    MUSIC_STARTS_SECONDS.length;
-  return MUSIC_STARTS_SECONDS[i] ?? 0;
+export const MUSIC_LIBRARY: readonly MusicTrack[] = [
+  {
+    file: "music/the-final-mile.mp3",
+    title: "The Final Mile",
+    durationSeconds: 173.7,
+    starts: [0, 50, 115, 135],
+  },
+  {
+    file: "music/manzil-qareeb-hai.mp3",
+    title: "Manzil Qareeb Hai",
+    durationSeconds: 178.4,
+    starts: [45, 130, 55, 140],
+  },
+  {
+    file: "music/raftaar-theme.mp3",
+    title: "Raftaar Theme",
+    durationSeconds: 170.1,
+    starts: [25, 125, 65, 30],
+  },
+  {
+    file: "music/sar-aankhon-par.mp3",
+    title: "Sar Aankhon Par",
+    durationSeconds: 160.3,
+    starts: [90, 40, 100, 10],
+  },
+  {
+    file: "music/sirf-hum-aur-aap.mp3",
+    title: "Sirf Hum Aur Aap",
+    durationSeconds: 176.8,
+    starts: [105, 30, 120, 35],
+  },
+  { file: "music/short-jingle.mp3", title: "Short Jingle", durationSeconds: 30.2, starts: [0, 13] },
+];
+
+export interface MusicChoice {
+  readonly file: string;
+  readonly startSeconds: number;
+}
+
+/** Round-robin over tracks, then over each track's sections, so consecutive videos differ. */
+export function musicFor(updateNumber: number): MusicChoice {
+  const n = Math.max(0, Math.trunc(updateNumber) - 1);
+  const track = MUSIC_LIBRARY[n % MUSIC_LIBRARY.length] ?? MUSIC_LIBRARY[0];
+  if (!track) return { file: "music/the-final-mile.mp3", startSeconds: 0 };
+  const round = Math.floor(n / MUSIC_LIBRARY.length);
+  return { file: track.file, startSeconds: track.starts[round % track.starts.length] ?? 0 };
 }
 
 const TASK_RE = /\bT-(\d{3})\b/;
@@ -142,6 +189,7 @@ export function buildProps(
       month: "short",
       year: "numeric",
     }),
-    musicStartSeconds: musicStartFor(updateNumber),
+    musicFile: musicFor(updateNumber).file,
+    musicStartSeconds: musicFor(updateNumber).startSeconds,
   };
 }
