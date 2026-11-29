@@ -16,3 +16,10 @@ T-0xx — <title> (link the task-sheet row and the FL flow)
 - [ ] New dependencies are pinned and justified below
 
 ## Dependencies added (if any)
+
+## Public update
+
+<!-- Used in the build-in-public video. Plain words for customers; no code, file names,
+     database or security details. Leave empty to skip the bullets. -->
+
+## Headline:

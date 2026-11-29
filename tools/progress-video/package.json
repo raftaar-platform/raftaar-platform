@@ -1,0 +1,23 @@
+{
+  "name": "@raftaar/progress-video",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "Renders short build-in-public progress videos from merged pull requests.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "props": "node --experimental-strip-types scripts/build-props.ts",
+    "render": "remotion render src/index.ts ProgressUpdate out/progress.mp4 --props=out/props.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3"
+  }
+}
