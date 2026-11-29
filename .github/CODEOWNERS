@@ -1,0 +1,5 @@
+# Every change needs a founder's approval at review time.
+# Replace with the founders' GitHub usernames once confirmed.
+*                       @raftaar-platform/founders
+/supabase/              @raftaar-platform/founders
+/.github/               @raftaar-platform/founders

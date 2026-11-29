@@ -1,0 +1,61 @@
+name: Nightly encrypted backup
+
+# Dumps the Supabase database every night and encrypts it with `age` before it ever
+# touches disk outside the runner's memory-backed temp dir. Only the PUBLIC key lives
+# in GitHub; the private key is held offline by the founders. Without it the backup
+# cannot be read — not by GitHub, not by anyone with repo access.
+#
+# Restore runbook: docs/runbooks/restore-backup.md
+
+on:
+  schedule:
+    - cron: "41 21 * * *" # 21:41 UTC = 02:41 PKT, lowest traffic
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Skip when not configured
+        if: env.SUPABASE_DB_URL == '' || env.AGE_RECIPIENT == ''
+        run: echo "::warning::SUPABASE_DB_URL secret or BACKUP_AGE_RECIPIENT variable missing — backup skipped."
+
+      - name: Install pg_dump 17 and age
+        if: env.SUPABASE_DB_URL != '' && env.AGE_RECIPIENT != ''
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 age >/dev/null
+
+      - name: Dump and encrypt
+        if: env.SUPABASE_DB_URL != '' && env.AGE_RECIPIENT != ''
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          mkdir -p out
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+              --format=custom --no-owner --no-privileges \
+              --schema=public --schema=auth --schema=storage \
+            | age -r "$AGE_RECIPIENT" -o "out/raftaar-db-$stamp.dump.age"
+          ls -lh out
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+
+      - name: Store encrypted backup
+        if: env.SUPABASE_DB_URL != '' && env.AGE_RECIPIENT != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: raftaar-db-${{ env.STAMP }}
+          path: out/*.age
+          retention-days: 30
+          if-no-files-found: error
