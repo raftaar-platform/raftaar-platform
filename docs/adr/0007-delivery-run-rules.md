@@ -16,7 +16,7 @@
 
 Nothing above is removed or rewritten. The new rules are added on top.
 
-## New rules (proposed)
+## New rules
 
 1. **COD cash cap (decided).** A rider gets no more COD parcels once the COD cash in hand reaches **Rs 30,000**, until it is deposited and cleared. This is the existing cash limit (warning at Rs 25,000, lock at Rs 30,000), so no rule change is needed. Prepaid parcels carry no cash and do not count.
 2. **Hub manager override (decided in principle).** A hub manager may raise one rider's limit for that day, only if the rider's score is **80 or above**. Every override is logged with who, when and why. _To confirm:_ the size of the raise (proposal: +Rs 5,000 or +Rs 10,000, so at most Rs 40,000).
