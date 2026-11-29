@@ -6,7 +6,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { allowedNextStates, formatAwb, PARCEL_STATES } from "../src/index.js";
+import {
+  allowedNextStates,
+  DEFAULT_DISPATCH_CONFIG,
+  formatAwb,
+  PARCEL_STATES,
+} from "../src/index.js";
 
 const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "../../../supabase/migrations");
 
@@ -44,5 +49,17 @@ describe("TypeScript ↔ SQL parity", () => {
     expect(readFileSync(join(migrationsDir, "../tests/core_schema.test.sql"), "utf8")).toContain(
       "'REPK0000000018'",
     );
+  });
+
+  it("uses the same dispatch defaults as dispatch_settings", () => {
+    const file = readdirSync(migrationsDir).find((f) => f.endsWith("_pickup_jobs.sql"));
+    const pj = readFileSync(join(migrationsDir, file ?? ""), "utf8");
+    const def = (col: string) =>
+      Number(new RegExp(`${col}\\s+int\\s+not null default (\\d+)`).exec(pj)?.[1]);
+    expect(def("offer_floor_bps")).toBe(DEFAULT_DISPATCH_CONFIG.offerFloorBps);
+    expect(def("offer_cap_bps")).toBe(DEFAULT_DISPATCH_CONFIG.offerCapBps);
+    expect(def("round_seconds")).toBe(DEFAULT_DISPATCH_CONFIG.roundSeconds);
+    expect(def("nearest_first_rounds")).toBe(DEFAULT_DISPATCH_CONFIG.nearestFirstRounds);
+    expect(def("max_open_jobs")).toBe(DEFAULT_DISPATCH_CONFIG.maxOpenJobs);
   });
 });
