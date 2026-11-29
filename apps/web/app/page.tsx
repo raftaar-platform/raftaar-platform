@@ -1,0 +1,263 @@
+import Link from "next/link";
+import { SiteFooter, SiteHeader } from "../components/SiteChrome";
+import { StatusChip } from "../components/ui/StatusChip";
+import { TrackForm } from "../components/ui/TrackForm";
+
+const CITIES = [
+  "Islamabad",
+  "Rawalpindi",
+  "Wah Cantt",
+  "Taxila",
+  "Peshawar",
+  "Multan",
+  "Rahim Yar Khan",
+] as const;
+
+function Check() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#fff"
+      strokeWidth="3"
+    >
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
+  );
+}
+
+function Icon({ d, color = "#EC0702" }: { readonly d: string; readonly color?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+export default function Home() {
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <section className="rx-hero">
+          <div className="rx-container rx-section rx-row">
+            <div className="rx-hero__copy rx-rise">
+              <span className="rx-badge">
+                <span className="rx-dot rx-pulse" aria-hidden="true" />
+                Now launching in 7 pilot cities
+              </span>
+              <h1 className="rx-h1" style={{ marginTop: 24 }}>
+                Your parcel, at <span style={{ color: "#FF7705" }}>Raftaar</span>.
+              </h1>
+              <p
+                className="rx-urdu rx-hero__urdu"
+                lang="ur"
+                dir="rtl"
+                style={{ textAlign: "left" }}
+              >
+                آپ کا پارسل، رفتار کے ساتھ
+              </p>
+              <p className="rx-lead rx-hero__lead">
+                Home pickup by the nearest verified rider, a delivery code at your door, and cash on
+                delivery you can trust, with every update in your inbox.
+              </p>
+              <TrackForm dark />
+            </div>
+
+            <div className="rx-hero__card rx-rise">
+              <div className="rx-parcel" aria-label="Example parcel journey">
+                <div className="rx-parcel__head">
+                  <div>
+                    <div style={{ fontSize: 13, color: "#6B5F8A" }}>Parcel</div>
+                    <div className="rx-parcel__awb">REPK0000000018</div>
+                  </div>
+                  <StatusChip state="OUT_FOR_DELIVERY" />
+                </div>
+                <div className="rx-progress" aria-hidden="true">
+                  <span />
+                </div>
+                <ol className="rx-steps">
+                  <li>
+                    <span className="rx-step-icon rx-step-icon--done">
+                      <Check />
+                    </span>
+                    Picked up from the seller, Islamabad
+                  </li>
+                  <li>
+                    <span className="rx-step-icon rx-step-icon--done">
+                      <Check />
+                    </span>
+                    Arrived in sealed crate at Rawalpindi hub
+                  </li>
+                  <li>
+                    <span className="rx-step-icon rx-step-icon--now rx-pulse" aria-hidden="true" />
+                    <strong>With your rider now</strong>
+                  </li>
+                  <li className="rx-muted">
+                    <span className="rx-step-icon rx-step-icon--next" aria-hidden="true" />
+                    Delivered with your code
+                  </li>
+                </ol>
+                <div className="rx-code">
+                  <span>Delivery code sent to your email</span>
+                  <b aria-label="hidden code">•••• ••</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-trust" aria-label="Why Raftaar">
+          <div className="rx-container rx-grid" style={{ ["--rx-min" as string]: "220px" }}>
+            <div className="rx-trust__item">
+              <Icon d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6zM9 12l2 2 4-4" />
+              Riders verified: CNIC, licence, selfie
+            </div>
+            <div className="rx-trust__item">
+              <Icon d="M4 10h16v11H4zM8 10V7a4 4 0 018 0v3" />
+              Delivery code at the door
+            </div>
+            <div className="rx-trust__item">
+              <Icon d="M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6z" />
+              COD paid out with bank slip
+            </div>
+            <div className="rx-trust__item">
+              <Icon d="M3 12h4l3-8 4 16 3-8h4" />
+              Fair, fixed prices, no surprises
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-audience rx-section">
+          <div className="rx-container">
+            <h2 className="rx-h2">Built for everyone in the delivery</h2>
+            <p className="rx-lead" style={{ marginBottom: 40 }}>
+              Pick who you are. Each of you gets a screen made for what you need to do.
+            </p>
+            <div className="rx-grid" style={{ ["--rx-min" as string]: "280px" }}>
+              <Link id="sellers" href="/login" className="rx-audience__card">
+                <span className="rx-audience__icon" style={{ background: "#2E0970" }}>
+                  <Icon d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6" color="#fff" />
+                </span>
+                <h3>I sell online</h3>
+                <p>
+                  Book pickups in seconds, see every parcel, and get your COD paid out with a bank
+                  slip and transaction ID.
+                </p>
+                <span className="rx-audience__cta">Open seller dashboard →</span>
+              </Link>
+              <Link href="/track" className="rx-audience__card">
+                <span className="rx-audience__icon" style={{ background: "#FF7705" }}>
+                  <Icon d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" color="#fff" />
+                </span>
+                <h3>I&apos;m receiving a parcel</h3>
+                <p>
+                  Track it live, get updates by email in Urdu or English, and only hand over your
+                  code when the parcel is in your hands.
+                </p>
+                <span className="rx-audience__cta">Track a parcel →</span>
+              </Link>
+              <Link id="riders" href="/login" className="rx-audience__card">
+                <span className="rx-audience__icon" style={{ background: "#EC0702" }}>
+                  <Icon
+                    d="M6 20a3 3 0 100-6 3 3 0 000 6zM18 20a3 3 0 100-6 3 3 0 000 6zM6 17l4-8h5l3 8"
+                    color="#fff"
+                  />
+                </span>
+                <h3>I want to ride</h3>
+                <p>
+                  On foot, cycle, bike or car. Upload your documents, get verified, and take nearby
+                  pickups at the official rate or your own offer.
+                </p>
+                <span className="rx-audience__cta">Become a rider →</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing" className="rx-section">
+          <div className="rx-container rx-row" style={{ alignItems: "flex-start" }}>
+            <div style={{ flex: "1 1 340px" }}>
+              <h2 className="rx-h2">Simple prices, in line with the market</h2>
+              <p className="rx-lead" style={{ marginBottom: 24 }}>
+                The price you see at booking is the price you pay. Tax shown separately.
+              </p>
+              <Link id="book" href="/login" className="rx-btn rx-btn--primary rx-btn--lg">
+                Get a quote
+              </Link>
+            </div>
+            <div className="rx-grid" style={{ flex: "2 1 520px", ["--rx-min" as string]: "200px" }}>
+              <div
+                className="rx-price"
+                style={{ background: "#2E0970", color: "#fff", borderColor: "#2E0970" }}
+              >
+                <div style={{ fontSize: 15, color: "#CFC3F0" }}>Within your city, up to 0.5 kg</div>
+                <div className="rx-price__amount">Rs 300</div>
+                <div style={{ fontSize: 14, color: "#CFC3F0" }}>1 kg Rs 450</div>
+              </div>
+              <div className="rx-price" style={{ background: "#F7F5FC" }}>
+                <div style={{ fontSize: 15, color: "#5A4E7A" }}>Between cities, up to 0.5 kg</div>
+                <div className="rx-price__amount" style={{ color: "#2E0970" }}>
+                  Rs 400
+                </div>
+                <div style={{ fontSize: 14, color: "#5A4E7A" }}>1 kg Rs 650</div>
+              </div>
+              <div className="rx-price" style={{ background: "#FFF4EA", borderColor: "#FFE0C2" }}>
+                <div style={{ fontSize: 15, color: "#8A3B00" }}>Cash on delivery</div>
+                <div className="rx-price__amount" style={{ color: "#B34700" }}>
+                  1%
+                </div>
+                <div style={{ fontSize: 14, color: "#8A3B00" }}>Minimum Rs 50</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-cities rx-section">
+          <div className="rx-container">
+            <h2 className="rx-h2" style={{ marginBottom: 28 }}>
+              Our first cities
+            </h2>
+            <ul className="rx-pills" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {CITIES.map((c) => (
+                <li key={c} className="rx-pill">
+                  {c}
+                </li>
+              ))}
+              <li className="rx-pill rx-pill--outline">Sadiqabad, Khanpur, Liaquatpur outlets</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="investors" className="rx-section">
+          <div className="rx-container rx-row">
+            <div style={{ flex: "1 1 420px" }}>
+              <h2 className="rx-h2">For investors and partners</h2>
+              <p className="rx-lead">
+                We are building in public: every finished task ships with a short video, and every
+                change runs hundreds of automated checks.
+              </p>
+            </div>
+            <div style={{ flex: "0 1 auto" }}>
+              <Link href="/login" className="rx-btn rx-btn--primary rx-btn--lg">
+                Talk to the founders
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
