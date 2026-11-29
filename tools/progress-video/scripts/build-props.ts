@@ -1,6 +1,6 @@
 /**
  * Builds out/props.json for the video from the merged PR (env vars set by CI).
- *   PR_NUMBER, PR_TITLE, PR_BODY_FILE, PR_MERGED_AT, UPDATE_NUMBER
+ *   PR_NUMBER, PR_TITLE, PR_BODY_FILE, PR_MERGED_AT, UPDATE_NUMBER, TASKS_DONE, TASKS_TOTAL
  * Counts automated checks in the repo: unit tests (it/test calls) + SQL asserts.
  */
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -39,14 +39,15 @@ const props = buildProps(
   },
   countChecks(),
   Number(env("UPDATE_NUMBER", env("PR_NUMBER", "1"))),
+  { done: Number(env("TASKS_DONE", "0")), total: Number(env("TASKS_TOTAL", "0")) },
 );
 mkdirSync(join(import.meta.dirname, "../out"), { recursive: true });
 // No "## Public update" section (e.g. dependency bumps): no video.
 const skip =
   publicSection(body)
     .trim()
-    .replace(/^Headline:\s*$/m, "")
-    .replace(/^-\s*$/m, "")
+    .replace(/^(Headline|Hook|CTA|Voiceover):\s*$/gim, "")
+    .replace(/^-\s*$/gm, "")
     .trim() === "";
 writeFileSync(join(import.meta.dirname, "../out/skip"), skip ? "true" : "false");
 writeFileSync(join(import.meta.dirname, "../out/props.json"), JSON.stringify(props, null, 2));

@@ -20,6 +20,16 @@ T-0xx — <title> (link the task-sheet row and the FL flow)
 ## Public update
 
 <!-- Used in the build-in-public video. Plain words for customers; no code, file names,
-     database or security details. Leave empty to skip the bullets. -->
+     database or security details. Delete this section to skip the video.
+     Hook: the first 2 seconds, a question or pain point (max 60 characters).
+     CTA: one action for the viewer (optional; default "Follow for update N").
+     Voiceover: Urdu narration in Urdu script, one line, max 240 characters (~15 s). -->
 
-## Headline:
+Headline:
+Hook:
+CTA:
+Voiceover:
+
+-
+-
+-
