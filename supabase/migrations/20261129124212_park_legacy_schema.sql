@@ -14,8 +14,14 @@ grant usage on schema private to authenticated, service_role;
 
 -- Keep the event trigger that auto-enables RLS on every new table, but move its
 -- function out of the public API.
-alter function public.rls_auto_enable() set schema private;
-alter function private.rls_auto_enable() set search_path = '';
+-- (Guarded: a fresh database built from these migrations has no prototype objects.)
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    alter function public.rls_auto_enable() set schema private;
+    alter function private.rls_auto_enable() set search_path = '';
+  end if;
+end $$;
 
 do $$
 declare
