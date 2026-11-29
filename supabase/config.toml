@@ -1,0 +1,26 @@
+# Local development and CI (Supabase CLI 2.122.0). Unlisted settings use CLI defaults.
+# Production and staging are configured in the Supabase dashboard, not here.
+project_id = "raftaar-platform"
+
+[db]
+port = 54322
+major_version = 17
+
+[api]
+port = 54321
+
+# Not needed for database work and tests; keeps `supabase start` fast.
+[studio]
+enabled = false
+
+[analytics]
+enabled = false
+
+[realtime]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[inbucket]
+enabled = false

@@ -1,0 +1,47 @@
+name: Database from scratch
+
+# T-013: builds a brand-new local Supabase from every migration in order, then runs all
+# SQL tests against it. Catches migrations that only work on top of production, and
+# tests nothing on the live database. Complements "Database tests" (live project).
+
+on:
+  pull_request:
+    paths: ["supabase/**", ".github/workflows/db-fresh.yml"]
+  push:
+    branches: [main]
+    paths: ["supabase/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-db:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Start local Supabase (applies all migrations)
+        run: supabase start
+      - name: Run SQL tests on the fresh database
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          url="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          status=0
+          for f in supabase/tests/*.test.sql; do
+            out=$(psql "$url" -X -q -f "$f" 2>&1 || true)
+            if echo "$out" | grep -q "ALL_TESTS_PASSED"; then
+              echo "PASS $f"
+            else
+              echo "FAIL $f"; echo "$out"; status=1
+            fi
+          done
+          exit $status
+      - name: Stop
+        if: always()
+        run: supabase stop --no-backup
