@@ -111,6 +111,21 @@ export function allowedNextStates(from: ParcelState): readonly ParcelState[] {
   return TRANSITIONS[from];
 }
 
+/**
+ * Read-only check (T-029): may a parcel move from `from` to `to` with this context?
+ * Same rules as transition(); when the answer is no, `reason` says why in plain words.
+ */
+export function canTransition(
+  from: ParcelState,
+  to: ParcelState,
+  ctx: TransitionContext,
+):
+  | { readonly allowed: true }
+  | { readonly allowed: false; readonly code: TransitionErrorCode; readonly reason: string } {
+  const r = transition(from, to, ctx);
+  return r.ok ? { allowed: true } : { allowed: false, code: r.code, reason: r.message };
+}
+
 function fail(code: TransitionErrorCode, message: string): TransitionResult {
   return { ok: false, code, message };
 }
