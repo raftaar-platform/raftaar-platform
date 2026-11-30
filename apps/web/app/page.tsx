@@ -64,7 +64,7 @@ export default function Home() {
                 className="rx-urdu rx-hero__urdu"
                 lang="ur"
                 dir="rtl"
-                style={{ textAlign: "left" }}
+                style={{ textAlign: "start" }}
               >
                 آپ کا پارسل، رفتار کے ساتھ
               </p>

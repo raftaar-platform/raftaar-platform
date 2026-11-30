@@ -5,14 +5,17 @@
 export function TrackForm({
   dark = false,
   defaultValue,
+  lang = "en",
 }: {
   readonly dark?: boolean;
   readonly defaultValue?: string;
+  readonly lang?: "en" | "ur";
 }) {
+  const ur = lang === "ur";
   return (
     <form action="/track" method="get" className={`rx-track ${dark ? "rx-track--dark" : ""}`}>
       <label htmlFor="awb" className="rx-track__label">
-        Track your parcel
+        {ur ? "اپنا پارسل ٹریک کریں" : "Track your parcel"}
       </label>
       <div className="rx-track__box">
         <input
@@ -27,7 +30,7 @@ export function TrackForm({
           className="rx-track__input"
         />
         <button type="submit" className="rx-btn rx-btn--brand">
-          Track
+          {ur ? "ٹریک" : "Track"}
         </button>
       </div>
     </form>

@@ -432,13 +432,13 @@ a:hover {
     gap: 12px;
     padding: 4px 0;
     border: 0;
-    text-align: right !important;
+    text-align: end !important;
   }
   .rx-table td::before {
     content: attr(data-label);
     color: var(--rx-ink-subtle);
     font-size: 13px;
-    text-align: left;
+    text-align: start;
   }
 }
 
@@ -494,7 +494,7 @@ a:hover {
 }
 .rx-menu__panel {
   position: absolute;
-  right: 16px;
+  inset-inline-end: 16px;
   top: 64px;
   background: #fff;
   border: 1px solid var(--rx-line);
@@ -749,4 +749,33 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
+}
+
+/* ---------- Urdu, right-to-left (T-037) ---------- */
+/* All spacing above uses logical properties (inline start/end), so layouts flip by themselves
+   under dir="rtl". Nastaliq script needs extra line height so the letters are not clipped. */
+[dir="rtl"] {
+  font-family: var(--rx-font-urdu);
+  line-height: 2;
+}
+[dir="rtl"] .rx-h1,
+[dir="rtl"] .rx-h2,
+[dir="rtl"] .rx-card__title,
+[dir="rtl"] .rx-dialog__title {
+  font-family: var(--rx-font-urdu);
+  letter-spacing: 0;
+  line-height: 1.8;
+}
+[dir="rtl"] .rx-btn,
+[dir="rtl"] .rx-input,
+[dir="rtl"] .rx-chip {
+  font-family: var(--rx-font-urdu);
+  line-height: 1.9;
+}
+/* Tracking numbers, phone numbers and amounts stay left-to-right inside Urdu text. */
+[dir="rtl"] .rx-track__input,
+[dir="rtl"] .rx-ltr {
+  direction: ltr;
+  font-family: var(--rx-font-heading);
+  unicode-bidi: isolate;
 }
