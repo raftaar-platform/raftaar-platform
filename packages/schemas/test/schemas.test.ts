@@ -182,3 +182,54 @@ describe("home pickup request", () => {
     expect(pickupRequestInput.safeParse({ ...ok, pickupLat: 120 }).success).toBe(false);
   });
 });
+
+describe("seller KYC inputs (T-052)", () => {
+  it("cleans a CNIC to 13 digits and refuses short ones", async () => {
+    const { cnicInput } = await import("../src/index.js");
+    expect(cnicInput.parse("35202-1234567-1")).toBe("3520212345671");
+    expect(cnicInput.safeParse("12345-1234567").success).toBe(false);
+  });
+
+  it("normalises the shop phone and needs a full address", async () => {
+    const { sellerProfileInput } = await import("../src/index.js");
+    const ok = sellerProfileInput.parse({
+      businessName: " Ahmed Store ",
+      cityId: "8f1c2b8e-1d4a-4b9e-9b1a-2f6f3c4d5e6f",
+      pickupAddress: "Shop 4, Blue Area, Islamabad",
+      phone: "0300 1234567",
+    });
+    expect(ok.phone).toBe("+923001234567");
+    expect(ok.businessName).toBe("Ahmed Store");
+    expect(sellerProfileInput.safeParse({ ...ok, pickupAddress: "Blue Area" }).success).toBe(false);
+  });
+
+  it("checks IBAN for bank and Raast, wallet number for JazzCash and Easypaisa", async () => {
+    const { payoutAccountInput } = await import("../src/index.js");
+    const base = { title: "Ahmed Store" };
+    expect(
+      payoutAccountInput.safeParse({
+        ...base,
+        method: "raast",
+        number: "PK36 TEST 0000 0011 2345 6702",
+      }).success,
+    ).toBe(true);
+    expect(
+      payoutAccountInput.safeParse({ ...base, method: "bank_transfer", number: "PK00" }).success,
+    ).toBe(false);
+    expect(
+      payoutAccountInput.safeParse({ ...base, method: "jazzcash", number: "0300-1234567" }).success,
+    ).toBe(true);
+    expect(
+      payoutAccountInput.safeParse({ ...base, method: "easypaisa", number: "PK36TEST" }).success,
+    ).toBe(false);
+  });
+
+  it("allows photos and PDFs up to 5 MB only", async () => {
+    const { kycFileInput, KYC_FILE_MAX_BYTES } = await import("../src/index.js");
+    expect(kycFileInput.safeParse({ type: "image/jpeg", size: 1000 }).success).toBe(true);
+    expect(kycFileInput.safeParse({ type: "image/gif", size: 1000 }).success).toBe(false);
+    expect(
+      kycFileInput.safeParse({ type: "application/pdf", size: KYC_FILE_MAX_BYTES + 1 }).success,
+    ).toBe(false);
+  });
+});
