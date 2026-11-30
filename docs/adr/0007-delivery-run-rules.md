@@ -34,10 +34,10 @@ Nothing above is removed or rewritten. The new rules are added on top.
 2. Customer asks for later: yes, with a reason, a call button and call proof.
 3. Good record = score 80 or above.
 4. Prepaid parcels: not counted (no cash).
+5. Hub-manager raise: Rs 5,000 to Rs 10,000; hard ceiling Rs 40,000.
 
 ## Still open
 
-- Size of the hub-manager raise (proposal: +Rs 5,000 or +Rs 10,000).
 - Rider pay structure (basic + commission) and the calling option, after costing.
 
 ## Plan
