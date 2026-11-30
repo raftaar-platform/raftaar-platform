@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   // Workspace packages ship TypeScript source.
-  transpilePackages: ["@raftaar/domain", "@raftaar/tokens"],
+  transpilePackages: ["@raftaar/domain", "@raftaar/tokens", "@raftaar/schemas"],
   poweredByHeader: false,
   // packages/domain uses NodeNext-style ".js" import paths for its .ts files.
   experimental: { extensionAlias: { ".js": [".ts", ".tsx", ".js"] } },

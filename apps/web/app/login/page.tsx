@@ -1,0 +1,121 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
+import { Banner } from "../../components/ui/Feedback";
+import { Field, Input } from "../../components/ui/Field";
+import { isLang, isLoginError, LOGIN_TEXT } from "../../lib/login-text";
+import { sendCode, verifyCode } from "./actions";
+
+export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
+
+interface LoginPageProps {
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+const one = (v: string | string[] | undefined): string =>
+  Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const sp = await searchParams;
+  const lang = isLang(one(sp.lang)) ? (one(sp.lang) as "en" | "ur") : "ur";
+  const t = LOGIN_TEXT[lang];
+  const step = one(sp.step) === "code" ? "code" : "email";
+  const email = one(sp.email).slice(0, 254);
+  const err = one(sp.error);
+  const other = lang === "ur" ? "en" : "ur";
+
+  return (
+    <>
+      <SiteHeader />
+      <main
+        className="rx-container rx-section"
+        style={{ maxWidth: 520 }}
+        lang={lang}
+        dir={lang === "ur" ? "rtl" : "ltr"}
+      >
+        <p style={{ textAlign: "end", margin: 0 }}>
+          <Link
+            href={`/login?${new URLSearchParams({ lang: other, ...(step === "code" ? { step, email } : {}) }).toString()}`}
+          >
+            {t.switchTo}
+          </Link>
+        </p>
+        {step === "email" ? (
+          <section className="rx-card" aria-labelledby="login-title">
+            <h1 id="login-title" className="rx-h2">
+              {t.title}
+            </h1>
+            <p className="rx-lead" style={{ marginBottom: 20 }}>
+              {t.lead}
+            </p>
+            {isLoginError(err) ? <Banner tone="danger">{t.errors[err]}</Banner> : null}
+            <form action={sendCode} style={{ display: "grid", gap: 16, marginTop: 16 }}>
+              <input type="hidden" name="lang" value={lang} />
+              <Field id="email" label={t.email}>
+                <Input
+                  id="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  defaultValue={email}
+                  invalid={err === "email"}
+                />
+              </Field>
+              <button type="submit" className="rx-btn rx-btn--brand rx-btn--lg rx-btn--block">
+                {t.sendCode}
+              </button>
+            </form>
+          </section>
+        ) : (
+          <section className="rx-card" aria-labelledby="code-title">
+            <h1 id="code-title" className="rx-h2">
+              {t.codeTitle}
+            </h1>
+            <p className="rx-lead">
+              {t.codeLead} <strong className="rx-ltr">{email}</strong>
+            </p>
+            {isLoginError(err) ? (
+              <div style={{ marginTop: 16 }}>
+                <Banner tone="danger">{t.errors[err]}</Banner>
+              </div>
+            ) : null}
+            <form action={verifyCode} style={{ display: "grid", gap: 16, marginTop: 16 }}>
+              <input type="hidden" name="lang" value={lang} />
+              <input type="hidden" name="email" value={email} />
+              <Field id="code" label={t.code}>
+                <input
+                  id="code"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  className="rx-input rx-ltr"
+                  style={{ letterSpacing: "0.4em", fontSize: 22, textAlign: "center" }}
+                  aria-invalid={err === "code" || err === "wrong" ? true : undefined}
+                />
+              </Field>
+              <button type="submit" className="rx-btn rx-btn--primary rx-btn--lg rx-btn--block">
+                {t.verify}
+              </button>
+            </form>
+            <div className="rx-pills" style={{ marginTop: 16 }}>
+              <form action={sendCode}>
+                <input type="hidden" name="lang" value={lang} />
+                <input type="hidden" name="email" value={email} />
+                <button type="submit" className="rx-btn rx-btn--ghost">
+                  {t.resend}
+                </button>
+              </form>
+              <Link href={`/login?lang=${lang}`} className="rx-btn rx-btn--ghost">
+                {t.other}
+              </Link>
+            </div>
+          </section>
+        )}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
