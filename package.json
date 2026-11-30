@@ -19,6 +19,7 @@
   "devDependencies": {
     "@eslint/js": "9.39.1",
     "@types/node": "22.19.1",
+    "@vitest/coverage-v8": "4.0.10",
     "eslint": "9.39.1",
     "eslint-config-prettier": "10.1.8",
     "prettier": "3.6.2",
