@@ -1,6 +1,6 @@
 # Design note: seller payout calculator (T-032)
 
-- Status: **Waiting for founder decision.** Money rule: no code until approved (CLAUDE.md).
+- Status: **Question 1 decided (30 Nov 2026); questions 2–6 waiting.** Money rule: no code beyond what is decided (CLAUDE.md).
 - Author: Claude, 30 Nov 2026.
 
 ## What the database already does
@@ -22,6 +22,10 @@
 4. **Negative balance.** If a seller's fees are more than the COD collected (prepaid parcels, returns), is the shortfall carried forward to the next payout, or invoiced?
 5. **Other holds.** Besides disputes: hold new sellers for their first N days, or by risk tier (T-052)?
 6. **Minimum payout.** Pay any amount, or only above a minimum (for example Rs 500) to save bank charges?
+
+## Founder decisions
+
+- **30 Nov 2026, question 1:** the COD fee stays at the market rate (1%, minimum Rs 50, admin-editable through the rate card), and **the COD fee and tax are deducted from the seller**. Implemented in a separate PR (posting at delivery).
 
 ## Proposal (for approval or change)
 
