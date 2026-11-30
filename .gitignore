@@ -29,3 +29,7 @@ backups/
 !.vscode/extensions.json
 tools/progress-video/out/
 tools/progress-video/public/voice/
+
+# Next.js and OpenNext build output (never commit: contains per-build preview keys)
+.next/
+.open-next/
