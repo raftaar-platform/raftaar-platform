@@ -69,15 +69,6 @@ jobs:
           else
             exit 1
           fi
-      - name: Give the Worker its Supabase key (from GitHub secrets, never from the repo)
-        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
-        working-directory: apps/web
-        run: |
-          if [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            printf '%s' "$SUPABASE_PUBLISHABLE_KEY" | pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY
-          else
-            echo "SUPABASE_PUBLISHABLE_KEY secret not set yet: login and tracking stay unavailable." >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Deploy to production (main)
         if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
         working-directory: apps/web
@@ -86,3 +77,12 @@ jobs:
           pnpm exec opennextjs-cloudflare deploy 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | tail -1)
           echo "Live: ${url:-see log}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Give the Worker its Supabase key (after deploy; from GitHub secrets, never from the repo)
+        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
+        working-directory: apps/web
+        run: |
+          if [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            printf '%s' "$SUPABASE_PUBLISHABLE_KEY" | pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY
+          else
+            echo "SUPABASE_PUBLISHABLE_KEY secret not set yet: login and tracking stay unavailable." >> "$GITHUB_STEP_SUMMARY"
+          fi
