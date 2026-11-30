@@ -69,28 +69,32 @@ jobs:
             cp out/props-en.json out/props.json
           fi
 
-      # Urdu narration (ADR 0004). Music only when the secret or the PR's
-      # "Voiceover:" line is missing. The key stays in GitHub secrets.
+      # Urdu narration (ADR 0004, ADR 0010): Azure, then Gemini, then ElevenLabs as fallback.
+      # Music only when no key or no "Voiceover:" line. Keys stay in GitHub secrets.
       - name: Add Urdu voiceover
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
         working-directory: tools/progress-video
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
         run: node --experimental-strip-types scripts/voiceover.ts
 
       - name: Render video
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
         working-directory: tools/progress-video
+        # CRF 30 keeps a 20-second update near 1 MB with no visible loss (Drive uploads).
         run: |
           chrome="$(command -v google-chrome)"
           npx remotion render src/index.ts ProgressUpdate out/progress.mp4 \
-            --props=out/props.json --browser-executable="$chrome"
+            --props=out/props.json --crf=30 --browser-executable="$chrome"
           npx remotion still src/index.ts ProgressUpdate out/cover.png \
             --props=out/props.json --frame=70 --browser-executable="$chrome"
           if [ "${{ steps.props.outputs.urdu }}" = "true" ]; then
             npx remotion render src/index.ts ProgressUpdate out/progress-ur.mp4 \
-              --props=out/props-ur.json --browser-executable="$chrome"
+              --props=out/props-ur.json --crf=30 --browser-executable="$chrome"
             npx remotion still src/index.ts ProgressUpdate out/cover-ur.png \
               --props=out/props-ur.json --frame=70 --browser-executable="$chrome"
           fi

@@ -1318,3 +1318,52 @@ a.rx-dash__navitem:hover:not(.is-active) {
   background: #fff4e5;
   color: var(--rx-red-dark);
 }
+
+/* ---------- Legal pages and 404 (T-099) ---------- */
+.rx-legal {
+  max-width: 760px;
+  padding-block: 48px 64px;
+  line-height: 1.7;
+}
+.rx-legal h1 {
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: clamp(28px, 5vw, 40px);
+  margin-block-end: 12px;
+}
+.rx-legal h2 {
+  font-size: 20px;
+  margin-block: 32px 8px;
+}
+.rx-legal p {
+  margin-block: 0 12px;
+}
+.rx-legal__summary {
+  font-size: 18px;
+}
+.rx-legal__updated {
+  opacity: 0.7;
+  font-size: 14px;
+}
+.rx-notfound {
+  text-align: center;
+  padding-block: 72px 96px;
+}
+.rx-notfound__code {
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: clamp(88px, 22vw, 160px);
+  font-weight: 700;
+  line-height: 1;
+  margin: 0;
+  color: #2e0970;
+  opacity: 0.12;
+}
+.rx-notfound h1 {
+  margin-block: 8px 12px;
+}
+.rx-notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-block-start: 28px;
+}

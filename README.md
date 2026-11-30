@@ -30,6 +30,11 @@ Architecture decisions are recorded in [`docs/adr`](docs/adr):
 | [0005](docs/adr/0005-email-sender-brevo-pg-net.md) | Email delivery from the database via Brevo and pg_net          |
 | [0006](docs/adr/0006-web-app-first.md)             | One web app first (installable PWA); native apps later         |
 | [0007](docs/adr/0007-delivery-run-rules.md)        | Delivery run rules: Rs 30k COD cap, fixed order, 15-min alerts |
+| [0008](docs/adr/0008-account-price-tier.md)        | Price tier per seller account                                  |
+| [0009](docs/adr/0009-seller-kyc.md)                | Seller KYC and COD limit per risk tier                         |
+| [0010](docs/adr/0010-voice-provider-fallback.md)   | Voiceover with provider fallback (Azure, Gemini, ElevenLabs)   |
+
+How the code is organised and the rules it follows: [`docs/architecture.md`](docs/architecture.md).
 
 Environments (local, CI, preview, staging, production): [`docs/runbooks/environments.md`](docs/runbooks/environments.md).
 
