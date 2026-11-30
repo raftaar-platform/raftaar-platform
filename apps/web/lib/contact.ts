@@ -48,6 +48,7 @@ export const TEAM: readonly TeamMember[] = [
     role: "Founder & Chairman",
     bio: "Leads Raftaar Express end to end: the network, operations and the money rules. Has built and run operations, HR and finance systems for education and training organisations in Pakistan, to ISO and IFRS standards.",
     photo: "/team/muhammad-yousuf.webp",
+    linkedin: "https://www.linkedin.com/in/muhammad-yousuf-998128402",
   },
   {
     name: "Syed Wajahat Ali",

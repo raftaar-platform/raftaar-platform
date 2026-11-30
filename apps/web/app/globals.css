@@ -943,7 +943,9 @@ a:hover {
   flex-wrap: wrap;
 }
 .rx-tab {
-  flex: 1 1 160px;
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
   text-align: center;
   padding: 10px 12px;
   border-radius: 10px;
@@ -1153,6 +1155,81 @@ a.rx-dash__navitem:hover:not(.is-active) {
 }
 .rx-social--dark .rx-social__link:hover {
   border-color: #fff;
+}
+
+/* Sign-in page polish (founder feedback, 30 Nov) */
+.rx-auth {
+  max-width: 480px;
+  padding-block: 20px 48px;
+}
+.rx-auth__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.rx-langswitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: var(--rx-radius-pill);
+  border: 1px solid var(--rx-line);
+  background: var(--rx-surface);
+  color: var(--rx-indigo);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  line-height: 1.6;
+}
+.rx-langswitch:lang(en) {
+  font-family: var(--rx-font-body, inherit);
+}
+.rx-auth__title {
+  font-family: var(--rx-font-heading);
+  font-size: clamp(24px, 6.2vw, 32px);
+  line-height: 1.25;
+  margin: 0 0 8px;
+  color: var(--rx-ink);
+}
+.rx-auth [dir="rtl"] .rx-auth__title,
+.rx-auth[dir="rtl"] .rx-auth__title {
+  font-family: var(--rx-font-urdu);
+  font-size: clamp(22px, 5.6vw, 28px);
+  line-height: 1.9;
+}
+.rx-auth__lead {
+  margin: 0 0 16px;
+  color: var(--rx-ink-muted);
+  font-size: 16px;
+}
+.rx-auth__trust {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--rx-ink-muted);
+  text-align: center;
+}
+.rx-auth__help {
+  margin: 6px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .rx-footer {
+    padding-block: 24px;
+    font-size: 13px;
+  }
+  .rx-footer__inner {
+    gap: 12px;
+  }
+  .rx-footer__links {
+    gap: 8px 16px;
+  }
+  .rx-social {
+    gap: 6px;
+  }
+  .rx-social__link {
+    padding: 4px 12px;
+    font-size: 13px;
+  }
 }
 
 /* Seller sign-up and KYC (T-052) */
