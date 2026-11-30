@@ -1,0 +1,5 @@
+# Supabase *publishable* key (public by design; row-level security protects the data). It was
+# briefly written into apps/web/lib/supabase/config.ts in this one commit and removed in the next;
+# history is never rewritten (no force-push), so this single finding is acknowledged here.
+# It now comes from the Worker's SUPABASE_PUBLISHABLE_KEY setting (GitHub secret at deploy).
+4823fac4e897be8c9b723b377ef7031bf89fb7f5:apps/web/lib/supabase/config.ts:generic-api-key:6
