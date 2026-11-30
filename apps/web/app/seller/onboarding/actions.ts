@@ -1,0 +1,108 @@
+"use server";
+
+import { cnicInput, kycFileInput, payoutAccountInput, sellerProfileInput } from "@raftaar/schemas";
+import { redirect } from "next/navigation";
+import type { OnboardingError } from "../../../lib/onboarding-text";
+import { ownedSellerId } from "../../../lib/onboarding-data";
+import { supabaseServer } from "../../../lib/supabase/server";
+
+const DOC_KINDS = ["cnic_front", "cnic_back"] as const;
+type DocKind = (typeof DOC_KINDS)[number];
+
+const langOf = (form: FormData) => (form.get("lang") === "en" ? "en" : "ur");
+
+function back(form: FormData, extra: { error?: OnboardingError; ok?: string }): never {
+  const p = new URLSearchParams({ lang: langOf(form) });
+  if (extra.error) p.set("error", extra.error);
+  if (extra.ok) p.set("ok", extra.ok);
+  redirect(`/seller/onboarding?${p.toString()}`);
+}
+
+/** Maps a database refusal to a message key; never shows raw database text. */
+function errorFor(message: string | undefined, fallback: OnboardingError): OnboardingError {
+  if (!message) return fallback;
+  if (message.includes("KYC_LOCKED")) return "locked";
+  if (message.includes("KYC_INCOMPLETE")) return "incomplete";
+  if (message.includes("BAD_CNIC")) return "cnic";
+  if (/BAD_(IBAN|WALLET|TITLE)/.test(message)) return "payout";
+  if (/BAD_(PHONE|CITY)/.test(message)) return "profile";
+  return fallback;
+}
+
+export async function saveProfile(form: FormData): Promise<void> {
+  const parsed = sellerProfileInput.safeParse({
+    businessName: form.get("businessName"),
+    cityId: form.get("cityId"),
+    pickupAddress: form.get("pickupAddress"),
+    phone: form.get("phone"),
+  });
+  if (!parsed.success) back(form, { error: "profile" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("save_seller_profile", {
+    p_business_name: parsed.data.businessName,
+    p_city: parsed.data.cityId,
+    p_pickup_address: parsed.data.pickupAddress,
+    p_phone: parsed.data.phone,
+  });
+  if (error) back(form, { error: errorFor(error.message, "failed") });
+  back(form, { ok: "profile" });
+}
+
+export async function saveCnic(form: FormData): Promise<void> {
+  const parsed = cnicInput.safeParse(form.get("cnic"));
+  if (!parsed.success) back(form, { error: "cnic" });
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("submit_seller_cnic", { p_cnic: parsed.data });
+  if (error) back(form, { error: errorFor(error.message, "failed") });
+  if (data === "duplicate") back(form, { error: "duplicate" });
+  back(form, { ok: "cnic" });
+}
+
+/** Uploads into the private bucket under <seller id>/<kind>/, then records it. */
+export async function uploadDocument(form: FormData): Promise<void> {
+  const kind = String(form.get("kind")) as DocKind;
+  const file = form.get("file");
+  if (!DOC_KINDS.includes(kind) || !(file instanceof File)) back(form, { error: "file" });
+  const checked = kycFileInput.safeParse({ type: file.type, size: file.size });
+  if (!checked.success) back(form, { error: "file" });
+
+  const supabase = await supabaseServer();
+  const sellerId = await ownedSellerId(supabase);
+  if (!sellerId) back(form, { error: "profile" });
+
+  const ext = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  const path = `${sellerId}/${kind}/${crypto.randomUUID()}.${ext}`;
+  const { error: upError } = await supabase.storage
+    .from("seller-kyc")
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (upError) back(form, { error: "file" });
+  const { error } = await supabase.rpc("add_seller_document", { p_kind: kind, p_file_path: path });
+  if (error) back(form, { error: errorFor(error.message, "file") });
+  back(form, { ok: kind });
+}
+
+export async function savePayout(form: FormData): Promise<void> {
+  const parsed = payoutAccountInput.safeParse({
+    method: form.get("method"),
+    title: form.get("title"),
+    bank: form.get("bank") || undefined,
+    number: form.get("number"),
+  });
+  if (!parsed.success) back(form, { error: "payout" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("set_seller_payout_account", {
+    p_method: parsed.data.method,
+    p_title: parsed.data.title,
+    p_bank: parsed.data.bank ?? null,
+    p_number: parsed.data.number,
+  });
+  if (error) back(form, { error: errorFor(error.message, "payout") });
+  back(form, { ok: "payout" });
+}
+
+export async function submitForReview(form: FormData): Promise<void> {
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("submit_seller_kyc");
+  if (error) back(form, { error: errorFor(error.message, "failed") });
+  back(form, { ok: "submitted" });
+}

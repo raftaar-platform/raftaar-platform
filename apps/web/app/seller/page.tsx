@@ -38,6 +38,15 @@ export default async function SellerPage({ searchParams }: Props) {
   const sellerId = (roles ?? []).find((r) => r.role === "seller_owner" || r.role === "seller_staff")
     ?.seller_id as string | undefined;
 
+  // T-052: until an admin approves the KYC, the seller finishes sign-up instead.
+  if (!sellerId) redirect(`/seller/onboarding?lang=${lang}`);
+  const { data: kyc } = await supabase
+    .from("sellers")
+    .select("kyc_status")
+    .eq("id", sellerId)
+    .maybeSingle();
+  if (kyc?.kyc_status !== "approved") redirect(`/seller/onboarding?lang=${lang}`);
+
   const data = sellerId
     ? await loadSellerDashboard(supabase, sellerId)
     : { ...EMPTY_DASHBOARD, shopName: profile?.full_name ?? user.email ?? "" };
