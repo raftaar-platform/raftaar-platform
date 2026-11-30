@@ -34,14 +34,21 @@ begin
   foreach svc in array array['intra_city', 'inter_city'] loop
     prev := 0;
     for r in select * from public.pricing_rates where rule_set_id = rs and service = svc::public.service_type
-             order by weight_from_g loop
+             and tier = 'walk_in' order by weight_from_g loop
       assert r.weight_from_g = prev, svc || ' slab gap at ' || prev;
       prev := r.weight_to_g;
     end loop;
     assert prev = 5000, svc || ' slabs reach 5 kg';
     select count(*) into n from public.pricing_rates
-    where rule_set_id = rs and service = svc::public.service_type and per_extra_kg_minor > 0;
+    where rule_set_id = rs and service = svc::public.service_type and per_extra_kg_minor > 0 and tier = 'walk_in';
     assert n = 1, svc || ' has one per-kg rate (top slab)';
+    -- account tier (T-095) mirrors the walk-in slabs and is cheaper on every one of them
+    select count(*) into n from public.pricing_rates a
+    join public.pricing_rates w on w.rule_set_id = a.rule_set_id and w.service = a.service
+      and w.weight_from_g = a.weight_from_g and w.weight_to_g = a.weight_to_g and w.tier = 'walk_in'
+    where a.rule_set_id = rs and a.service = svc::public.service_type and a.tier = 'account'
+      and a.base_minor < w.base_minor and a.per_extra_kg_minor <= w.per_extra_kg_minor;
+    assert n = 4, svc || ' has 4 account slabs, each below walk-in';
   end loop;
   select count(*) into n from public.pricing_rates where rule_set_id = rs and (cod_fee_bps <> 100 or cod_fee_min_minor <> 5000);
   assert n = 0, 'COD 1%, minimum Rs 50 on every slab';
