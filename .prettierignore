@@ -1,3 +1,7 @@
 pnpm-lock.yaml
 **/dist
 **/coverage
+**/.next
+**/next-env.d.ts
+**/.open-next
+**/.wrangler

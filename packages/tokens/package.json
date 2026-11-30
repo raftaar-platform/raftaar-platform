@@ -1,0 +1,16 @@
+{
+  "name": "@raftaar/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "Raftaar Express design tokens (T-035): colours from the logo, type, spacing, radius. Used by the web app.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

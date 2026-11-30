@@ -41,8 +41,12 @@ begin
   assert p::text not ilike '%api-key%', 'no secret in the request body';
   assert p #>> '{headers,X-Raftaar-Notification}' = id1::text, 'notification id travels with the email';
 
-  -- sending is off until the founders switch it on
-  assert not (select enabled from public.email_settings), 'sending starts disabled';
+  -- a new database starts with sending off; the founders switched it on in production
+  -- on 30 Nov 2026, so the test turns it off here (rolled back) to check the off switch
+  assert (select column_default from information_schema.columns
+          where table_schema = 'public' and table_name = 'email_settings' and column_name = 'enabled') = 'false',
+         'sending starts disabled on a fresh database';
+  update public.email_settings set enabled = false where id;
   assert private.send_due_emails() = 0, 'disabled sender hands nothing over';
   assert (select provider_request_id from public.notifications where id = id1) is null, 'nothing in flight';
 

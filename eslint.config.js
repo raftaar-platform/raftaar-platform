@@ -4,7 +4,19 @@ import prettier from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**", "**/.turbo/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/coverage/**",
+      "**/node_modules/**",
+      "**/.turbo/**",
+      "**/.next/**",
+      "**/next-env.d.ts",
+      "**/.open-next/**",
+      "**/.wrangler/**",
+      "**/cloudflare-env.d.ts",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

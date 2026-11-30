@@ -53,7 +53,9 @@ export function parseAwb(input: string): ParsedAwb {
   const normalised = input.replace(/[\s-]/g, "").toUpperCase();
   const match = AWB_PATTERN.exec(normalised);
   if (!match) throw new AwbError(`"${input}" is not a valid AWB format`);
-  const [, country, body, check] = match as unknown as [string, AwbCountry, string, string];
+  const country = match[1] as AwbCountry;
+  const body = match[2] as string;
+  const check = match[3] as string;
   if (luhnCheckDigit(body) !== Number(check)) {
     throw new AwbError(`"${input}" has a wrong check digit — please re-check the number`);
   }

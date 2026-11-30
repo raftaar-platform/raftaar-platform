@@ -1,0 +1,33 @@
+/* Raftaar Express design tokens (T-035). Keep in sync with src/index.ts (tested). */
+:root {
+  --rx-indigo: #2e0970;
+  --rx-indigo-deep: #1a0545;
+  --rx-indigo-night: #0f0329;
+  --rx-indigo-bright: #4a1a9e;
+  --rx-red: #ec0702;
+  --rx-red-dark: #a30500;
+  --rx-orange: #ff7705;
+  --rx-orange-dark: #b34700;
+  --rx-amber: #ff9a3d;
+  --rx-ink: #1b1035;
+  --rx-ink-muted: #5a4e7a;
+  --rx-ink-subtle: #6b5f8a;
+  --rx-line: #ece8f5;
+  --rx-surface: #ffffff;
+  --rx-surface-muted: #f7f5fc;
+  --rx-page: #f5f3fa;
+  --rx-success: #1f7a4d;
+  --rx-success-bg: #e8f7ef;
+  --rx-warning-bg: #fff4ea;
+  --rx-danger-bg: #fdecec;
+  --rx-font-heading: "Space Grotesk", Inter, system-ui, sans-serif;
+  --rx-font-body: Inter, system-ui, sans-serif;
+  --rx-font-urdu: "Noto Nastaliq Urdu", serif;
+  --rx-radius-sm: 10px;
+  --rx-radius-md: 14px;
+  --rx-radius-lg: 20px;
+  --rx-radius-xl: 24px;
+  --rx-radius-pill: 999px;
+  --rx-shadow-card: 0 18px 36px rgba(46, 9, 112, 0.12);
+  --rx-shadow-pop: 0 40px 80px rgba(10, 0, 40, 0.45);
+}

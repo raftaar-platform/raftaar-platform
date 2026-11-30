@@ -1,0 +1,12 @@
+// Cloudflare Workers config for the Raftaar web app (T-081, founder decision 30 Nov 2026).
+// Free plan. Deployed from GitHub Actions; the API token lives only in GitHub secrets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "raftaar-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "preview_urls": true,
+  "observability": { "enabled": true },
+}
