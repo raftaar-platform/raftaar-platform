@@ -30,3 +30,6 @@ backups/
 !.vscode/extensions.json
 tools/progress-video/out/
 tools/progress-video/public/voice/
+.open-next/
+.wrangler/
+.dev.vars
