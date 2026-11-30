@@ -26,3 +26,79 @@ describe("parcel status words", () => {
     }
   });
 });
+
+describe("seller menu (T-094)", () => {
+  it("has one section per menu label, in order, and every item links", async () => {
+    const { SELLER_SECTIONS, sectionHref, isSellerSection } = await import(
+      "../lib/seller-sections"
+    );
+    const { SELLER_TEXT } = await import("../lib/seller-text");
+    expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.en.nav.length);
+    expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.ur.nav.length);
+    expect(sectionHref("", "ur")).toBe("/seller?lang=ur");
+    expect(sectionHref("payouts", "en")).toBe("/seller/payouts?lang=en");
+    expect(isSellerSection("complaints")).toBe(true);
+    expect(isSellerSection("")).toBe(false);
+    expect(isSellerSection("admin")).toBe(false);
+  });
+
+  it("has Urdu and English text for every unbuilt section", async () => {
+    const { SELLER_SECTIONS, SECTION_TEXT } = await import("../lib/seller-sections");
+    for (const s of SELLER_SECTIONS.filter((x) => x !== "")) {
+      expect(SECTION_TEXT.en[s].title.length).toBeGreaterThan(2);
+      expect(SECTION_TEXT.ur[s].body.length).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe("login text (T-094)", () => {
+  it("covers sign-in, sign-up and the no-account error in both languages", async () => {
+    const { LOGIN_TEXT, isLoginError } = await import("../lib/login-text");
+    for (const l of ["en", "ur"] as const) {
+      expect(LOGIN_TEXT[l].tabSignup.length).toBeGreaterThan(3);
+      expect(LOGIN_TEXT[l].errors.noaccount.length).toBeGreaterThan(10);
+    }
+    expect(isLoginError("noaccount")).toBe(true);
+    expect(isLoginError("name")).toBe(true);
+  });
+});
+
+describe("public contact (T-094)", () => {
+  it("builds a mail link with an encoded subject", async () => {
+    const { mailto, CONTACT } = await import("../lib/contact");
+    expect(mailto("Hub / outlet")).toBe(`mailto:${CONTACT.email}?subject=Hub%20%2F%20outlet`);
+    expect(CONTACT.email.endsWith("@raftaarexpress.pk")).toBe(true);
+  });
+});
+
+describe("public phone (T-094)", () => {
+  it("is in international format so call and WhatsApp links work", async () => {
+    const { CONTACT, whatsapp } = await import("../lib/contact");
+    expect(CONTACT.phone).toMatch(/^\+92\d{10}$/);
+    expect(whatsapp("Hi")).toBe("https://wa.me/923176468573?text=Hi");
+  });
+});
+
+describe("team and social (T-097)", () => {
+  it("lists five official social pages over https, without tracking parameters", async () => {
+    const { SOCIAL } = await import("../lib/contact");
+    expect(SOCIAL.map((s) => s.name)).toEqual([
+      "Facebook",
+      "Instagram",
+      "LinkedIn",
+      "YouTube",
+      "TikTok",
+    ]);
+    for (const s of SOCIAL) {
+      expect(s.href.startsWith("https://")).toBe(true);
+      expect(s.href).not.toMatch(/[?&](utm_|si=|cnvx=|_r=|_t=)/);
+    }
+  });
+
+  it("shows the founder as Founder & Chairman and initials when a photo is missing", async () => {
+    const { TEAM, initials } = await import("../lib/contact");
+    expect(TEAM[0]?.role).toBe("Founder & Chairman");
+    expect(TEAM.some((m) => m.role.toLowerCase().includes("ceo"))).toBe(false);
+    expect(initials("Syed Wajahat Ali")).toBe("SW");
+  });
+});

@@ -146,7 +146,7 @@ export default function Home() {
               Pick who you are. Each of you gets a screen made for what you need to do.
             </p>
             <div className="rx-grid" style={{ ["--rx-min" as string]: "280px" }}>
-              <Link id="sellers" href="/login" className="rx-audience__card">
+              <Link id="sellers" href="/login?mode=signup" className="rx-audience__card">
                 <span className="rx-audience__icon" style={{ background: "#2E0970" }}>
                   <Icon d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6" color="#fff" />
                 </span>
@@ -250,8 +250,8 @@ export default function Home() {
               </p>
             </div>
             <div style={{ flex: "0 1 auto" }}>
-              <Link href="/login" className="rx-btn rx-btn--primary rx-btn--lg">
-                Talk to the founders
+              <Link href="/investors" className="rx-btn rx-btn--primary rx-btn--lg">
+                Investors and partners
               </Link>
             </div>
           </div>

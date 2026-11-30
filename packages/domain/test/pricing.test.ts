@@ -221,3 +221,87 @@ describe("pricing engine (T-030)", () => {
     expect(sql).toMatch(/% 2 = 0/);
   });
 });
+
+/** T-095 account tier: PK v1 account slabs, parsed from their migration. */
+function accountRates(): PricingRate[] {
+  const sql = readMigration("_account_pricing_tier.sql");
+  const walkIn = launchRates();
+  return [...sql.matchAll(/\('(intra_city|inter_city)',\s+(\d+),\s+(\d+),\s+(\d+)\)/g)].map((m) => {
+    const w = walkIn.find((r) => r.service === m[1] && r.weightFromG === Number(m[2]));
+    if (!w) throw new Error(`no walk-in slab for ${m[1]} from ${m[2]} g`);
+    return {
+      ...w,
+      baseMinor: Number(m[3]) * 100,
+      perExtraKgMinor: Number(m[4]) * 100,
+      tier: "account",
+    };
+  });
+}
+
+// service, weight g, COD minor, delivery fee, COD fee (account tier, no tax)
+const ACCOUNT_GOLDEN: readonly (readonly [ServiceType, number, number, number, number])[] = [
+  ["intra_city", 500, 0, 20000, 0],
+  ["intra_city", 501, 0, 28000, 0],
+  ["intra_city", 1000, 0, 28000, 0],
+  ["intra_city", 2000, 0, 45000, 0],
+  ["intra_city", 5000, 0, 105000, 0],
+  ["intra_city", 6500, 300000, 147000, 5000],
+  ["inter_city", 400, 0, 26000, 0],
+  ["inter_city", 1000, 0, 38000, 0],
+  ["inter_city", 2000, 0, 65000, 0],
+  ["inter_city", 5001, 1000000, 204000, 10000],
+  ["inter_city", 10000, 0, 340000, 0],
+];
+
+describe("account price tier (T-095)", () => {
+  const account = accountRates();
+  const both = [...rates, ...account];
+  const input = { ...base, originCityId: "ISB", codMinor: 0, taxBps: 0 };
+
+  it("has 8 account slabs, each cheaper than its walk-in slab, same COD rules", () => {
+    expect(account).toHaveLength(8);
+    for (const a of account) {
+      const w = rates.find((r) => r.service === a.service && r.weightFromG === a.weightFromG);
+      expect(a.baseMinor).toBeLessThan(w?.baseMinor ?? 0);
+      expect(a.perExtraKgMinor).toBeLessThanOrEqual(w?.perExtraKgMinor ?? 0);
+      expect([a.codFeeBps, a.codFeeMinMinor]).toEqual([100, 5000]);
+    }
+  });
+
+  it.each(ACCOUNT_GOLDEN)("%s %i g, COD %i", (service, weightG, codMinor, fee, codFee) => {
+    const q = quote({
+      ...input,
+      rates: both,
+      tier: "account",
+      service,
+      weightG,
+      codMinor,
+      destinationCityId: service === "intra_city" ? "ISB" : "PEW",
+    });
+    expect([q.deliveryFee.amountMinor, q.codFee.amountMinor]).toEqual([fee, codFee]);
+  });
+
+  it("walk-in quotes ignore account rates", () => {
+    const q = quote({
+      ...input,
+      rates: both,
+      service: "intra_city",
+      destinationCityId: "ISB",
+      weightG: 400,
+    });
+    expect(q.deliveryFee.amountMinor).toBe(30000);
+  });
+
+  it("never falls back to the other tier", () => {
+    expect(() =>
+      quote({
+        ...input,
+        rates,
+        tier: "account",
+        service: "intra_city",
+        destinationCityId: "ISB",
+        weightG: 400,
+      }),
+    ).toThrow(PricingError);
+  });
+});

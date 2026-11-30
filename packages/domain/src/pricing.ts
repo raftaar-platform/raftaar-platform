@@ -11,10 +11,15 @@
  * - COD fee: percent of the amount collected, but never below the minimum; 0 if no COD.
  * - Insurance: percent of the declared value.
  * - Tax: percent of (delivery + COD fee + insurance). All percents use banker's rounding.
+ * - Tier (T-095): only rates of the quote's tier are used. "walk_in" for customers without an
+ *   account, "account" for approved sellers with a COD account (decided by the database).
  */
 import { money, percentOf, type CurrencyCode, type Money } from "./money.js";
 
 export type ServiceType = "intra_city" | "inter_city" | "partner" | "on_demand";
+
+/** Price tier (T-095). Rates without a tier are walk-in rates. */
+export type PricingTier = "walk_in" | "account";
 
 export interface PricingRate {
   readonly service: ServiceType;
@@ -27,6 +32,7 @@ export interface PricingRate {
   readonly codFeeBps: number;
   readonly codFeeMinMinor: number;
   readonly insuranceBps: number;
+  readonly tier?: PricingTier;
 }
 
 export interface QuoteInput {
@@ -40,6 +46,8 @@ export interface QuoteInput {
   readonly declaredMinor: number;
   /** Sum of the tax rules in force for the origin province, in basis points. */
   readonly taxBps: number;
+  /** Defaults to walk-in, like the database. */
+  readonly tier?: PricingTier;
 }
 
 export interface Quote {
@@ -63,6 +71,7 @@ function specificity(r: PricingRate): number {
 
 function routeMatches(r: PricingRate, input: QuoteInput): boolean {
   return (
+    (r.tier ?? "walk_in") === (input.tier ?? "walk_in") &&
     r.service === input.service &&
     (r.originCityId === null || r.originCityId === input.originCityId) &&
     (r.destinationCityId === null || r.destinationCityId === input.destinationCityId)
