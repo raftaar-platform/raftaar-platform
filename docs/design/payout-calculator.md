@@ -1,6 +1,6 @@
 # Design note: seller payout calculator (T-032)
 
-- Status: **Question 1 decided (30 Nov 2026); questions 2–6 waiting.** Money rule: no code beyond what is decided (CLAUDE.md).
+- Status: **Accepted.** Question 1 decided 30 Nov 2026; questions 2–6 approved by the founder on 30 Nov 2026 ("وہ منظور ہیں", follow TCS, Leopards and PostEx; adjust later as needed). Implemented in migration `seller_payouts` and `packages/domain/src/payout.ts`.
 - Author: Claude, 30 Nov 2026.
 
 ## What the database already does
@@ -39,3 +39,21 @@
 | 6 Minimum          | **Rs 500**; smaller balances roll into the next payout.                                                                               |
 
 Once approved: a migration posting the missing lines, `payout.ts` in `packages/domain` with hand-calculated examples to the paisa, an SQL-parity test, and the payout batch function.
+
+## Market comparison (30 Nov 2026)
+
+| Courier     | COD payout to the seller                                   |
+| ----------- | ---------------------------------------------------------- |
+| TCS         | commonly 7–14 working days (retail)                        |
+| Leopards    | within a week (retail COD)                                 |
+| PostEx      | 24–48 hours, or upfront for a financing fee                |
+| **Raftaar** | **24 hours after the rider deposits the cash, 48 at most** |
+
+Sources: trackmyorder.pk, anoc.pk and tcstrack.com comparisons (2026). Our cycle is with the fastest in the market without lending money upfront.
+
+## Implementation notes
+
+- "Payable after deposit" clears a rider's COD parcels in delivery order against the total that rider has deposited.
+- The new-seller hold uses `sellers.payout_hold_until`; risk tiers (T-052) will set it. Finance can set it by hand until then.
+- Overdue debts (more than 30 days) are listed by `sellers_owing_overdue()`; invoices are sent by finance.
+- Open question for later: whether tax applies to the return fee (not charged today).
