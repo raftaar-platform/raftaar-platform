@@ -1,7 +1,7 @@
 # ADR 0009: Seller KYC and risk tiers
 
-Status: Accepted for the flow (FL-02). **Tier COD limits are proposed and need the founder's
-approval** before booking (T-054) starts enforcing them.
+Status: Accepted (FL-02). Tier COD limits decided 30 Nov 2026: the founder asked to follow the
+competitors and the market standard.
 
 ## Decision
 
@@ -21,12 +21,21 @@ approval** before booking (T-054) starts enforcing them.
   CNIC that matches a rejected seller is flagged; a payout account change after approval pauses
   payouts until an admin re-approves; reviews waiting more than 24 hours email the admins.
 
-## Proposed COD limits per parcel (need founder approval)
+## COD limit per parcel
 
 | Tier | COD limit per parcel | Meant for                              |
 | ---- | -------------------- | -------------------------------------- |
-| A    | Rs 50,000            | Established seller with a clean record |
-| B    | Rs 25,000            | Standard seller                        |
+| A    | Rs 30,000            | Established seller with a clean record |
+| B    | Rs 20,000            | Standard seller                        |
 | C    | Rs 10,000            | New seller or higher risk              |
 
-Admins can change these values in `seller_risk_tiers`; the booking RPC (T-054) will apply them.
+Why these numbers:
+
+- A rider may carry at most Rs 30,000 in cash until it is deposited (ADR 0007), so no single
+  parcel can be worth more. The database enforces this ceiling with a check constraint.
+- Leopards does not accept a COD order above Rs 30,000; Pakistan Post collects at most
+  Rs 50,000 at the door; TCS starts new COD sellers at Rs 25,000 to 50,000 and raises the limit
+  against a deposit. Our tier A matches the Leopards ceiling, and new sellers start lower.
+- Orders above a seller's limit are split or prepaid. Admins move sellers between tiers.
+
+The booking RPC (T-054) applies these limits.

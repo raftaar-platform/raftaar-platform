@@ -178,6 +178,10 @@ begin
   assert not has_function_privilege('authenticated', 'private.seller_can_book(uuid)', 'execute'),
     'booking gate is server side';
   assert (select count(*) from public.seller_risk_tiers) = 3, 'three risk tiers';
+  assert (select array_agg(cod_limit_minor order by tier) from public.seller_risk_tiers) = array[3000000, 2000000, 1000000]::bigint[],
+    'tier limits A 30,000, B 20,000, C 10,000';
+  assert not exists (select 1 from public.seller_risk_tiers where cod_limit_minor > 3000000),
+    'no tier above the rider cash cap';
 
   raise exception 'ALL_TESTS_PASSED';
 end $$;
