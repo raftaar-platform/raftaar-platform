@@ -22,6 +22,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const step = one(sp.step) === "code" ? "code" : "email";
   const email = one(sp.email).slice(0, 254);
   const err = one(sp.error);
+  const mode = one(sp.mode) === "signup" ? "signup" : "signin";
+  const name = one(sp.name).slice(0, 120);
   const other = lang === "ur" ? "en" : "ur";
 
   return (
@@ -42,15 +44,57 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </p>
         {step === "email" ? (
           <section className="rx-card" aria-labelledby="login-title">
+            <div className="rx-tabs" role="tablist" aria-label={t.title}>
+              <Link
+                role="tab"
+                aria-selected={mode === "signin"}
+                className={`rx-tab ${mode === "signin" ? "is-active" : ""}`}
+                href={`/login?lang=${lang}`}
+              >
+                {t.tabSignin}
+              </Link>
+              <Link
+                role="tab"
+                aria-selected={mode === "signup"}
+                className={`rx-tab ${mode === "signup" ? "is-active" : ""}`}
+                href={`/login?lang=${lang}&mode=signup`}
+              >
+                {t.tabSignup}
+              </Link>
+            </div>
             <h1 id="login-title" className="rx-h2">
-              {t.title}
+              {mode === "signup" ? t.signupTitle : t.title}
             </h1>
             <p className="rx-lead" style={{ marginBottom: 20 }}>
-              {t.lead}
+              {mode === "signup" ? t.signupLead : t.lead}
             </p>
             {isLoginError(err) ? <Banner tone="danger">{t.errors[err]}</Banner> : null}
+            {err === "noaccount" ? (
+              <p style={{ marginTop: 12 }}>
+                <Link
+                  href={`/login?${new URLSearchParams({ lang, mode: "signup", email }).toString()}`}
+                  className="rx-btn rx-btn--secondary"
+                >
+                  {t.tabSignup}
+                </Link>
+              </p>
+            ) : null}
             <form action={sendCode} style={{ display: "grid", gap: 16, marginTop: 16 }}>
               <input type="hidden" name="lang" value={lang} />
+              <input type="hidden" name="mode" value={mode} />
+              {mode === "signup" ? (
+                <Field id="name" label={t.name}>
+                  <Input
+                    id="name"
+                    autoComplete="name"
+                    defaultValue={name}
+                    minLength={2}
+                    maxLength={120}
+                    required
+                    invalid={err === "name"}
+                  />
+                </Field>
+              ) : null}
               <Field id="email" label={t.email}>
                 <Input
                   id="email"
@@ -62,7 +106,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 />
               </Field>
               <button type="submit" className="rx-btn rx-btn--brand rx-btn--lg rx-btn--block">
-                {t.sendCode}
+                {mode === "signup" ? t.createSend : t.sendCode}
               </button>
             </form>
           </section>

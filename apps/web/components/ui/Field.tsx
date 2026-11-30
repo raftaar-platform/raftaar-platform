@@ -41,6 +41,8 @@ interface InputProps {
   readonly inputMode?: "text" | "numeric" | "tel" | "email" | "decimal";
   readonly maxLength?: number;
   readonly autoComplete?: string;
+  readonly minLength?: number;
+  readonly required?: boolean;
 }
 
 export function Input(p: InputProps) {
@@ -54,6 +56,8 @@ export function Input(p: InputProps) {
       inputMode={p.inputMode}
       maxLength={p.maxLength}
       autoComplete={p.autoComplete}
+      minLength={p.minLength}
+      required={p.required}
       aria-invalid={p.invalid ? true : undefined}
       aria-describedby={p.describedBy}
       className="rx-input"

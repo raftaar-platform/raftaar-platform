@@ -6,7 +6,7 @@ const NAV = [
   { href: "/#sellers", label: "For sellers" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#riders", label: "Ride with us" },
-  { href: "/#investors", label: "Investors" },
+  { href: "/investors", label: "Investors" },
 ] as const;
 
 export function SiteHeader() {
