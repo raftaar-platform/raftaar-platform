@@ -1,0 +1,16 @@
+/**
+ * Public pages listed in sitemap.xml, and the private areas search engines must not index.
+ * One list so robots.txt and the sitemap never disagree.
+ */
+export const SITE_URL = "https://raftaarexpress.pk";
+
+export const PUBLIC_PAGES = [
+  { path: "/", priority: 1, changeFrequency: "weekly" },
+  { path: "/track", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/investors", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/login", priority: 0.5, changeFrequency: "yearly" },
+  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
+] as const;
+
+export const PRIVATE_PATHS = ["/seller", "/admin", "/design"] as const;

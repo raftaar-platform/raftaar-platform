@@ -85,7 +85,8 @@ export function SiteFooter() {
           <Link href="/investors">Investors and partners</Link>
           <Link href="/#pricing">Pricing</Link>
           <Link href="/#riders">Careers for riders</Link>
-          <Link href="/design">Design system</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
         </div>
       </div>
     </footer>
