@@ -1,0 +1,12 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/_global-error/page": "/_global-error",
+  "/icon.png/route": "/icon.png",
+  "/manifest.webmanifest/route": "/manifest.webmanifest",
+  "/page": "/",
+  "/seller/page": "/seller",
+  "/login/page": "/login",
+  "/track/page": "/track",
+  "/design/page": "/design",
+  "/design/seller/page": "/design/seller"
+}

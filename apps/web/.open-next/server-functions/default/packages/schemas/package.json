@@ -1,0 +1,19 @@
+{
+  "name": "@raftaar/schemas",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "Input checks shared by the web app, rider app and database functions (T-034).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage.enabled=false"
+  },
+  "dependencies": {
+    "@raftaar/domain": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

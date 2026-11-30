@@ -105,4 +105,4 @@ can carry into Phase 1 as tracked risks.
 - [ ] Founder approves Phase 0 as above
 - [ ] Carry-over accepted: rate card activation, Azure, restore drill, T-004/006/007/008/040–042
 
-Signed: ********\_\_\_\_******** Date: ****\_\_\_\_****
+Signed: **\*\*\*\***\_\_\_\_**\*\*\*\*** Date: \***\*\_\_\_\_\*\***
