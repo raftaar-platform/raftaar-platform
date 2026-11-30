@@ -32,7 +32,7 @@ begin
   execute 'set local role authenticated';
 
   -- seller A builds a small catalogue sold by weight and by piece
-  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   insert into public.warehouses (seller_id, name, city_id) values (s_a, 'Shop A store room', isb_city) returning id into w_a;
   insert into public.products (seller_id, sku, name, unit, unit_price_minor)
   values (s_a, 'RICE-5', 'Basmati rice', 'kg', 32000) returning id into rice;
@@ -67,7 +67,7 @@ begin
   assert failed, 'sellers cannot create suppliers';
 
   -- seller B is isolated from A
-  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.products;
   assert n = 0, 'seller B cannot see A''s catalogue';
   select count(*) into n from public.inventory;
@@ -84,12 +84,12 @@ begin
   assert failed, 'seller B cannot stock A''s product';
 
   -- seller A cannot place stock in B's warehouse (RLS); the trigger also blocks it for admins
-  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin insert into public.inventory (product_id, warehouse_id, quantity) values (rice, w_b, 1);
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'seller A cannot use B''s warehouse';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_adm, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin insert into public.inventory (product_id, warehouse_id, quantity) values (rice, w_b, 1);
   exception when check_violation then failed := true; end;

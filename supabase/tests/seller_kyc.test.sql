@@ -19,7 +19,7 @@ begin
   execute 'set local role authenticated';
 
   -- 1. profile creates a pending, draft seller owned by the caller
-  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.save_seller_profile('Ahmed Store', isb, 'Shop 4, Blue Area, Islamabad', '03001234567');
   exception when check_violation then failed := true; end;
@@ -46,7 +46,7 @@ begin
   assert not exists (select 1 from public.identity_documents where number_hash like '%3520212345671%'),
     'full number never stored';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   s2 := public.save_seller_profile('Bilal Mart', isb, 'Plot 9, I-8 Markaz, Islamabad', '+923111234567');
   assert public.submit_seller_cnic('3520212345671') = 'duplicate', 'same CNIC on a second account is blocked';
   assert not exists (select 1 from public.identity_documents where profile_id = u2), 'duplicate CNIC not saved';
@@ -59,7 +59,7 @@ begin
     ('seller-kyc', s1 || '/cnic_front/f.jpg'), ('seller-kyc', s1 || '/cnic_back/b.jpg'),
     ('seller-kyc', s2 || '/cnic_front/x.jpg');
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.add_seller_document('cnic_front', s1 || '/cnic_front/f.jpg');
   exception when check_violation then failed := true; end;
@@ -67,7 +67,7 @@ begin
   select count(*) into n from storage.objects where bucket_id = 'seller-kyc' and name like s1 || '/%';
   assert n = 0, 'another seller cannot see the files';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.add_seller_document('cnic_back', s1 || '/cnic_back/missing.jpg');
   exception when no_data_found then failed := true; end;
@@ -106,7 +106,7 @@ begin
   begin perform public.review_seller_kyc(s1, 'approve', 'A'); exception when insufficient_privilege then failed := true; end;
   assert failed, 'sellers cannot approve themselves';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into q from public.seller_kyc_queue() where seller_id = s1;
   assert q.business_name = 'Ahmed Store 2' and q.cnic_last4 = '5671' and q.payout_last4 = '4567' and not q.overdue,
     'queue shows the application';
@@ -126,13 +126,13 @@ begin
 
   -- 7. changing the payout account after approval pauses payouts until re-approved
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.set_seller_payout_account('raast', 'Ahmed Store', 'Test Bank', 'PK36 TEST 0000 0011 2345 6702');
   execute 'reset role';
   select payout_hold_until into hold from public.sellers where id = s1;
   assert hold = 'infinity', 'payouts paused after a payout account change';
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.approve_seller_payout_change(s1);
   execute 'reset role';
   select payout_hold_until into hold from public.sellers where id = s1;
@@ -140,12 +140,12 @@ begin
 
   -- 8. changes requested and rejection need a reason; a rejected phone is flagged next time
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u3, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u3, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   s3 := public.save_seller_profile('Chand Traders', isb, 'Street 3, G-9 Markaz, Islamabad', '+923331234567');
   execute 'reset role';
   update public.sellers set kyc_status = 'submitted', kyc_submitted_at = now() - interval '30 hours' where id = s3;
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into q from public.seller_kyc_queue() where seller_id = s3;
   assert q.overdue, 'over 24 hours shows as overdue';
   failed := false;
@@ -157,14 +157,14 @@ begin
   assert st = 'changes_requested', 'changes requested';
   update public.sellers set kyc_status = 'submitted' where id = s3;
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.review_seller_kyc(s3, 'reject', null, 'Address could not be verified');
   execute 'reset role';
   assert (select status from public.sellers where id = s3) = 'closed', 'rejected seller is closed';
   perform private.kyc_overdue_reminders();
 
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.save_seller_profile('Bilal Mart', isb, 'Plot 9, I-8 Markaz, Islamabad', '+923331234567');
   execute 'reset role';
   assert (select 'matches_rejected_phone' = any (kyc_flags) from public.sellers where id = s2),

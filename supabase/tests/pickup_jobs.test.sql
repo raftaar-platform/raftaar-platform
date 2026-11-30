@@ -70,7 +70,7 @@ begin
   execute 'set local role authenticated';
 
   -- rider 3 has no offer: cannot see or accept
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r3, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r3, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.pickup_requests; assert n = 0, 'unoffered rider sees nothing';
   failed := false;
   begin
@@ -79,18 +79,18 @@ begin
   assert failed, 'rider without an offer cannot accept';
 
   -- rider 2 sees the job and only their own offer
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.pickup_requests; assert n = 1, 'offered rider sees the job';
   select count(*) into n from public.job_offers;      assert n = 1, 'rider sees only own offer';
 
   -- rider 1 accepts first
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r1, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into r from public.accept_pickup_job(req);
   assert r.status = 'ASSIGNED' and r.rider_id = u_r1, 'first accept wins';
   assert r.agreed_price_minor = 14000, 'agreed price = customer offer';
 
   -- rider 2 tries a moment later: refused, and the job vanished from their screen
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.accept_pickup_job(req);
@@ -99,7 +99,7 @@ begin
   select count(*) into n from public.pickup_requests; assert n = 0, 'taken job disappears for other riders';
 
   -- requester sees their request with the assigned rider
-  perform set_config('request.jwt.claims', json_build_object('sub', u_req, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_req, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.pickup_requests where id = req and rider_id = u_r1;
   assert n = 1, 'requester sees assignment';
   select count(*) into n from public.job_offers; assert n = 0, 'requester never sees offers';
@@ -127,14 +127,14 @@ begin
   values (req2, u_r2, 2, true, 3000, 900, 21250, now() - interval '1 second');
 
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.accept_pickup_job(req2);
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'expired offer cannot be accepted';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r3, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r3, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into r from public.accept_pickup_job(req2);
   assert r.agreed_price_minor = 25000, 'agreed price = official rate';
   execute 'reset role';

@@ -21,7 +21,7 @@ begin
   execute 'set local role authenticated';
 
   -- 1. admin 1 drafts v1 with a general slab table and one route-specific rate
-  perform set_config('request.jwt.claims', json_build_object('sub', u_adm1, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_adm1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   insert into public.pricing_rule_sets (country_code, version, name, created_by)
   values ('PK', 101, 'Pilot rates', u_adm1) returning id into v1;
   insert into public.pricing_rates (rule_set_id, service, weight_from_g, weight_to_g, base_minor,
@@ -48,12 +48,12 @@ begin
   assert failed, 'a rule set cannot be inserted directly as ACTIVE';
 
   -- 2. seller cannot activate; admin 2 can
-  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.activate_rule_set(v1); exception when insufficient_privilege then failed := true; end;
   assert failed, 'only admins activate pricing';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_adm2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_adm2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.activate_rule_set(empty_set); exception when check_violation then failed := true; end;
   assert failed, 'an empty rule set cannot be activated';
@@ -72,7 +72,7 @@ begin
   assert failed, 'an active set cannot be deleted';
 
   -- 4. quotes (seller view)
-  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.pricing_rule_sets;
   assert n = 1, 'seller sees only the active set, not drafts';
   select count(*) into n from public.pricing_rates;
@@ -115,7 +115,7 @@ begin
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'sellers cannot write tax rules';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin insert into public.tax_rules (country_code, name, rate_bps, effective_from, source_url)
     values ('PK', 'No source', 100, current_date, 'http://example.test/x');
@@ -126,7 +126,7 @@ begin
   insert into public.tax_rules (country_code, province, name, rate_bps, effective_from, effective_to, source_url)
   values ('PK', 'ICT', 'Expired rate', 500, current_date - 30, current_date - 1, 'https://example.test/old');
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   q := public.quote_price('intra_city', isb_city, isb_city, 400);
   assert (q->>'tax_bps')::int = 1600, 'only the current rule applies';
   assert (q->>'tax_minor')::bigint = 2880 and (q->>'total_minor')::bigint = 20880, 'tax on fees: ' || q::text;
@@ -137,19 +137,19 @@ begin
   execute 'reset role';
   update public.sellers set status = 'active' where id = s_a;
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   q := public.quote_price('intra_city', isb_city, isb_city, 400);
   assert q->>'tier' = 'account' and (q->>'delivery_fee_minor')::bigint = 12000, 'approved seller pays account rate: ' || q::text;
   q := public.quote_price('intra_city', isb_city, isb_city, 700);
   assert q->>'tier' = 'account' and (q->>'delivery_fee_minor')::bigint = 12000,
     'above the heaviest account slab: that slab plus its per-kg rate (0 here), never walk-in: ' || q::text;
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   q := public.quote_price('intra_city', isb_city, isb_city, 400);
   assert q->>'tier' = 'walk_in' and (q->>'delivery_fee_minor')::bigint = 18000, 'no seller account pays walk-in: ' || q::text;
   execute 'reset role';
   update public.sellers set status = 'suspended' where id = s_a;
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   q := public.quote_price('intra_city', isb_city, isb_city, 400);
   assert q->>'tier' = 'walk_in', 'a suspended seller loses account prices';
   execute 'reset role';
@@ -166,12 +166,12 @@ begin
   update public.parcels set state = 'CONFIRMED' where id = p1;
 
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_adm2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_adm2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   insert into public.pricing_rule_sets (country_code, version, name, created_by)
   values ('PK', 102, 'New rates', u_adm2) returning id into v2;
   insert into public.pricing_rates (rule_set_id, service, weight_from_g, weight_to_g, base_minor)
   values (v2, 'intra_city', 0, 1000, 21000);
-  perform set_config('request.jwt.claims', json_build_object('sub', u_adm1, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_adm1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.activate_rule_set(v2);
   execute 'reset role';
 

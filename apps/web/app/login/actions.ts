@@ -3,6 +3,7 @@
 import { loginCodeInput, loginEmailInput } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
 import { isLang } from "../../lib/login-text";
+import { staffMfaStatus } from "../../lib/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
 
 function back(params: Record<string, string>): never {
@@ -56,6 +57,8 @@ export async function verifyCode(form: FormData): Promise<void> {
     type: "email",
   });
   if (error) back({ lang, step: "code", email, error: error.status === 429 ? "busy" : "wrong" });
+  // Admin and finance staff finish with their authenticator app (T-051).
+  if ((await staffMfaStatus(supabase)) === "required") redirect(`/staff/2fa?lang=${lang}`);
   redirect("/seller");
 }
 

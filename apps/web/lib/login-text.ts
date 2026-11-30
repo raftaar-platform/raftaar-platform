@@ -67,4 +67,4 @@ export type Lang = keyof typeof LOGIN_TEXT;
 export type LoginError = keyof (typeof LOGIN_TEXT)["en"]["errors"];
 export const isLang = (v: unknown): v is Lang => v === "en" || v === "ur";
 export const isLoginError = (v: unknown): v is LoginError =>
-  typeof v === "string" && v in LOGIN_TEXT.en.errors;
+  typeof v === "string" && Object.hasOwn(LOGIN_TEXT.en.errors, v);

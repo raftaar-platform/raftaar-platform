@@ -1367,3 +1367,28 @@ a.rx-dash__navitem:hover:not(.is-active) {
   gap: 12px;
   margin-block-start: 28px;
 }
+
+/* ---------- Staff two-step sign-in (T-051) ---------- */
+.rx-mfa__setup {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+.rx-mfa__setup img {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  border: 1px solid rgba(46, 9, 112, 0.15);
+}
+.rx-mfa__manual {
+  font-size: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rx-mfa__manual code {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
