@@ -33,3 +33,16 @@ Voiceover:
 -
 -
 -
+
+## Public update (Urdu)
+
+<!-- The Urdu video (T-096): the same story in Urdu script, proofread. Headline, Hook and at
+     least one bullet are needed, otherwise only the English video is made. -->
+
+Headline:
+Hook:
+CTA:
+
+-
+-
+-

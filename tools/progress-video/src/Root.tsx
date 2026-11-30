@@ -1,6 +1,6 @@
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { Composition, staticFile } from "remotion";
-import { DURATION, durationFor, FPS, ProgressUpdate } from "./ProgressUpdate";
+import { baseDuration, FPS, ProgressUpdate, VOICE_START } from "./ProgressUpdate";
 import type { ProgressProps } from "./props";
 
 const sample: ProgressProps = {
@@ -22,6 +22,7 @@ const sample: ProgressProps = {
   voiceoverFile: null,
   tasksDone: 12,
   tasksTotal: 117,
+  lang: "en",
 };
 
 export function Root() {
@@ -29,15 +30,16 @@ export function Root() {
     <Composition
       id="ProgressUpdate"
       component={ProgressUpdate}
-      durationInFrames={DURATION}
+      durationInFrames={baseDuration(sample.highlights.length)}
       fps={FPS}
       width={1080}
       height={1920}
       defaultProps={sample}
       calculateMetadata={async ({ props }) => {
-        if (!props.voiceoverFile) return { durationInFrames: DURATION };
+        const base = baseDuration(props.highlights.length);
+        if (!props.voiceoverFile) return { durationInFrames: base };
         const seconds = await getAudioDurationInSeconds(staticFile(props.voiceoverFile));
-        return { durationInFrames: durationFor(seconds) };
+        return { durationInFrames: Math.max(base, VOICE_START + Math.ceil(seconds * FPS) + FPS) };
       }}
     />
   );

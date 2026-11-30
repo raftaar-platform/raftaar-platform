@@ -27,7 +27,11 @@ export type ProgressProps = {
   /** Platform progress shown as a bar; 0 total = hidden. */
   readonly tasksDone: number;
   readonly tasksTotal: number;
+  /** Video language (T-096): "ur" renders right-to-left in Nastaliq. */
+  readonly lang: Lang;
 };
+
+export type Lang = "en" | "ur";
 
 export interface MergedPullRequest {
   readonly number: number;
@@ -158,10 +162,28 @@ export function publicSection(body: string): string {
   return m?.[1] ?? "";
 }
 
-export function highlightsFrom(body: string): string[] {
+/** "## Public update (Urdu)": the Urdu copy for the Urdu video (T-096). */
+export function urduSection(body: string): string {
+  const m = /^##\s*Public update \(Urdu\)\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/im.exec(body);
+  return m?.[1] ?? "";
+}
+
+/** The public section for a language: English is the main one, Urdu its own section. */
+export const sectionFor = (body: string, lang: Lang): string =>
+  lang === "ur" ? urduSection(body) : publicSection(body);
+
+/** True when the PR has enough Urdu copy (headline, hook and one bullet) for an Urdu video. */
+export function hasUrdu(body: string): boolean {
+  const sec = urduSection(body);
+  return (
+    /^\s*Headline:\s*\S/im.test(sec) && /^\s*Hook:\s*\S/im.test(sec) && /^\s*[-*]\s+\S/m.test(sec)
+  );
+}
+
+export function highlightsFrom(body: string, lang: Lang = "en"): string[] {
   const out: string[] = [];
   let inCode = false;
-  for (const raw of publicSection(body).split("\n")) {
+  for (const raw of sectionFor(body, lang).split("\n")) {
     if (raw.trim().startsWith("```")) {
       inCode = !inCode;
       continue;
@@ -175,8 +197,8 @@ export function highlightsFrom(body: string): string[] {
 }
 
 /** Optional "Headline: ..." line inside the public section. */
-export function publicHeadline(body: string): string | null {
-  const m = /^\s*Headline:\s*(.+)$/im.exec(publicSection(body));
+export function publicHeadline(body: string, lang: Lang = "en"): string | null {
+  const m = /^\s*Headline:\s*(.+)$/im.exec(sectionFor(body, lang));
   return m?.[1] ? sanitize(m[1], MAX_HEADLINE) : null;
 }
 
@@ -185,13 +207,14 @@ const MAX_CTA = 60;
 /** About 15 s of Urdu speech at a natural pace. */
 export const MAX_VOICEOVER = 240;
 
-function labelled(body: string, label: string, max: number): string | null {
-  const m = new RegExp(`^\\s*${label}:\\s*(.+)$`, "im").exec(publicSection(body));
+function labelled(body: string, label: string, max: number, lang: Lang = "en"): string | null {
+  const m = new RegExp(`^\\s*${label}:\\s*(.+)$`, "im").exec(sectionFor(body, lang));
   return m?.[1] ? sanitize(m[1], max) : null;
 }
 
-export const publicHook = (body: string) => labelled(body, "Hook", MAX_HOOK);
-export const publicCta = (body: string) => labelled(body, "CTA", MAX_CTA);
+export const publicHook = (body: string, lang: Lang = "en") =>
+  labelled(body, "Hook", MAX_HOOK, lang);
+export const publicCta = (body: string, lang: Lang = "en") => labelled(body, "CTA", MAX_CTA, lang);
 
 /** Narration is never cut mid-sentence: too long means no voice, so the PR gets fixed. */
 export function publicVoiceover(body: string): string {
@@ -201,7 +224,10 @@ export function publicVoiceover(body: string): string {
   return sanitize(raw, MAX_VOICEOVER + 1) ?? "";
 }
 
-export const defaultCta = (updateNumber: number) => `Follow for update #${updateNumber + 1}`;
+export const defaultCta = (updateNumber: number, lang: Lang = "en") =>
+  lang === "ur"
+    ? `اپڈیٹ نمبر ${updateNumber + 1} کے لیے فالو کریں`
+    : `Follow for update #${updateNumber + 1}`;
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -210,28 +236,30 @@ export function buildProps(
   testsPassed: number,
   updateNumber: number,
   progress: { done: number; total: number } = { done: 0, total: 0 },
+  lang: Lang = "en",
 ): ProgressProps {
   const task = TASK_RE.exec(pr.title)?.[0] ?? TASK_RE.exec(pr.body)?.[0] ?? "Update";
   const date = new Date(pr.mergedAt);
-  const headline = capitalise(publicHeadline(pr.body) ?? headlineFrom(pr.title));
+  const headline = capitalise(publicHeadline(pr.body, lang) ?? headlineFrom(pr.title));
   return {
     updateNumber,
     taskId: task,
     headline,
-    highlights: highlightsFrom(pr.body),
+    highlights: highlightsFrom(pr.body, lang),
     testsPassed,
-    dateLabel: date.toLocaleDateString("en-GB", {
+    dateLabel: date.toLocaleDateString(lang === "ur" ? "ur-PK" : "en-GB", {
       day: "numeric",
       month: "short",
       year: "numeric",
     }),
     musicFile: musicFor(updateNumber).file,
     musicStartSeconds: musicFor(updateNumber).startSeconds,
-    hook: capitalise(publicHook(pr.body) ?? headline),
-    cta: publicCta(pr.body) ?? defaultCta(updateNumber),
+    hook: capitalise(publicHook(pr.body, lang) ?? headline),
+    cta: publicCta(pr.body, lang) ?? defaultCta(updateNumber, lang),
     voiceoverText: publicVoiceover(pr.body),
     voiceoverFile: null,
     tasksDone: Math.max(0, Math.trunc(progress.done)),
     tasksTotal: Math.max(0, Math.trunc(progress.total)),
+    lang,
   };
 }
