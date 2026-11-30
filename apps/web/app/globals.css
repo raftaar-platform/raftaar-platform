@@ -779,3 +779,108 @@ a:hover {
   font-family: var(--rx-font-heading);
   unicode-bidi: isolate;
 }
+
+/* ---------- seller dashboard (T-092) ---------- */
+.rx-dash {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 32px);
+  align-items: start;
+}
+.rx-dash__nav {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--rx-line);
+  border-radius: var(--rx-radius-lg);
+  background: #fff;
+}
+.rx-dash__navitem {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 500;
+  color: var(--rx-ink-muted);
+  white-space: nowrap;
+}
+.rx-dash__navitem.is-active {
+  background: var(--rx-indigo);
+  color: #fff;
+}
+.rx-dash__help {
+  margin: 12px 4px 4px;
+  font-size: 13px;
+  color: var(--rx-ink-subtle);
+}
+.rx-dash__main {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.rx-dash__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.rx-dash__hello {
+  color: var(--rx-ink-subtle);
+  font-size: 14px;
+}
+.rx-dash__note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--rx-ink-muted);
+}
+.rx-stat {
+  background: #fff;
+  border: 1px solid var(--rx-line);
+  border-radius: var(--rx-radius-lg);
+  padding: 18px 20px;
+  min-width: 0;
+}
+.rx-stat--brand {
+  background: var(--rx-indigo);
+  border-color: var(--rx-indigo);
+  color: #fff;
+}
+.rx-stat__label {
+  font-size: 14px;
+  color: var(--rx-ink-subtle);
+}
+.rx-stat--brand .rx-stat__label,
+.rx-stat--brand .rx-stat__note {
+  color: #d9cff3;
+}
+.rx-stat__value {
+  font: 700 clamp(26px, 3vw, 32px) var(--rx-font-heading);
+  margin: 6px 0 2px;
+}
+.rx-stat__note {
+  font-size: 13px;
+  color: var(--rx-ink-muted);
+}
+.rx-empty {
+  text-align: center;
+  padding: 32px 20px;
+}
+@media (max-width: 900px) {
+  .rx-dash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rx-dash__nav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 6px;
+  }
+  .rx-dash__help {
+    display: none;
+  }
+}
+[dir="rtl"] .rx-stat__value {
+  text-align: right;
+}
