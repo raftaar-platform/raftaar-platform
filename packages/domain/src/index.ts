@@ -5,3 +5,4 @@ export * from "./rider-wallet.js";
 export * from "./dispatch.js";
 export * from "./rider-docs.js";
 export * from "./pricing.js";
+export * from "./payout.js";
