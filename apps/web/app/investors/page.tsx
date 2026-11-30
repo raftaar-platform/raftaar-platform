@@ -249,8 +249,11 @@ export default function InvestorsPage() {
               </p>
               <p style={{ margin: "0 0 4px" }}>
                 Email:{" "}
-                <a href={mailto("Raftaar Express partnership")} className="rx-ltr">
-                  {CONTACT.email}
+                <a
+                  href={mailto("Raftaar Express partnership", CONTACT.founderEmail)}
+                  className="rx-ltr"
+                >
+                  {CONTACT.founderEmail}
                 </a>
               </p>
               {CONTACT.phone ? (

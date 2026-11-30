@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 import { requireVerifiedStaff } from "../../../lib/staff-auth";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Seller review queue", robots: { inde
 
 interface QueueRow {
   seller_id: string;
+  application_ref: string;
   business_name: string;
   city: string | null;
   phone: string | null;
@@ -90,6 +92,9 @@ export default async function KycQueuePage({
     <>
       <SiteHeader />
       <main className="rx-container rx-section" style={{ paddingTop: 32 }}>
+        <p style={{ margin: 0 }}>
+          <Link href="/admin">← Admin home</Link>
+        </p>
         <h1 className="rx-h2">Seller review queue</h1>
         <p className="rx-lead">
           Oldest first. Target: every application decided within 24 hours. Every decision is
@@ -110,6 +115,8 @@ export default async function KycQueuePage({
                 ) : null}
               </div>
               <dl className="rx-kyc-facts">
+                <dt>Application</dt>
+                <dd className="rx-ltr">{r.application_ref}</dd>
                 <dt>Owner</dt>
                 <dd>
                   {r.owner_name} · <span className="rx-ltr">{r.owner_email}</span>

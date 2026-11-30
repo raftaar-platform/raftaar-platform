@@ -47,6 +47,8 @@ function and policy below that requires those roles enforces two-step sign-in.
 | `approve_seller_payout_change(seller)`                             | Admin                                                    | Only when a payout change is pending; clears the hold; audited                                                                                                                                                                      | T-052 |
 | `seller_kyc_queue()`                                               | Admin                                                    | Read-only queue, oldest first, with hours waiting and the 24-hour overdue flag                                                                                                                                                      | T-052 |
 | `my_staff_mfa_status()`                                            | Any signed-in user                                       | Reads only the caller's own active roles; returns none, required or verified from the session's aal claim                                                                                                                           | T-051 |
+| `invite_staff(email, role)`                                        | Super admin (two-step)                                   | Role must be super_admin, admin or finance; one open invite per email and role; granted at once if the person already has an account; audited                                                                                       | T-100 |
+| `admin_overview()`                                                 | Admin (two-step)                                         | Read-only counts: reviews waiting and overdue, payout changes, sellers, open invites                                                                                                                                                | T-100 |
 | Function                                                           | Who may call                                             | Checks inside the function                                                                                                                                                                                                          | Task  |
 | ------------------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                                   | ----- |
 
@@ -55,6 +57,9 @@ Helpers in the `private` schema are not exposed through the API.
 Private helpers added in T-095 (not callable by clients): `private.caller_pricing_tier()` reads
 the caller's own role assignments and seller status to choose the price tier;
 `private.quote(..., p_tier)` prices with one tier only and never falls back to the other.
+
+`seller_kyc_queue()` also returns the seller's `application_ref` (T-100). `private.apply_staff_invites`
+turns open invites into roles when a profile is created (trigger on `profiles`).
 
 Private helpers added in T-052: `private.seller_can_book(seller)` is the booking gate (active
 and KYC approved) for the booking RPC; `private.identity_hash(kind, number)` computes the HMAC;

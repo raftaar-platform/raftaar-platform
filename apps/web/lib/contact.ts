@@ -1,11 +1,13 @@
 /**
- * Public business contact details (shown on the investors page). Business contacts only:
- * no personal or customer data. Add the phone number when the founder confirms it.
+ * Public business contact details. Business contacts only: no personal or customer data.
+ * `email` is the general inbox used on the site, in videos and in ads (founder, 30 Nov 2026);
+ * `founderEmail` appears only on the founder's card on the investors page.
  */
 export const CONTACT = {
   founderName: "Muhammad Yousuf",
   founderRole: "Founder & Chairman",
-  email: "yousuf@raftaarexpress.pk",
+  email: "info@raftaarexpress.pk",
+  founderEmail: "yousuf@raftaarexpress.pk",
   /**
    * Official company number (founder, 30 Nov 2026), international format. Empty hides the
    * call and WhatsApp buttons. The founder's personal number is not published.
@@ -15,8 +17,8 @@ export const CONTACT = {
   phoneDisplay: "+92 317 6468573",
 } as const;
 
-export const mailto = (subject: string): string =>
-  `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}`;
+export const mailto = (subject: string, to: string = CONTACT.email): string =>
+  `mailto:${to}?subject=${encodeURIComponent(subject)}`;
 
 export const whatsapp = (text: string): string =>
   `https://wa.me/${CONTACT.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(text)}`;
