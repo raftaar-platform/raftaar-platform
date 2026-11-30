@@ -1,0 +1,47 @@
+"use server";
+
+import { loginCodeInput, loginEmailInput } from "@raftaar/schemas";
+import { redirect } from "next/navigation";
+import { isLang } from "../../lib/login-text";
+import { supabaseServer } from "../../lib/supabase/server";
+
+function back(params: Record<string, string>): never {
+  redirect(`/login?${new URLSearchParams(params).toString()}`);
+}
+
+/** Step 1: email a 6-digit code (Supabase makes it; our Brevo hook sends it). */
+export async function sendCode(form: FormData): Promise<void> {
+  const lang = isLang(form.get("lang")) ? String(form.get("lang")) : "ur";
+  const parsed = loginEmailInput.safeParse({ email: form.get("email") });
+  if (!parsed.success) back({ lang, error: "email" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: parsed.data.email,
+    options: { shouldCreateUser: true, data: { locale: lang } },
+  });
+  if (error)
+    back({ lang, email: parsed.data.email, error: error.status === 429 ? "busy" : "failed" });
+  back({ lang, step: "code", email: parsed.data.email });
+}
+
+/** Step 2: check the code; on success the session cookie is set and the person goes in. */
+export async function verifyCode(form: FormData): Promise<void> {
+  const lang = isLang(form.get("lang")) ? String(form.get("lang")) : "ur";
+  const parsed = loginCodeInput.safeParse({ email: form.get("email"), code: form.get("code") });
+  const email = String(form.get("email") ?? "");
+  if (!parsed.success) back({ lang, step: "code", email, error: "code" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.verifyOtp({
+    email: parsed.data.email,
+    token: parsed.data.code,
+    type: "email",
+  });
+  if (error) back({ lang, step: "code", email, error: error.status === 429 ? "busy" : "wrong" });
+  redirect("/seller");
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await supabaseServer();
+  await supabase.auth.signOut();
+  redirect("/login");
+}
