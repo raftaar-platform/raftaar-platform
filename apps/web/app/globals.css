@@ -1450,6 +1450,8 @@ a.rx-dash__navitem:hover:not(.is-active) {
 /* Numbers, codes and amounts keep Latin spacing inside Urdu text. */
 [dir="rtl"] .rx-ltr {
   word-spacing: normal;
+}
+
 /* ---------- Contact page, application number, admin home (T-100) ---------- */
 .rx-contact {
   max-width: 880px;
