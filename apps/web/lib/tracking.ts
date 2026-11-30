@@ -1,6 +1,6 @@
 import type { ParcelState } from "@raftaar/domain";
 import { createClient } from "@supabase/supabase-js";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabase/config";
+import { SUPABASE_URL, supabaseKey } from "./supabase/config";
 
 export type TrackResult =
   | {
