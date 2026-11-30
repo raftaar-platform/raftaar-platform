@@ -20,10 +20,14 @@ export type TrackResult =
 
 /** Public lookup through track_parcel (T-068): safe fields only, rate limited in the database. */
 export async function trackParcel(awb: string): Promise<TrackResult> {
-  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: false },
-  });
-  const { data, error } = await supabase.rpc("track_parcel", { p_awb: awb });
-  if (error || !data) return { found: false, error: "UNAVAILABLE" };
-  return data as TrackResult;
+  try {
+    const supabase = createClient(SUPABASE_URL, supabaseKey(), {
+      auth: { persistSession: false },
+    });
+    const { data, error } = await supabase.rpc("track_parcel", { p_awb: awb });
+    if (error || !data) return { found: false, error: "UNAVAILABLE" };
+    return data as TrackResult;
+  } catch {
+    return { found: false, error: "UNAVAILABLE" };
+  }
 }
