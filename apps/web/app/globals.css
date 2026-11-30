@@ -884,3 +884,50 @@ a:hover {
 [dir="rtl"] .rx-stat__value {
   text-align: right;
 }
+
+/* ---------- public tracking (T-068) ---------- */
+.rx-track-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 16px 0;
+}
+.rx-track-facts dt {
+  font-size: 13px;
+  color: var(--rx-ink-subtle);
+}
+.rx-track-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.rx-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-inline-start: 2px solid #e6e0f2;
+}
+.rx-timeline li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 16px;
+  padding-inline-start: 20px;
+}
+.rx-timeline li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -7px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rx-indigo);
+}
+.rx-timeline li.is-now::before {
+  background: var(--rx-orange);
+  box-shadow: 0 0 0 4px rgba(255, 119, 5, 0.2);
+}
+.rx-timeline span {
+  font-size: 13px;
+  color: var(--rx-ink-muted);
+}
