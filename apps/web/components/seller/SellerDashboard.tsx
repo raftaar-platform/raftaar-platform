@@ -96,7 +96,7 @@ export function SellerDashboard({ data, lang, isSeller, sample = false, langHref
 
         {isSeller ? (
           <>
-            <div className="rx-grid" style={{ ["--rx-min" as string]: "220px" }}>
+            <div className="rx-grid" style={{ ["--rx-min" as string]: "200px" }}>
               <Stat
                 label={t.inTransit}
                 value={String(data.inTransit)}
