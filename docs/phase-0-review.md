@@ -40,12 +40,12 @@ After these: merge #25, close #38 (Dependabot major bumps that fail CI).
 
 **Tests**
 
-- Domain unit tests: 46 passing on `main`, with 100% coverage gates on parcel state,
+- Unit tests: 119 domain and 23 schema tests passing on `main`, with 100% coverage gates on parcel state,
   AWB, money, pricing and payout modules. The pricing module is checked against 50 golden
   cases taken from the seed rate card, so the app and the database price identically.
-- SQL suites on `main`: 11 (control, core schema, email sender, linehaul, money core, pickup
+- SQL suites on `main`: 13 (COD fee and tax posting, email footer, control, core schema, email sender, linehaul, money core, pickup
   dispatch, pickup jobs, pricing and tax, reserved R2, rider documents, seed data). The open
-  PRs add suites for payouts, login, public tracking and the email footer.
+  PRs add suites for payouts, login, and public tracking.
 - AWB generator: 10 million numbers with no collision.
 
 **CI finding fixed today.** The secret scan failed on #41–#43 because the Supabase
