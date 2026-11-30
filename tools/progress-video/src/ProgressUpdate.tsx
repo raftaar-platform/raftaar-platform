@@ -1,59 +1,158 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   AbsoluteFill,
   Audio,
+  Img,
   interpolate,
   Sequence,
   spring,
-  useCurrentFrame,
   staticFile,
+  useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import type { ProgressProps } from "./props";
+import { BRAND, CONTACT, FONT_EN, FONT_UR, LABELS, SOCIAL } from "./brand";
+import type { Lang, ProgressProps } from "./props";
 
-// Brand tokens (TRD 3.13)
-const INDIGO = "#25045F";
-const RED = "#E40700";
-const ORANGE = "#FA7B0A";
-const AMBER = "#FE9915";
-const PAPER = "#FFFFFF";
-const FONT = "Inter, 'Segoe UI', Arial, sans-serif";
+/*
+ * Branded build update (T-096). Vertical 1080x1920, about 21 s:
+ *   hook (pattern interrupt) -> headline -> one beat per highlight -> proof -> outro
+ * The outro carries the logo, phone, email, website and social pages, and stays on
+ * screen long enough to read. Content keeps clear of the bottom 260 px, where TikTok,
+ * Reels and Shorts draw their own buttons.
+ */
 
-function FadeUp({
+export const FPS = 30;
+export const SCENES = { hook: 84, headline: 90, beat: 54, proof: 90, outro: 210 } as const;
+/** Base cut with three highlights. */
+export const DURATION =
+  SCENES.hook + SCENES.headline + 3 * SCENES.beat + SCENES.proof + SCENES.outro;
+/** Narration starts after the hook lands and must finish before the last second. */
+export const VOICE_START = 12;
+
+/** Longer narration stretches the video; it is never cut short. */
+export function durationFor(voiceSeconds: number): number {
+  const needed = VOICE_START + Math.ceil(voiceSeconds * FPS) + FPS;
+  return Math.max(DURATION, needed);
+}
+
+/** Length for a given number of highlights (1 to 4), before any narration stretch. */
+export function baseDuration(highlights: number): number {
+  const beats = Math.min(4, Math.max(1, highlights));
+  return SCENES.hook + SCENES.headline + beats * SCENES.beat + SCENES.proof + SCENES.outro;
+}
+
+const { indigo, indigoNight, indigoBright, red, redDark, orange, amber, paper, mist } = BRAND;
+
+interface LangStyle {
+  readonly dir: "ltr" | "rtl";
+  readonly font: string;
+  /** Nastaliq needs a smaller size and taller lines to read at the same weight. */
+  readonly size: (px: number) => number;
+  readonly line: number;
+}
+
+const STYLE: Record<Lang, LangStyle> = {
+  en: { dir: "ltr", font: FONT_EN, size: (px) => px, line: 1.08 },
+  ur: { dir: "rtl", font: FONT_UR, size: (px) => Math.round(px * 0.82), line: 1.85 },
+};
+
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+function useSpring(delay: number, damping = 16, stiffness = 170) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return spring({ frame: frame - delay, fps, config: { damping, stiffness } });
+}
+
+function Rise({
   delay,
   children,
   style,
 }: {
   delay: number;
-  children: React.ReactNode;
+  children: ReactNode;
   style?: CSSProperties;
 }) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const p = spring({ frame: frame - delay, fps, config: { damping: 200 } });
+  const p = useSpring(delay, 200, 120);
   return (
-    <div style={{ opacity: p, transform: `translateY(${(1 - p) * 40}px)`, ...style }}>
+    <div style={{ opacity: p, transform: `translateY(${(1 - p) * 50}px)`, ...style }}>
       {children}
     </div>
   );
 }
 
-function SpeedLines() {
+/** Words slam in one after another, the last one in amber. */
+function SlamWords({
+  text,
+  lang,
+  size,
+  color,
+}: {
+  text: string;
+  lang: Lang;
+  size: number;
+  color: string;
+}) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const st = STYLE[lang];
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <div
+      dir={st.dir}
+      style={{
+        fontFamily: st.font,
+        fontWeight: 800,
+        fontSize: st.size(size),
+        lineHeight: st.line,
+        letterSpacing: lang === "en" ? -2 : 0,
+        color,
+        display: "flex",
+        flexWrap: "wrap",
+        gap: `0 ${st.size(size) * 0.28}px`,
+      }}
+    >
+      {words.map((w, i) => {
+        const p = spring({
+          frame: frame - 2 - i * 3,
+          fps,
+          config: { damping: 11, stiffness: 220 },
+        });
+        const last = i === words.length - 1;
+        return (
+          <span
+            key={`${w}-${i}`}
+            style={{
+              display: "inline-block",
+              opacity: interpolate(p, [0, 0.3], [0, 1], clamp),
+              transform: `scale(${interpolate(p, [0, 1], [1.9, 1])})`,
+              color: last ? amber : color,
+            }}
+          >
+            {w}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function SpeedStreaks({ top = 0, opacity = 0.9 }: { top?: number; opacity?: number }) {
   const frame = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
-      {[0, 1, 2, 3].map((i) => (
+    <AbsoluteFill style={{ overflow: "hidden", opacity }}>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
         <div
           key={i}
           style={{
             position: "absolute",
-            top: 1380 + i * 70,
-            left: interpolate((frame * (14 + i * 4)) % 1600, [0, 1600], [-600, 1200]),
-            width: 420 - i * 60,
-            height: 10,
-            borderRadius: 10,
-            background: i % 2 ? AMBER : ORANGE,
-            opacity: 0.85,
+            top: top + i * 130,
+            left: interpolate((frame * (22 + i * 5) + i * 330) % 2200, [0, 2200], [-900, 1400]),
+            width: 520 - i * 50,
+            height: 12 - (i % 3) * 3,
+            borderRadius: 12,
+            background: `linear-gradient(90deg, transparent, ${i % 2 ? amber : red})`,
+            transform: "rotate(-14deg)",
           }}
         />
       ))}
@@ -61,225 +160,534 @@ function SpeedLines() {
   );
 }
 
-function Hook({
-  hook,
-  updateNumber,
-  dateLabel,
-}: Pick<ProgressProps, "hook" | "updateNumber" | "dateLabel">) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  // Text is on screen from frame 0: people decide in the first second whether to stay.
-  const pop = spring({ frame, fps, config: { damping: 14, stiffness: 180 } });
-  const scale = interpolate(pop, [0, 1], [0.92, 1]);
-  const underline = interpolate(frame, [6, 26], [0, 100], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+function Logo({
+  width,
+  light = true,
+  delay = 0,
+}: {
+  width: number;
+  light?: boolean;
+  delay?: number;
+}) {
+  const p = useSpring(delay, 14, 160);
   return (
-    <AbsoluteFill style={{ background: INDIGO, color: PAPER, fontFamily: FONT, padding: 90 }}>
-      <SpeedLines />
-      <div style={{ marginTop: 200, fontSize: 40, fontWeight: 700, color: AMBER }}>
-        Raftaar <span style={{ color: RED }}>Express</span> · Build update #{updateNumber}
-      </div>
-      <div style={{ marginTop: 420, transform: `scale(${scale})`, transformOrigin: "left center" }}>
-        <div style={{ fontSize: 104, fontWeight: 800, lineHeight: 1.08, letterSpacing: -2 }}>
-          {hook}
+    <Img
+      src={staticFile(light ? "brand/logo-dark.png" : "brand/logo-light.png")}
+      style={{ width, opacity: p, transform: `translateY(${(1 - p) * -30}px)` }}
+    />
+  );
+}
+
+function Hook({ hook, updateNumber, lang }: { hook: string; updateNumber: number; lang: Lang }) {
+  const frame = useCurrentFrame();
+  const t = LABELS[lang];
+  const st = STYLE[lang];
+  const punch = interpolate(frame, [0, 8], [1.12, 1], clamp);
+  // A short flash for the "pop", but the words are readable from the very first frame (thumbnail).
+  const flash = interpolate(frame, [0, 3], [0.45, 0], clamp);
+  const sticker = useSpring(10, 9, 200);
+  const bar = interpolate(frame, [18, 40], [0, 100], clamp);
+  return (
+    <AbsoluteFill
+      style={{
+        background: `radial-gradient(1200px 900px at 80% 20%, ${indigoBright} 0%, ${indigoNight} 70%)`,
+        overflow: "hidden",
+      }}
+    >
+      <SpeedStreaks top={1180} />
+      <AbsoluteFill style={{ transform: `scale(${punch})`, padding: 90 }}>
+        <div style={{ marginTop: 120 }}>
+          <Logo width={460} />
+        </div>
+        <div
+          dir={st.dir}
+          style={{
+            alignSelf: lang === "ur" ? "flex-end" : "flex-start",
+            marginTop: 300,
+            display: "inline-flex",
+            gap: 16,
+            alignItems: "center",
+            background: amber,
+            color: indigoNight,
+            fontFamily: st.font,
+            fontWeight: 800,
+            fontSize: st.size(40),
+            lineHeight: lang === "ur" ? 1.6 : 1,
+            padding: "14px 30px",
+            borderRadius: 999,
+            transform: `rotate(${lang === "ur" ? 3 : -3}deg) scale(${sticker})`,
+          }}
+        >
+          <span style={{ background: red, color: paper, borderRadius: 999, padding: "4px 16px" }}>
+            {t.newTag}
+          </span>
+          {t.update(updateNumber)}
+        </div>
+        <div style={{ marginTop: 70 }}>
+          <SlamWords text={hook} lang={lang} size={lang === "ur" ? 130 : 116} color={paper} />
         </div>
         <div
           style={{
-            height: 16,
-            width: `${underline}%`,
-            background: RED,
-            borderRadius: 8,
-            marginTop: 36,
+            height: 18,
+            width: `${bar}%`,
+            background: `linear-gradient(90deg, ${red}, ${orange})`,
+            borderRadius: 9,
+            marginTop: 40,
+            alignSelf: lang === "ur" ? "flex-end" : "flex-start",
           }}
         />
-      </div>
-      <div style={{ position: "absolute", bottom: 160, left: 90, fontSize: 36, opacity: 0.7 }}>
-        {dateLabel}
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: paper, opacity: flash }} />
+    </AbsoluteFill>
+  );
+}
+
+function Headline({ headline, taskId, lang }: { headline: string; taskId: string; lang: Lang }) {
+  const frame = useCurrentFrame();
+  const st = STYLE[lang];
+  // Red panel wipes in diagonally, from the reading side.
+  const wipe = interpolate(frame, [0, 12], [0, 140], clamp);
+  const clip =
+    lang === "ur"
+      ? `polygon(${100 - wipe}% 0, 100% 0, 100% 100%, ${100 - wipe + 40}% 100%)`
+      : `polygon(0 0, ${wipe}% 0, ${wipe - 40}% 100%, 0 100%)`;
+  return (
+    <AbsoluteFill style={{ background: indigoNight }}>
+      <AbsoluteFill
+        style={{ background: `linear-gradient(160deg, ${red}, ${redDark})`, clipPath: clip }}
+      />
+      <SpeedStreaks top={1300} opacity={0.35} />
+      <AbsoluteFill style={{ padding: 90, justifyContent: "center" }} dir={st.dir}>
+        <Rise delay={10}>
+          <div
+            style={{
+              display: "inline-block",
+              fontFamily: FONT_EN,
+              fontWeight: 800,
+              fontSize: 36,
+              color: red,
+              background: paper,
+              padding: "10px 26px",
+              borderRadius: 999,
+            }}
+          >
+            {taskId}
+          </div>
+        </Rise>
+        <Rise delay={14} style={{ marginTop: 40 }}>
+          <div
+            style={{
+              fontFamily: st.font,
+              fontWeight: 800,
+              fontSize: st.size(96),
+              lineHeight: st.line,
+              letterSpacing: lang === "en" ? -1.5 : 0,
+              color: paper,
+              textShadow: "0 6px 30px rgba(0,0,0,0.25)",
+            }}
+          >
+            {headline}
+          </div>
+        </Rise>
+      </AbsoluteFill>
+      <div style={{ position: "absolute", top: 110, [lang === "ur" ? "left" : "right"]: 90 }}>
+        <Logo width={260} delay={6} />
       </div>
     </AbsoluteFill>
   );
 }
 
-function ProgressBar({ done, total }: { done: number; total: number }) {
+function CheckMark({ delay }: { delay: number }) {
   const frame = useCurrentFrame();
-  if (total <= 0) return null;
-  const pct = Math.min(100, (done / total) * 100);
-  const w = interpolate(frame, [40, 90], [0, pct], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const draw = interpolate(frame, [delay, delay + 12], [60, 0], clamp);
+  const ring = useSpring(delay - 4, 12, 200);
   return (
-    <div style={{ position: "absolute", left: 90, right: 90, bottom: 220 }}>
-      <div style={{ fontSize: 40, fontWeight: 700, marginBottom: 20 }}>
-        Platform progress: {done} of {total} tasks
-      </div>
-      <div style={{ height: 34, borderRadius: 17, background: "#E4E0F0", overflow: "hidden" }}>
-        <div
-          style={{
-            height: "100%",
-            width: `${w}%`,
-            background: `linear-gradient(90deg, ${ORANGE}, ${RED})`,
-            borderRadius: 17,
-          }}
-        />
-      </div>
-    </div>
+    <svg width={150} height={150} viewBox="0 0 100 100" style={{ transform: `scale(${ring})` }}>
+      <circle cx={50} cy={50} r={46} fill={red} />
+      <path
+        d="M28 52 L44 67 L73 36"
+        fill="none"
+        stroke={paper}
+        strokeWidth={10}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={60}
+        strokeDashoffset={draw}
+      />
+    </svg>
   );
 }
 
-function Feature({
-  taskId,
-  headline,
-  highlights,
-  tasksDone,
-  tasksTotal,
-}: Pick<ProgressProps, "taskId" | "headline" | "highlights" | "tasksDone" | "tasksTotal">) {
+function Beat({
+  text,
+  index,
+  count,
+  lang,
+  length,
+}: {
+  text: string;
+  index: number;
+  count: number;
+  lang: Lang;
+  length: number;
+}) {
+  const frame = useCurrentFrame();
+  const st = STYLE[lang];
+  // Whip in from the reading side, with a little skew for speed.
+  const inP = useSpring(0, 18, 240);
+  const from = lang === "ur" ? -1 : 1;
+  const x = (1 - inP) * 1100 * from;
+  const skew = (1 - inP) * -12 * from;
+  const out = interpolate(frame, [length - 6, length], [0, -1100 * from], clamp);
   return (
-    <AbsoluteFill style={{ background: "#F7F6FB", color: INDIGO, fontFamily: FONT, padding: 90 }}>
-      <FadeUp delay={0}>
+    <AbsoluteFill style={{ background: mist, overflow: "hidden" }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 200,
+          [lang === "ur" ? "left" : "right"]: 60,
+          fontFamily: FONT_EN,
+          fontWeight: 800,
+          fontSize: 420,
+          lineHeight: 1,
+          color: "transparent",
+          WebkitTextStroke: `4px ${red}33`,
+        }}
+      >
+        {String(index + 1).padStart(2, "0")}
+      </div>
+      <AbsoluteFill
+        dir={st.dir}
+        style={{
+          padding: 90,
+          justifyContent: "center",
+          transform: `translateX(${x + out}px) skewX(${skew}deg)`,
+        }}
+      >
+        <CheckMark delay={6} />
         <div
           style={{
-            display: "inline-block",
-            background: ORANGE,
-            color: PAPER,
-            fontSize: 40,
-            fontWeight: 700,
-            padding: "10px 28px",
-            borderRadius: 999,
-            marginTop: 180,
+            marginTop: 50,
+            fontFamily: st.font,
+            fontWeight: 800,
+            fontSize: st.size(78),
+            lineHeight: lang === "ur" ? st.line : 1.15,
+            color: indigo,
           }}
         >
-          {taskId}
+          {text}
         </div>
-      </FadeUp>
-      <FadeUp delay={8}>
-        <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.1, marginTop: 40 }}>
-          {headline}
-        </div>
-      </FadeUp>
-      <div style={{ marginTop: 70 }}>
-        {highlights.map((h, i) => (
-          <FadeUp key={h} delay={24 + i * 14}>
-            <div style={{ display: "flex", gap: 28, alignItems: "flex-start", marginBottom: 40 }}>
-              <div
-                style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: 6,
-                  background: RED,
-                  marginTop: 18,
-                  flexShrink: 0,
-                }}
-              />
-              <div style={{ fontSize: 48, lineHeight: 1.3 }}>{h}</div>
-            </div>
-          </FadeUp>
+      </AbsoluteFill>
+      <div
+        style={{
+          position: "absolute",
+          bottom: 300,
+          left: 0,
+          right: 0,
+          display: "flex",
+          justifyContent: "center",
+          gap: 18,
+        }}
+      >
+        {Array.from({ length: count }, (_, i) => (
+          <div
+            key={i}
+            style={{
+              width: i === index ? 64 : 18,
+              height: 18,
+              borderRadius: 9,
+              background: i <= index ? red : "#D9D4EA",
+            }}
+          />
         ))}
       </div>
-      <ProgressBar done={tasksDone} total={tasksTotal} />
+      <div style={{ position: "absolute", top: 110, [lang === "ur" ? "right" : "left"]: 90 }}>
+        <Logo width={240} light={false} />
+      </div>
     </AbsoluteFill>
   );
 }
 
-function Stats({ testsPassed }: Pick<ProgressProps, "testsPassed">) {
+function Proof({
+  testsPassed,
+  tasksDone,
+  tasksTotal,
+  lang,
+}: Pick<ProgressProps, "testsPassed" | "tasksDone" | "tasksTotal" | "lang">) {
   const frame = useCurrentFrame();
-  const shown = Math.round(
-    interpolate(frame, [0, 30], [0, testsPassed], { extrapolateRight: "clamp" }),
-  );
+  const t = LABELS[lang];
+  const st = STYLE[lang];
+  const shown = Math.round(interpolate(frame, [0, 32], [0, testsPassed], clamp));
+  const pct = tasksTotal > 0 ? Math.min(100, (tasksDone / tasksTotal) * 100) : 0;
+  const w = interpolate(frame, [20, 60], [0, pct], clamp);
   return (
     <AbsoluteFill
       style={{
-        background: INDIGO,
-        color: PAPER,
-        fontFamily: FONT,
+        background: `linear-gradient(180deg, ${indigo}, ${indigoNight})`,
         padding: 90,
         justifyContent: "center",
+        color: paper,
       }}
+      dir={st.dir}
     >
-      <FadeUp delay={0}>
-        <div style={{ fontSize: 220, fontWeight: 800, color: AMBER, lineHeight: 1 }}>{shown}</div>
-        <div style={{ fontSize: 56, marginTop: 20 }}>automated checks passing</div>
-      </FadeUp>
-      <FadeUp delay={30}>
-        <div style={{ fontSize: 44, marginTop: 80, opacity: 0.85 }}>
-          Built in Pakistan for Pakistan and beyond.
-        </div>
-      </FadeUp>
-    </AbsoluteFill>
-  );
-}
-
-function CallToAction({ cta }: Pick<ProgressProps, "cta">) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const pulse = 1 + 0.04 * Math.sin((frame / fps) * Math.PI * 2);
-  return (
-    <AbsoluteFill
-      style={{
-        background: RED,
-        color: PAPER,
-        fontFamily: FONT,
-        padding: 90,
-        justifyContent: "center",
-      }}
-    >
-      <FadeUp delay={0}>
-        <div style={{ fontSize: 44, fontWeight: 600, opacity: 0.9 }}>Building in public</div>
-      </FadeUp>
-      <FadeUp delay={6}>
-        <div style={{ fontSize: 92, fontWeight: 800, lineHeight: 1.08, marginTop: 24 }}>{cta}</div>
-      </FadeUp>
-      <FadeUp delay={16}>
+      <Rise delay={0}>
         <div
           style={{
-            display: "inline-block",
-            marginTop: 60,
-            background: PAPER,
-            color: RED,
-            fontSize: 52,
+            fontFamily: FONT_EN,
             fontWeight: 800,
-            padding: "22px 48px",
-            borderRadius: 999,
-            transform: `scale(${pulse})`,
-            transformOrigin: "left center",
+            fontSize: 260,
+            lineHeight: 1,
+            color: amber,
           }}
         >
-          Follow Raftaar Express
+          {shown}
         </div>
-      </FadeUp>
-      <FadeUp delay={26}>
-        <div style={{ fontSize: 44, marginTop: 70 }}>
-          Which city should we reach next? Comment below
+        <div
+          style={{
+            fontFamily: st.font,
+            fontWeight: 700,
+            fontSize: st.size(58),
+            lineHeight: st.line,
+          }}
+        >
+          {t.checks}
         </div>
-      </FadeUp>
-      <FadeUp delay={34}>
-        <div style={{ fontSize: 40, marginTop: 40, opacity: 0.9 }}>raftaarexpress.pk</div>
-      </FadeUp>
+      </Rise>
+      {tasksTotal > 0 ? (
+        <Rise delay={16} style={{ marginTop: 90 }}>
+          <div
+            style={{
+              fontFamily: st.font,
+              fontWeight: 700,
+              fontSize: st.size(44),
+              lineHeight: st.line,
+            }}
+          >
+            {t.progress(tasksDone, tasksTotal)}
+          </div>
+          <div
+            style={{
+              marginTop: 24,
+              height: 36,
+              borderRadius: 18,
+              background: "rgba(255,255,255,0.15)",
+              overflow: "hidden",
+              direction: st.dir,
+            }}
+          >
+            <div
+              style={{
+                height: "100%",
+                width: `${w}%`,
+                borderRadius: 18,
+                background: `linear-gradient(90deg, ${orange}, ${red})`,
+              }}
+            />
+          </div>
+        </Rise>
+      ) : null}
+      <Rise delay={30} style={{ marginTop: 80 }}>
+        <div
+          style={{
+            fontFamily: st.font,
+            fontWeight: 700,
+            fontSize: st.size(42),
+            lineHeight: st.line,
+            opacity: 0.85,
+          }}
+        >
+          {t.built}
+        </div>
+      </Rise>
     </AbsoluteFill>
   );
 }
 
-export const FPS = 30;
-/** 16 s base cut: hook 2 s, feature 7.5 s, stats 2.5 s, call to action 4 s. */
-export const SCENES = { hook: 60, feature: 225, stats: 75, cta: 120 } as const;
-export const DURATION = SCENES.hook + SCENES.feature + SCENES.stats + SCENES.cta;
-/** Narration starts after the hook lands and must finish before the last second. */
-export const VOICE_START = 12;
+/** Generic line icons (not any company's logo). */
+function Icon({ kind }: { kind: "phone" | "mail" | "web" }) {
+  const common = {
+    fill: "none",
+    stroke: paper,
+    strokeWidth: 7,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  } as const;
+  return (
+    <svg width={64} height={64} viewBox="0 0 100 100" style={{ flexShrink: 0 }}>
+      <circle cx={50} cy={50} r={50} fill={red} />
+      {kind === "phone" ? (
+        <path
+          {...common}
+          d="M36 26 L44 26 L48 40 L41 45 Q46 57 55 60 L60 53 L74 57 L74 65 Q72 74 62 73 Q36 68 27 38 Q27 28 36 26 Z"
+        />
+      ) : kind === "mail" ? (
+        <>
+          <rect {...common} x={24} y={32} width={52} height={36} rx={5} />
+          <path {...common} d="M26 35 L50 53 L74 35" />
+        </>
+      ) : (
+        <>
+          <circle {...common} cx={50} cy={50} r={24} />
+          <path {...common} d="M26 50 H74 M50 26 Q36 50 50 74 M50 26 Q64 50 50 74" />
+        </>
+      )}
+    </svg>
+  );
+}
 
-/** Longer narration stretches the feature scene; the video is never cut short. */
-export function durationFor(voiceSeconds: number): number {
-  const needed = VOICE_START + Math.ceil(voiceSeconds * FPS) + FPS;
-  return Math.max(DURATION, needed);
+function Outro({ cta, lang }: { cta: string; lang: Lang }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = LABELS[lang];
+  const st = STYLE[lang];
+  const logo = useSpring(0, 12, 140);
+  const pulse = 1 + 0.035 * Math.sin((frame / fps) * Math.PI * 2);
+  const rows: readonly (readonly ["phone" | "mail" | "web", string, string])[] = [
+    ["phone", t.call, CONTACT.phoneDisplay],
+    ["mail", t.email, CONTACT.email],
+    ["web", t.web, CONTACT.website],
+  ];
+  return (
+    <AbsoluteFill
+      style={{
+        background: `radial-gradient(1100px 800px at 50% 10%, ${indigoBright}, ${indigoNight} 75%)`,
+        color: paper,
+        padding: "90px 80px 280px",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <SpeedStreaks top={60} opacity={0.25} />
+      <div style={{ transform: `scale(${interpolate(logo, [0, 1], [0.6, 1])})`, opacity: logo }}>
+        <Img src={staticFile("brand/logo-dark.png")} style={{ width: 860 }} />
+      </div>
+      <Rise delay={8}>
+        <div
+          dir={st.dir}
+          style={{
+            fontFamily: st.font,
+            fontWeight: 700,
+            fontSize: st.size(50),
+            lineHeight: st.line,
+            textAlign: "center",
+            color: amber,
+            marginTop: 16,
+          }}
+        >
+          {t.tagline}
+        </div>
+      </Rise>
+      <Rise delay={14} style={{ marginTop: 44 }}>
+        <div
+          dir={st.dir}
+          style={{
+            fontFamily: st.font,
+            fontWeight: 800,
+            fontSize: st.size(56),
+            lineHeight: lang === "ur" ? 1.7 : 1.1,
+            textAlign: "center",
+            background: red,
+            padding: lang === "ur" ? "12px 48px 22px" : "26px 48px",
+            borderRadius: 999,
+            transform: `scale(${pulse})`,
+            boxShadow: "0 18px 50px rgba(236,7,2,0.45)",
+          }}
+        >
+          {cta}
+        </div>
+      </Rise>
+      <Rise delay={22} style={{ marginTop: 56, width: "100%" }}>
+        <div
+          style={{
+            background: "rgba(255,255,255,0.08)",
+            border: "2px solid rgba(255,255,255,0.18)",
+            borderRadius: 36,
+            padding: "34px 40px",
+            display: "grid",
+            gap: 34,
+          }}
+        >
+          {rows.map(([kind, label, value]) => (
+            <div key={kind} dir={st.dir} style={{ display: "flex", alignItems: "center", gap: 26 }}>
+              <Icon kind={kind} />
+              <div>
+                <div
+                  style={{
+                    fontFamily: st.font,
+                    fontWeight: 700,
+                    fontSize: lang === "ur" ? 34 : 32,
+                    lineHeight: lang === "ur" ? 1.7 : 1.2,
+                    opacity: 0.75,
+                  }}
+                >
+                  {label}
+                </div>
+                <div
+                  dir="ltr"
+                  style={{ fontFamily: FONT_EN, fontWeight: 800, fontSize: 46, lineHeight: 1.15 }}
+                >
+                  {value}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Rise>
+      <Rise delay={32} style={{ marginTop: 44, width: "100%" }}>
+        <div
+          dir={st.dir}
+          style={{
+            fontFamily: st.font,
+            fontWeight: 700,
+            fontSize: lang === "ur" ? 40 : 38,
+            lineHeight: lang === "ur" ? 1.7 : 1.2,
+            textAlign: "center",
+            opacity: 0.9,
+          }}
+        >
+          {t.follow}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: 14,
+            marginTop: 18,
+          }}
+        >
+          {SOCIAL.map((s, i) => (
+            <div
+              key={s}
+              style={{
+                fontFamily: FONT_EN,
+                fontWeight: 600,
+                fontSize: 36,
+                padding: "14px 30px",
+                borderRadius: 999,
+                background: paper,
+                color: indigo,
+                opacity: interpolate(frame, [36 + i * 3, 44 + i * 3], [0, 1], clamp),
+              }}
+            >
+              {s}
+            </div>
+          ))}
+        </div>
+      </Rise>
+    </AbsoluteFill>
+  );
 }
 
 export function ProgressUpdate(props: ProgressProps) {
   const { durationInFrames } = useVideoConfig();
-  const feature = SCENES.feature + (durationInFrames - DURATION);
+  const lang: Lang = props.lang === "ur" ? "ur" : "en";
+  const highlights = props.highlights.length ? props.highlights.slice(0, 4) : [props.headline];
+  const base = baseDuration(highlights.length);
+  // Narration may need more time: the extra goes to the highlight beats.
+  const beat = SCENES.beat + Math.floor(Math.max(0, durationInFrames - base) / highlights.length);
   const hasVoice = Boolean(props.voiceoverFile);
-  // Music sits under the voice; without a voice it carries the video.
-  const bed = hasVoice ? 0.22 : 0.8;
+  const bed = hasVoice ? 0.22 : 0.85;
   let at = 0;
   const seq = (len: number) => {
     const from = at;
@@ -287,7 +695,7 @@ export function ProgressUpdate(props: ProgressProps) {
     return { from, durationInFrames: len };
   };
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ background: indigoNight }}>
       <Audio
         src={staticFile(props.musicFile)}
         loop
@@ -295,9 +703,9 @@ export function ProgressUpdate(props: ProgressProps) {
         volume={(f) =>
           interpolate(
             f,
-            [0, 10, VOICE_START, durationInFrames - 45, durationInFrames - 1],
-            [0, 0.8, bed, bed, 0],
-            { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+            [0, 8, VOICE_START, durationInFrames - 45, durationInFrames - 1],
+            [0, 0.9, bed, bed, 0],
+            clamp,
           )
         }
       />
@@ -307,22 +715,26 @@ export function ProgressUpdate(props: ProgressProps) {
         </Sequence>
       ) : null}
       <Sequence {...seq(SCENES.hook)}>
-        <Hook hook={props.hook} updateNumber={props.updateNumber} dateLabel={props.dateLabel} />
+        <Hook hook={props.hook} updateNumber={props.updateNumber} lang={lang} />
       </Sequence>
-      <Sequence {...seq(feature)}>
-        <Feature
-          taskId={props.taskId}
-          headline={props.headline}
-          highlights={props.highlights}
+      <Sequence {...seq(SCENES.headline)}>
+        <Headline headline={props.headline} taskId={props.taskId} lang={lang} />
+      </Sequence>
+      {highlights.map((h, i) => (
+        <Sequence key={h} {...seq(beat)}>
+          <Beat text={h} index={i} count={highlights.length} lang={lang} length={beat} />
+        </Sequence>
+      ))}
+      <Sequence {...seq(SCENES.proof)}>
+        <Proof
+          testsPassed={props.testsPassed}
           tasksDone={props.tasksDone}
           tasksTotal={props.tasksTotal}
+          lang={lang}
         />
       </Sequence>
-      <Sequence {...seq(SCENES.stats)}>
-        <Stats testsPassed={props.testsPassed} />
-      </Sequence>
-      <Sequence {...seq(SCENES.cta)}>
-        <CallToAction cta={props.cta} />
+      <Sequence {...seq(Math.max(SCENES.outro, durationInFrames - at))}>
+        <Outro cta={props.cta} lang={lang} />
       </Sequence>
     </AbsoluteFill>
   );

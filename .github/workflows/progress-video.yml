@@ -60,6 +60,14 @@ jobs:
         run: |
           node --experimental-strip-types scripts/build-props.ts
           echo "skip=$(cat out/skip)" >> "$GITHUB_OUTPUT"
+          echo "urdu=$(cat out/has-urdu)" >> "$GITHUB_OUTPUT"
+          # Urdu copy comes from the PR's "## Public update (Urdu)" section (T-096).
+          if [ "$(cat out/has-urdu)" = "true" ]; then
+            cp out/props.json out/props-en.json
+            VIDEO_LANG=ur node --experimental-strip-types scripts/build-props.ts > /dev/null
+            cp out/props.json out/props-ur.json
+            cp out/props-en.json out/props.json
+          fi
 
       # Urdu narration (ADR 0004). Music only when the secret or the PR's
       # "Voiceover:" line is missing. The key stays in GitHub secrets.
@@ -75,8 +83,17 @@ jobs:
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
         working-directory: tools/progress-video
         run: |
+          chrome="$(command -v google-chrome)"
           npx remotion render src/index.ts ProgressUpdate out/progress.mp4 \
-            --props=out/props.json --browser-executable="$(command -v google-chrome)"
+            --props=out/props.json --browser-executable="$chrome"
+          npx remotion still src/index.ts ProgressUpdate out/cover.png \
+            --props=out/props.json --frame=70 --browser-executable="$chrome"
+          if [ "${{ steps.props.outputs.urdu }}" = "true" ]; then
+            npx remotion render src/index.ts ProgressUpdate out/progress-ur.mp4 \
+              --props=out/props-ur.json --browser-executable="$chrome"
+            npx remotion still src/index.ts ProgressUpdate out/cover-ur.png \
+              --props=out/props-ur.json --frame=70 --browser-executable="$chrome"
+          fi
 
       - name: Store video for review
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
@@ -85,5 +102,8 @@ jobs:
           name: progress-video-pr-${{ steps.pr.outputs.number }}
           path: |
             tools/progress-video/out/progress.mp4
+            tools/progress-video/out/progress-ur.mp4
+            tools/progress-video/out/cover.png
+            tools/progress-video/out/cover-ur.png
             tools/progress-video/out/props.json
           retention-days: 30
