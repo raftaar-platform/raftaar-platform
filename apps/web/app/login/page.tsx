@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CONTACT, whatsapp } from "../../lib/contact";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { Field, Input } from "../../components/ui/Field";
@@ -29,19 +30,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <>
       <SiteHeader />
-      <main
-        className="rx-container rx-section"
-        style={{ maxWidth: 520 }}
-        lang={lang}
-        dir={lang === "ur" ? "rtl" : "ltr"}
-      >
-        <p style={{ textAlign: "end", margin: 0 }}>
+      <main className="rx-container rx-auth" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
+        <div className="rx-auth__bar">
           <Link
+            className="rx-langswitch"
+            lang={other}
             href={`/login?${new URLSearchParams({ lang: other, ...(step === "code" ? { step, email } : {}) }).toString()}`}
           >
             {t.switchTo}
           </Link>
-        </p>
+        </div>
         {step === "email" ? (
           <section className="rx-card" aria-labelledby="login-title">
             <div className="rx-tabs" role="tablist" aria-label={t.title}>
@@ -62,12 +60,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 {t.tabSignup}
               </Link>
             </div>
-            <h1 id="login-title" className="rx-h2">
+            <h1 id="login-title" className="rx-auth__title">
               {mode === "signup" ? t.signupTitle : t.title}
             </h1>
-            <p className="rx-lead" style={{ marginBottom: 20 }}>
-              {mode === "signup" ? t.signupLead : t.lead}
-            </p>
+            <p className="rx-auth__lead">{mode === "signup" ? t.signupLead : t.lead}</p>
             {isLoginError(err) ? <Banner tone="danger">{t.errors[err]}</Banner> : null}
             {err === "noaccount" ? (
               <p style={{ marginTop: 12 }}>
@@ -75,7 +71,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                   href={`/login?${new URLSearchParams({ lang, mode: "signup", email }).toString()}`}
                   className="rx-btn rx-btn--secondary"
                 >
-                  {t.tabSignup}
+                  {t.signupTitle}
                 </Link>
               </p>
             ) : null}
@@ -109,13 +105,25 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 {mode === "signup" ? t.createSend : t.sendCode}
               </button>
             </form>
+            <p className="rx-auth__trust">{t.trust}</p>
+            <p className="rx-auth__help">
+              {t.help}{" "}
+              <a
+                href={whatsapp("Assalam-o-Alaikum, I need help signing in to Raftaar Express.")}
+                className="rx-ltr"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {CONTACT.phoneDisplay}
+              </a>
+            </p>
           </section>
         ) : (
           <section className="rx-card" aria-labelledby="code-title">
-            <h1 id="code-title" className="rx-h2">
+            <h1 id="code-title" className="rx-auth__title">
               {t.codeTitle}
             </h1>
-            <p className="rx-lead">
+            <p className="rx-auth__lead">
               {t.codeLead} <strong className="rx-ltr">{email}</strong>
             </p>
             {isLoginError(err) ? (
