@@ -80,7 +80,7 @@ jobs:
 
       - name: Store video for review
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: progress-video-pr-${{ steps.pr.outputs.number }}
           path: |
