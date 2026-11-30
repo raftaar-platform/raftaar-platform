@@ -109,14 +109,14 @@ begin
 
   -- cash deposit at the hub
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_seller, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_seller, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.record_cash_deposit(u_rider, isb, 1000);
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'only staff at the node can take deposits';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.record_cash_deposit(u_rider, isb, 99999999);
@@ -136,14 +136,14 @@ begin
   insert into public.payout_items (payout_id, parcel_id, amount_minor) values (pay, p1, 227000);
 
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_seller, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_seller, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.approve_payout(pay);
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'seller cannot approve a payout';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin1, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.approve_payout(pay);
   failed := false;
   begin
@@ -151,18 +151,18 @@ begin
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'approver cannot also mark paid (maker-checker)';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into pr from public.mark_payout_paid(pay, 'TXN-123', 'slips/pay-1.jpg', '4417');
   assert pr.status = 'PAID' and pr.bank_transaction_id = 'TXN-123' and pr.source_account_last4 = '4417',
     'payout paid with slip, transaction ID and source account';
 
   -- seller sees own payout and payable, not journals or the rider's cash
-  perform set_config('request.jwt.claims', json_build_object('sub', u_seller, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_seller, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.payouts where id = pay and slip_path is not null; assert n = 1, 'seller sees the payout slip';
   select count(*) into n from public.ledger_accounts; assert n = 1, 'seller sees only own ledger account';
   select count(*) into n from public.journals; assert n = 0, 'seller cannot read journals';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_rider, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_rider, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.ledger_accounts; assert n = 1, 'rider sees only own cash account';
   select count(*) into n from public.payouts; assert n = 0, 'rider sees no payouts';
   execute 'reset role';

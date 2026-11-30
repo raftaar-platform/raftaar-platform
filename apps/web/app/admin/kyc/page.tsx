@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
+import { requireVerifiedStaff } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { approvePayoutChange, reviewSeller } from "./actions";
 
@@ -51,10 +51,7 @@ export default async function KycQueuePage({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  await requireVerifiedStaff(supabase, "/admin/kyc");
 
   const { data: rows, error } = await supabase.rpc("seller_kyc_queue");
   if (error) {

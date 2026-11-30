@@ -52,13 +52,13 @@ begin
   execute 'set local role authenticated';
 
   -- another seller cannot open a dispute on this parcel
-  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.open_dispute(p1, 'DAMAGED', 'Parcel arrived broken at the door'); exception when insufficient_privilege then failed := true; end;
   assert failed, 'only parties to the parcel can open a dispute';
 
   -- seller A opens one; a second is refused
-  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into d from public.open_dispute(p1, 'DAMAGED', 'Buyer says the box arrived crushed');
   assert d.status = 'OPEN', 'dispute opened';
   failed := false;
@@ -67,23 +67,23 @@ begin
   perform public.add_dispute_note(d.id, 'Photo of the crushed box attached', 'disputes/photo-1.jpg');
 
   -- seller B cannot see it
-  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.disputes; assert n = 0, 'other sellers cannot see the dispute';
 
   -- BR-09: payout held while the dispute is open
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.approve_payout(pay); exception when check_violation then failed := true; end;
   assert failed, 'payout cannot be approved while a dispute is open';
 
   -- seller cannot resolve their own dispute
-  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.resolve_dispute(d.id, 'SELLER_COMPENSATED', 'Self-approved'); exception when insufficient_privilege then failed := true; end;
   assert failed, 'only admin or finance resolve disputes';
 
   -- finance resolves; payout is released
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into d from public.resolve_dispute(d.id, 'RAFTAAR_NOT_AT_FAULT', 'Packing was inadequate; photo shows no outer damage');
   assert d.status = 'REJECTED' and d.resolved_at is not null, 'dispute closed with outcome';
   perform public.approve_payout(pay);
@@ -114,11 +114,11 @@ begin
 
   -- incidents: riders and staff may report; sellers may not
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.report_incident('ACCIDENT', 3::smallint, 'Bike skidded on wet road near F-6'); exception when insufficient_privilege then failed := true; end;
   assert failed, 'sellers cannot report operational incidents';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_rider, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_rider, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.report_incident('ACCIDENT', 3::smallint, 'Bike skidded on wet road near F-6', isb, p1);
   select count(*) into n from public.incidents where reported_by = u_rider and rider_id = u_rider;
   assert n = 1, 'rider incident recorded';

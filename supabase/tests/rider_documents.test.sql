@@ -27,7 +27,7 @@ begin
   execute 'set local role authenticated';
 
   -- rider submits documents
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.submit_rider_document('cnic_front', u_r || '/cnic-front.jpg', '1234');
   exception when check_violation then failed := true; end;
@@ -58,10 +58,10 @@ begin
   assert failed, 'a rider cannot activate themselves';
 
   -- other people cannot see the documents
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.rider_documents;
   assert n = 0, 'another rider cannot see these documents';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_staff, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_staff, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.rider_documents;
   assert n = 0, 'hub staff (not manager) cannot see identity documents';
   failed := false;
@@ -69,17 +69,17 @@ begin
   assert failed, 'hub staff cannot review';
 
   -- hub manager reviews
-  perform set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.rider_documents;
   assert n = 5, 'hub manager sees the rider''s documents';
   failed := false;
   begin perform public.review_rider_document(selfie, false, 'no'); exception when check_violation then failed := true; end;
   assert failed, 'a rejection needs a real reason';
   perform public.review_rider_document(selfie, false, 'Face not clear, please retake');
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.notifications where recipient_id = u_r and template = 'rider_doc_reviewed';
   assert n = 1, 'rider is told about the rejection';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   for d in select * from public.rider_documents where rider_id = u_r and status = 'PENDING' loop
     perform public.review_rider_document(d.id, true);
   end loop;
@@ -91,15 +91,15 @@ begin
   assert failed, 'a reviewed document cannot be reviewed again';
 
   -- rider retakes the selfie, manager approves, rider goes live
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select id into selfie from public.submit_rider_document('selfie', u_r || '/selfie-2.jpg');
-  perform set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_mgr, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.review_rider_document(selfie, true);
   perform public.set_rider_active(u_r, true);
   assert (select active from public.riders where profile_id = u_r), 'rider active once every document is verified';
 
   -- a renewal waits for review while the old licence keeps the rider working
-  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.submit_rider_document('driving_licence', u_r || '/lic-new.jpg', 'AB12', current_date + 1800);
   perform public.submit_rider_document('driving_licence', u_r || '/lic-new2.jpg', 'AB12', current_date + 1800);
   select count(*) into n from public.rider_documents where kind = 'driving_licence' and status = 'PENDING';

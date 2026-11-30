@@ -40,13 +40,13 @@ begin
   execute 'set local role authenticated';
 
   -- outsider cannot create crates
-  perform set_config('request.jwt.claims', json_build_object('sub', u_out, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_out, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.create_crate(isb, mux); exception when insufficient_privilege then failed := true; end;
   assert failed, 'only origin staff can create a crate';
 
   -- ISB staff packs a crate
-  perform set_config('request.jwt.claims', json_build_object('sub', u_isb, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_isb, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select * into cr from public.create_crate(isb, mux);
   assert cr.code like 'CR-ISB-%' and cr.status = 'OPEN', 'crate created with code';
 
@@ -100,17 +100,17 @@ begin
   execute 'set local role authenticated';
 
   -- origin staff cannot receive at the destination
-  perform set_config('request.jwt.claims', json_build_object('sub', u_isb, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_isb, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin perform public.receive_crate(cr.id, 'SEAL-1001', array[a1]); exception when insufficient_privilege then failed := true; end;
   assert failed, 'only destination staff can receive';
 
   -- outsider sees nothing
-  perform set_config('request.jwt.claims', json_build_object('sub', u_out, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_out, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.crates; assert n = 0, 'outsider sees no crates';
 
   -- Multan receives: wrong seal, one parcel missing, one unknown AWB scanned
-  perform set_config('request.jwt.claims', json_build_object('sub', u_mux, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_mux, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.crates where id = cr.id; assert n = 1, 'destination staff sees the incoming crate';
   res := public.receive_crate(cr.id, 'SEAL-9999', array[a1, a2, 'REPK9999999999']);
   execute 'reset role';

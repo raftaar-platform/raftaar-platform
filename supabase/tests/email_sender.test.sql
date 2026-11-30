@@ -82,13 +82,13 @@ begin
 
   -- admins only
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.email_templates;
   assert n = 0, 'sellers cannot read email wording';
   update public.email_settings set enabled = true where id;
   get diagnostics n = row_count;
   assert n = 0, 'sellers cannot switch sending on';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_adm, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   update public.email_templates set subject = 'Parcel {{awb}} has arrived' where template = 'parcel_delivered' and locale = 'en';
   get diagnostics n = row_count;
   assert n = 1, 'admins can edit wording';

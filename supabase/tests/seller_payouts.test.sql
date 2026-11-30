@@ -75,13 +75,13 @@ begin
   assert private.account_balance(payable_acc) = -191400, 'ledger owes the seller 1,914.00';
 
   -- only finance can make payouts
-  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   begin
     perform public.create_seller_payout(s_id);
     assert false, 'hub staff must not create payouts';
   exception when insufficient_privilege then null;
   end;
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 
   -- rule 2: no cash deposited yet -> only p3 and p4 are payable (-706) -> nothing to pay
   select count(*) into n from private.payable_items(s_id);
@@ -90,9 +90,9 @@ begin
   assert po.id is null, 'negative balance: no payout, carried forward';
 
   -- rider deposits 2,500: clears p1 (delivered first), not yet p2
-  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.record_cash_deposit(u_rider, isb, 250000);
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 
   -- rule 5: seller on hold -> no payout
   update public.sellers set payout_hold_until = now() + interval '7 days' where id = s_id;
@@ -109,9 +109,9 @@ begin
   assert n = 3, 'p1, p3 and p4 are in the payout; p2 waits for its cash';
 
   -- rule 6: minimum. Rider deposits the last 1,000 -> p2 (700) becomes payable
-  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.record_cash_deposit(u_rider, isb, 100000);
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   update public.money_settings set payout_min_minor = 80000 where country_code = 'PK';
   po := public.create_seller_payout(s_id);
   assert po.id is null, '700 is below a minimum of 800: waits';

@@ -106,7 +106,7 @@ begin
 
   -- counter-offer flow
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', mid, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', mid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.counter_pickup_job(req2, 13999);
@@ -122,7 +122,7 @@ begin
   exception when check_violation then failed := true; end;
   assert failed, 'only one counter per rider';
 
-  perform set_config('request.jwt.claims', json_build_object('sub', u_req, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_req, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.job_offers; assert n = 1, 'requester sees the counter only';
   select * into r from public.accept_counter_offer(o.id);
   assert r.status = 'ASSIGNED' and r.rider_id = mid and r.agreed_price_minor = 18000,
@@ -140,7 +140,7 @@ begin
   returning id into req3;
   perform private.dispatch_next_wave(req3);
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', near, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', near, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.counter_pickup_job(req3, 20000);
@@ -160,13 +160,13 @@ begin
 
   -- presence RPC: only active riders
   execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_req, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_req, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   failed := false;
   begin
     perform public.rider_heartbeat(true, 33.7, 73.0, 10);
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'non-rider cannot post presence';
-  perform set_config('request.jwt.claims', json_build_object('sub', near, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', near, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   perform public.rider_heartbeat(true, 33.71, 73.01, 8);
   execute 'reset role';
   select count(*) into n from public.rider_presence where rider_id = near and lat = 33.71;
