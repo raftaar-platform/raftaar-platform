@@ -169,11 +169,11 @@ export const payoutAccountInput = z
     }
   });
 
-/** KYC file: photo or PDF up to 5 MB, as the private bucket allows. */
-export const KYC_FILE_TYPES = ["image/jpeg", "image/png", "application/pdf"] as const;
+/** KYC file: a JPG or PNG photo up to 5 MB, as the private bucket allows (T-100: no PDFs). */
+export const KYC_FILE_TYPES = ["image/jpeg", "image/png"] as const;
 export const KYC_FILE_MAX_BYTES = 5 * 1024 * 1024;
 export const kycFileInput = z.object({
-  type: z.enum(KYC_FILE_TYPES, { error: "Upload a JPG, PNG or PDF" }),
+  type: z.enum(KYC_FILE_TYPES, { error: "Upload a JPG or PNG photo" }),
   size: z
     .number()
     .int()

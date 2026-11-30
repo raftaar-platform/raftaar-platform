@@ -2,6 +2,7 @@
 
 import { cnicInput, kycFileInput, payoutAccountInput, sellerProfileInput } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
+import { checkCnicPhoto } from "../../../lib/cnic-photo";
 import type { OnboardingError } from "../../../lib/onboarding-text";
 import { ownedSellerId } from "../../../lib/onboarding-data";
 import { supabaseServer } from "../../../lib/supabase/server";
@@ -65,16 +66,20 @@ export async function uploadDocument(form: FormData): Promise<void> {
   if (!DOC_KINDS.includes(kind) || !(file instanceof File)) back(form, { error: "file" });
   const checked = kycFileInput.safeParse({ type: file.type, size: file.size });
   if (!checked.success) back(form, { error: "file" });
+  // Look at the real bytes: card-shaped JPEG or PNG only (T-100).
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const photo = checkCnicPhoto(bytes);
+  if (!photo.ok) back(form, { error: photo.reason === "not_image" ? "file" : "cnic_photo" });
 
   const supabase = await supabaseServer();
   const sellerId = await ownedSellerId(supabase);
   if (!sellerId) back(form, { error: "profile" });
 
-  const ext = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  const ext = photo.type === "image/png" ? "png" : "jpg";
   const path = `${sellerId}/${kind}/${crypto.randomUUID()}.${ext}`;
   const { error: upError } = await supabase.storage
     .from("seller-kyc")
-    .upload(path, file, { contentType: file.type, upsert: false });
+    .upload(path, bytes, { contentType: photo.type, upsert: false });
   if (upError) back(form, { error: "file" });
   const { error } = await supabase.rpc("add_seller_document", { p_kind: kind, p_file_path: path });
   if (error) back(form, { error: errorFor(error.message, "file") });

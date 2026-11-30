@@ -597,34 +597,45 @@ function Outro({ cta, lang }: { cta: string; lang: Lang }) {
         </div>
       </Rise>
       <Rise delay={22} style={{ marginTop: 56, width: "100%" }}>
+        {/* Contact card: solid white with a brand accent so it reads clearly on phones. */}
         <div
           style={{
-            background: "rgba(255,255,255,0.08)",
-            border: "2px solid rgba(255,255,255,0.18)",
+            background: paper,
+            color: indigo,
             borderRadius: 36,
-            padding: "34px 40px",
-            display: "grid",
-            gap: 34,
+            overflow: "hidden",
+            boxShadow: "0 30px 80px rgba(0,0,0,0.35)",
+            borderTop: `12px solid ${red}`,
           }}
         >
-          {rows.map(([kind, label, value]) => (
-            <div key={kind} dir={st.dir} style={{ display: "flex", alignItems: "center", gap: 26 }}>
+          {rows.map(([kind, label, value], i) => (
+            <div
+              key={kind}
+              dir={st.dir}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 28,
+                padding: "28px 44px",
+                borderTop: i === 0 ? "none" : "2px solid rgba(46,9,112,0.08)",
+              }}
+            >
               <Icon kind={kind} />
               <div>
                 <div
                   style={{
                     fontFamily: st.font,
                     fontWeight: 700,
-                    fontSize: lang === "ur" ? 34 : 32,
+                    fontSize: lang === "ur" ? 34 : 30,
                     lineHeight: lang === "ur" ? 1.7 : 1.2,
-                    opacity: 0.75,
+                    color: "rgba(46,9,112,0.6)",
                   }}
                 >
                   {label}
                 </div>
                 <div
                   dir="ltr"
-                  style={{ fontFamily: FONT_EN, fontWeight: 800, fontSize: 46, lineHeight: 1.15 }}
+                  style={{ fontFamily: FONT_EN, fontWeight: 800, fontSize: 48, lineHeight: 1.15 }}
                 >
                   {value}
                 </div>

@@ -116,6 +116,7 @@ describe("seller sign-up screen (T-052)", () => {
     const { stepsDone, canEdit, localPhone } = await import("../lib/onboarding-data");
     const base = {
       sellerId: "s1",
+      applicationRef: "RXS-000001",
       businessName: "Ahmed Store",
       cityId: "c1",
       pickupAddress: "Shop 4, Blue Area",

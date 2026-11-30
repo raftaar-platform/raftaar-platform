@@ -16,7 +16,7 @@ export const BRAND = {
 
 export const CONTACT = {
   phoneDisplay: "+92 317 6468573",
-  email: "yousuf@raftaarexpress.pk",
+  email: "info@raftaarexpress.pk",
   website: "raftaarexpress.pk",
 } as const;
 
