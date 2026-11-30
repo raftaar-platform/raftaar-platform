@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { SocialLinks } from "../../components/SocialLinks";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { CONTACT, mailto, whatsapp } from "../../lib/contact";
+import { CONTACT, TEAM, initials, mailto, whatsapp } from "../../lib/contact";
 
 export const metadata: Metadata = {
   title: "Investors and partners",
@@ -180,6 +182,51 @@ export default function InvestorsPage() {
           </div>
         </section>
 
+        <section className="rx-section" aria-labelledby="team-title">
+          <div className="rx-container">
+            <h2 id="team-title" className="rx-h2">
+              Leadership
+            </h2>
+            <div className="rx-team">
+              {TEAM.map((m) => (
+                <article key={m.name} className="rx-card rx-team__card">
+                  {m.photo ? (
+                    <Image
+                      src={m.photo}
+                      alt={m.name}
+                      width={120}
+                      height={120}
+                      className="rx-team__photo"
+                      unoptimized
+                    />
+                  ) : (
+                    <div className="rx-team__photo rx-team__initials" aria-hidden="true">
+                      {initials(m.name)}
+                    </div>
+                  )}
+                  <div>
+                    <h3 className="rx-h3" style={{ marginBottom: 2 }}>
+                      {m.name}
+                    </h3>
+                    <p className="rx-team__role">{m.role}</p>
+                    <p className="rx-team__bio">{m.bio}</p>
+                    {m.linkedin ? (
+                      <a
+                        href={m.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rx-inv-link"
+                      >
+                        LinkedIn profile →
+                      </a>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="rx-section rx-inv-band">
           <div className="rx-container rx-row" style={{ gap: 32, alignItems: "flex-start" }}>
             <div style={{ flex: "1 1 360px" }}>
@@ -208,14 +255,17 @@ export default function InvestorsPage() {
               </p>
               {CONTACT.phone ? (
                 <p style={{ margin: "0 0 4px" }}>
-                  Phone and WhatsApp:{" "}
+                  Company phone and WhatsApp:{" "}
                   <a href={`tel:${CONTACT.phone}`} className="rx-ltr">
-                    {CONTACT.phone}
+                    {CONTACT.phoneDisplay}
                   </a>
                 </p>
               ) : null}
               <div style={{ marginTop: 16 }}>
                 <ContactButtons subject="Raftaar Express partnership" />
+              </div>
+              <div style={{ marginTop: 16 }}>
+                <SocialLinks />
               </div>
             </div>
           </div>

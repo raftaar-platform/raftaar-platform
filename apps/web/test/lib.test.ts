@@ -78,3 +78,27 @@ describe("public phone (T-094)", () => {
     expect(whatsapp("Hi")).toBe("https://wa.me/923176468573?text=Hi");
   });
 });
+
+describe("team and social (T-097)", () => {
+  it("lists five official social pages over https, without tracking parameters", async () => {
+    const { SOCIAL } = await import("../lib/contact");
+    expect(SOCIAL.map((s) => s.name)).toEqual([
+      "Facebook",
+      "Instagram",
+      "LinkedIn",
+      "YouTube",
+      "TikTok",
+    ]);
+    for (const s of SOCIAL) {
+      expect(s.href.startsWith("https://")).toBe(true);
+      expect(s.href).not.toMatch(/[?&](utm_|si=|cnvx=|_r=|_t=)/);
+    }
+  });
+
+  it("shows the founder as Founder & Chairman and initials when a photo is missing", async () => {
+    const { TEAM, initials } = await import("../lib/contact");
+    expect(TEAM[0]?.role).toBe("Founder & Chairman");
+    expect(TEAM.some((m) => m.role.toLowerCase().includes("ceo"))).toBe(false);
+    expect(initials("Syed Wajahat Ali")).toBe("SW");
+  });
+});

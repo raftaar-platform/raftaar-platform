@@ -1075,3 +1075,82 @@ a.rx-dash__navitem:hover:not(.is-active) {
   color: var(--rx-red-dark);
   border-color: var(--rx-red);
 }
+
+/* Leadership cards and social links (T-097) */
+.rx-team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.rx-team__card {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.rx-team__photo {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--rx-surface-muted);
+}
+.rx-team__initials {
+  display: grid;
+  place-items: center;
+  background: var(--rx-indigo);
+  color: #fff;
+  font-family: var(--rx-font-heading);
+  font-size: 36px;
+  font-weight: 700;
+}
+.rx-team__role {
+  margin: 0 0 8px;
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
+.rx-team__bio {
+  margin: 0 0 8px;
+  color: var(--rx-ink-muted);
+}
+@media (max-width: 480px) {
+  .rx-team__card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+.rx-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-social__link {
+  padding: 6px 14px;
+  border-radius: var(--rx-radius-pill);
+  border: 1px solid var(--rx-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rx-indigo);
+  text-decoration: none;
+  background: var(--rx-surface);
+}
+.rx-social__link:hover {
+  border-color: var(--rx-indigo);
+}
+.rx-footer__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.rx-social--dark .rx-social__link {
+  background: transparent;
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.35);
+}
+.rx-social--dark .rx-social__link:hover {
+  border-color: #fff;
+}
