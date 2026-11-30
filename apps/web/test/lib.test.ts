@@ -29,9 +29,8 @@ describe("parcel status words", () => {
 
 describe("seller menu (T-094)", () => {
   it("has one section per menu label, in order, and every item links", async () => {
-    const { SELLER_SECTIONS, sectionHref, isSellerSection } = await import(
-      "../lib/seller-sections"
-    );
+    const { SELLER_SECTIONS, sectionHref, isSellerSection } =
+      await import("../lib/seller-sections");
     const { SELLER_TEXT } = await import("../lib/seller-text");
     expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.en.nav.length);
     expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.ur.nav.length);

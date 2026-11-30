@@ -21,15 +21,15 @@ Every outside package we use, pinned to an exact version. The founders' rule: "Û
 | @remotion/cli          | 4.0.547 | Remotion licence (see note) | tools/progress-video           | Command line renderer for those videos                                                 |
 | @remotion/media-utils  | 4.0.547 | MIT                         | tools/progress-video           | Reads audio length for the voiceover                                                   |
 | typescript             | 5.9.3   | Apache-2.0                  | root                           | Strict typing for all code                                                             |
-| @types/node            | 22.19.1 | MIT                         | root                           | Node.js types for scripts and tests                                                    |
+| @types/node            | 22.20.7 | MIT                         | root                           | Node.js types for scripts and tests                                                    |
 | eslint                 | 9.39.1  | MIT                         | root                           | Code quality checks in CI                                                              |
-| @eslint/js             | 9.39.1  | MIT                         | root                           | ESLint's recommended rules                                                             |
-| typescript-eslint      | 8.47.0  | MIT                         | root                           | ESLint rules for TypeScript (strict)                                                   |
-| eslint-config-prettier | 10.1.8  | MIT                         | root                           | Stops ESLint and Prettier fighting over formatting                                     |
-| prettier               | 3.6.2   | MIT                         | root                           | One code format for everyone                                                           |
-| turbo                  | 2.6.1   | MIT                         | root                           | Runs build and test tasks across the monorepo                                          |
-| vitest                 | 4.0.10  | MIT                         | root                           | Unit tests                                                                             |
-| @vitest/coverage-v8    | 4.0.10  | MIT                         | root                           | Test coverage, so CI can enforce 100% on business rules (PR #29)                       |
+| @eslint/js             | 9.39.5  | MIT                         | root                           | ESLint's recommended rules                                                             |
+| typescript-eslint      | 8.74.0  | MIT                         | root                           | ESLint rules for TypeScript (strict)                                                   |
+| eslint-config-prettier | 10.1.9  | MIT                         | root                           | Stops ESLint and Prettier fighting over formatting                                     |
+| prettier               | 3.10.1  | MIT                         | root                           | One code format for everyone                                                           |
+| turbo                  | 2.11.13 | MIT                         | root                           | Runs build and test tasks across the monorepo                                          |
+| vitest                 | 4.1.12  | MIT                         | root                           | Unit tests                                                                             |
+| @vitest/coverage-v8    | 4.1.12  | MIT                         | root                           | Test coverage, so CI can enforce 100% on business rules (PR #29)                       |
 
 ## Licence notes
 
