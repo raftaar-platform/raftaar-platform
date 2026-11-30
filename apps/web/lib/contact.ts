@@ -53,7 +53,7 @@ export const TEAM: readonly TeamMember[] = [
     name: "Syed Wajahat Ali",
     role: "Strategic Partner, Operations & Strategy",
     bio: "CEO of Pre-preneurship, a technology training institute in Islamabad. Advises Raftaar Express on operations and growth strategy.",
-    photo: null,
+    photo: "/team/syed-wajahat-ali.webp",
     linkedin: "https://www.linkedin.com/in/syedwajahat-ali",
   },
 ];
