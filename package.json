@@ -14,7 +14,7 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm format:check && node scripts/check-dependencies.mjs && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",
