@@ -13,7 +13,8 @@ begin
   select u, 'pt' || i || '@example.test' from unnest(array[u_adm1, u_adm2, u_fin, u_sel]) with ordinality t(u, i);
   insert into public.profiles (id, full_name)
   select u, 'Pricing Person ' || i from unnest(array[u_adm1, u_adm2, u_fin, u_sel]) with ordinality t(u, i);
-  insert into public.sellers (business_name, status) values ('Shop A', 'active') returning id into s_a;
+  -- Shop A starts pending, so its owner pays walk-in prices until it is approved (T-095).
+  insert into public.sellers (business_name, status) values ('Shop A', 'pending') returning id into s_a;
   insert into public.role_assignments (profile_id, role) values (u_adm1, 'admin'), (u_adm2, 'admin'), (u_fin, 'finance');
   insert into public.role_assignments (profile_id, role, seller_id) values (u_sel, 'seller_owner', s_a);
 
@@ -30,6 +31,10 @@ begin
   insert into public.pricing_rates (rule_set_id, service, origin_city_id, destination_city_id,
       weight_from_g, weight_to_g, base_minor, cod_fee_bps, cod_fee_min_minor)
   values (v1, 'intra_city', isb_city, isb_city, 0, 500, 18000, 100, 3000);
+  -- account tier (T-095): approved sellers get their own, lower slab
+  insert into public.pricing_rates (rule_set_id, service, weight_from_g, weight_to_g, base_minor,
+      cod_fee_bps, cod_fee_min_minor, tier)
+  values (v1, 'intra_city', 0, 500, 12000, 100, 3000, 'account');
   insert into public.pricing_rule_sets (country_code, version, name, created_by)
   values ('PK', 199, 'Empty', u_adm1) returning id into empty_set;
 
@@ -71,7 +76,7 @@ begin
   select count(*) into n from public.pricing_rule_sets;
   assert n = 1, 'seller sees only the active set, not drafts';
   select count(*) into n from public.pricing_rates;
-  assert n = 3, 'seller sees active rates';
+  assert n = 4, 'seller sees active rates';
 
   q := public.quote_price('intra_city', isb_city, isb_city, 400);
   assert (q->>'delivery_fee_minor')::bigint = 18000, 'route-specific rate wins: ' || q::text;
@@ -128,6 +133,28 @@ begin
   q := public.quote_price('intra_city', rwp_city, isb_city, 400);
   assert (q->>'tax_minor')::bigint = 0, 'province rule does not apply to another province';
 
+  -- 5b. account tier (T-095): an approved seller gets account prices; others stay walk-in
+  execute 'reset role';
+  update public.sellers set status = 'active' where id = s_a;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  q := public.quote_price('intra_city', isb_city, isb_city, 400);
+  assert q->>'tier' = 'account' and (q->>'delivery_fee_minor')::bigint = 12000, 'approved seller pays account rate: ' || q::text;
+  q := public.quote_price('intra_city', isb_city, isb_city, 700);
+  assert q->>'tier' = 'account' and (q->>'delivery_fee_minor')::bigint = 12000,
+    'above the heaviest account slab: that slab plus its per-kg rate (0 here), never walk-in: ' || q::text;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  q := public.quote_price('intra_city', isb_city, isb_city, 400);
+  assert q->>'tier' = 'walk_in' and (q->>'delivery_fee_minor')::bigint = 18000, 'no seller account pays walk-in: ' || q::text;
+  execute 'reset role';
+  update public.sellers set status = 'suspended' where id = s_a;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_sel, 'role', 'authenticated')::text, true);
+  q := public.quote_price('intra_city', isb_city, isb_city, 400);
+  assert q->>'tier' = 'walk_in', 'a suspended seller loses account prices';
+  execute 'reset role';
+  update public.sellers set status = 'pending' where id = s_a;
+
   -- 6. booked parcel keeps its price after a rate change
   execute 'reset role';
   q := private.quote('PK', 'intra_city', isb_city, isb_city, 400, 0, 0);
@@ -170,8 +197,10 @@ begin
   -- 7. privileges
   assert not has_function_privilege('anon', 'public.quote_price(public.service_type, uuid, uuid, int, bigint, bigint)', 'execute'),
     'anon cannot quote';
-  assert not has_function_privilege('authenticated', 'private.quote(char, public.service_type, uuid, uuid, int, bigint, bigint, uuid)', 'execute'),
+  assert not has_function_privilege('authenticated', 'private.quote(char, public.service_type, uuid, uuid, int, bigint, bigint, uuid, public.pricing_tier)', 'execute'),
     'private quote is not callable by clients';
+  assert not has_function_privilege('authenticated', 'private.caller_pricing_tier()', 'execute'),
+    'tier lookup is not callable by clients';
 
   raise exception 'ALL_TESTS_PASSED';
 end $$;

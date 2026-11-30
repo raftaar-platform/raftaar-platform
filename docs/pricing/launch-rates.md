@@ -13,6 +13,24 @@ calculators and activate it. Until then no booking can be priced.
 | Within city    | Rs 300       | Rs 450   | Rs 750   | Rs 1,600 | Rs 320             |
 | Between cities | Rs 400       | Rs 650   | Rs 1,150 | Rs 2,600 | Rs 520             |
 
+These are **walk-in** rates: for customers without an account.
+
+## Account rates: approved sellers with a COD account (T-095)
+
+Founder decision, 30 Nov 2026: sellers with an approved COD account pay about 35% less,
+close to the TCS and Leopards account (corporate) rates. Walk-in rates stay as above.
+
+| Service        | Up to 0.5 kg | 0.5–1 kg | 1–2 kg | 2–5 kg   | Each kg above 5 kg |
+| -------------- | ------------ | -------- | ------ | -------- | ------------------ |
+| Within city    | Rs 200       | Rs 280   | Rs 450 | Rs 1,050 | Rs 210             |
+| Between cities | Rs 260       | Rs 380   | Rs 650 | Rs 1,700 | Rs 340             |
+
+The database picks the tier from the signed-in caller: an owner or staff member of a seller
+whose account is `active` gets account rates; a pending or suspended seller, or anyone else,
+gets walk-in rates. A quote never mixes tiers or falls back to the other one.
+
+## Common to both tiers
+
 - Cash on delivery fee: 1% of the amount collected, minimum Rs 50.
 - Insurance: off (0%) until finance sets a rate.
 - Tax: added on top from `tax_rules`, which finance fills from official notices.
@@ -39,3 +57,4 @@ Check the official TCS and Leopards calculators before activating.
 - tcstrack.com, TCS rate calculator 2026 (same-city and Lahore–Islamabad figures).
 - leopardscouriertracking.pk, Leopards calculator samples taken 4 Nov 2026.
 - lcstracking.pk and anoc.pk, COD fee ranges (2026).
+- anoc.pk and trackmyorder.pk, account (corporate) rate ranges, 0.5–1 kg (2026), for T-095.
