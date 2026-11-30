@@ -7,7 +7,7 @@ export const CONTACT = {
   founderRole: "Founder & CEO",
   email: "yousuf@raftaarexpress.pk",
   /** International format, e.g. "+923001234567". Empty hides the call and WhatsApp buttons. */
-  phone: "",
+  phone: "+923035969195",
 } as const;
 
 export const mailto = (subject: string): string =>

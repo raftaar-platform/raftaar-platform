@@ -70,3 +70,11 @@ describe("public contact (T-094)", () => {
     expect(CONTACT.email.endsWith("@raftaarexpress.pk")).toBe(true);
   });
 });
+
+describe("public phone (T-094)", () => {
+  it("is in international format so call and WhatsApp links work", async () => {
+    const { CONTACT, whatsapp } = await import("../lib/contact");
+    expect(CONTACT.phone).toMatch(/^\+92\d{10}$/);
+    expect(whatsapp("Hi")).toBe("https://wa.me/923035969195?text=Hi");
+  });
+});
