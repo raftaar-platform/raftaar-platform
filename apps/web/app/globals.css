@@ -931,3 +931,147 @@ a:hover {
   font-size: 13px;
   color: var(--rx-ink-muted);
 }
+
+/* Sign-in / create-account switch on the login card */
+.rx-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: var(--rx-surface-muted);
+  flex-wrap: wrap;
+}
+.rx-tab {
+  flex: 1 1 160px;
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--rx-ink-muted);
+  text-decoration: none;
+}
+.rx-tab.is-active {
+  background: #fff;
+  color: var(--rx-indigo);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+a.rx-dash__navitem {
+  text-decoration: none;
+}
+a.rx-dash__navitem:hover:not(.is-active) {
+  background: var(--rx-surface-muted);
+  color: var(--rx-ink);
+}
+
+/* Investors and partners page (T-094) */
+.rx-h3 {
+  font-family: var(--rx-font-heading);
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+.rx-inv-hero {
+  background:
+    radial-gradient(1000px 360px at 85% 0%, rgb(230 0 0 / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--rx-surface-muted), var(--rx-surface));
+}
+.rx-inv-hero .rx-h1 {
+  margin: 16px 0;
+}
+.rx-inv-band {
+  background: var(--rx-surface-muted);
+}
+.rx-inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.rx-inv-grid--4 {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.rx-inv-card {
+  display: flex;
+  flex-direction: column;
+  border-top: 4px solid var(--rx-red);
+}
+.rx-inv-card p {
+  flex: 1;
+  color: var(--rx-ink-muted);
+  margin: 0 0 16px;
+}
+.rx-inv-link {
+  font-weight: 600;
+  color: var(--rx-indigo);
+  text-decoration: none;
+}
+.rx-inv-built {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--rx-surface);
+  border: 1px solid var(--rx-line);
+}
+.rx-inv-built span {
+  color: var(--rx-ink-muted);
+  font-size: 15px;
+}
+.rx-inv-roadmap {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 12px;
+}
+.rx-inv-roadmap li {
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--rx-line);
+  border-inline-start: 4px solid var(--rx-line);
+}
+.rx-inv-roadmap li.is-done {
+  border-inline-start-color: var(--rx-indigo);
+}
+.rx-inv-roadmap__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.rx-inv-roadmap__phase {
+  font-weight: 700;
+  color: var(--rx-red);
+}
+.rx-inv-roadmap p {
+  margin: 6px 0 0;
+  color: var(--rx-ink-muted);
+}
+.rx-inv-steps {
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 17px;
+}
+/* Small status tag for light backgrounds */
+.rx-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--rx-radius-pill);
+  background: var(--rx-surface-muted);
+  border: 1px solid var(--rx-line);
+  color: var(--rx-indigo);
+  font-size: 13px;
+  font-weight: 600;
+}
+.rx-tag--done {
+  background: var(--rx-indigo);
+  border-color: var(--rx-indigo);
+  color: #fff;
+}
+.rx-tag--brand {
+  background: #fff;
+  color: var(--rx-red-dark);
+  border-color: var(--rx-red);
+}

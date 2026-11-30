@@ -9,18 +9,37 @@ function back(params: Record<string, string>): never {
   redirect(`/login?${new URLSearchParams(params).toString()}`);
 }
 
-/** Step 1: email a 6-digit code (Supabase makes it; our Brevo hook sends it). */
+/**
+ * Step 1: email a 6-digit code (Supabase makes it; our Brevo hook sends it).
+ * "signin" never creates an account; "signup" creates one with the person's name.
+ */
 export async function sendCode(form: FormData): Promise<void> {
   const lang = isLang(form.get("lang")) ? String(form.get("lang")) : "ur";
+  const mode = form.get("mode") === "signup" ? "signup" : "signin";
+  const name = String(form.get("name") ?? "")
+    .trim()
+    .slice(0, 120);
   const parsed = loginEmailInput.safeParse({ email: form.get("email") });
-  if (!parsed.success) back({ lang, error: "email" });
+  if (!parsed.success) back({ lang, mode, name, error: "email" });
+  if (mode === "signup" && name.length < 2)
+    back({ lang, mode, email: parsed.data.email, error: "name" });
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data.email,
-    options: { shouldCreateUser: true, data: { locale: lang } },
+    options: {
+      shouldCreateUser: mode === "signup",
+      data: mode === "signup" ? { locale: lang, full_name: name } : { locale: lang },
+    },
   });
-  if (error)
-    back({ lang, email: parsed.data.email, error: error.status === 429 ? "busy" : "failed" });
+  if (error) {
+    const kind =
+      error.status === 429
+        ? "busy"
+        : mode === "signin" && (error.code === "otp_disabled" || error.status === 422)
+          ? "noaccount"
+          : "failed";
+    back({ lang, mode, email: parsed.data.email, error: kind });
+  }
   back({ lang, step: "code", email: parsed.data.email });
 }
 

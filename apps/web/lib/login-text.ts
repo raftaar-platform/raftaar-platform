@@ -11,7 +11,16 @@ export const LOGIN_TEXT = {
     other: "Use a different email",
     resend: "Send a new code",
     switchTo: "اردو",
+    tabSignin: "I already have an account",
+    tabSignup: "New seller? Create an account",
+    signupTitle: "Create your seller account",
+    signupLead:
+      "Tell us your name and email. We'll email a 6-digit code to confirm it, then our team calls you to finish setting up your shop.",
+    name: "Your full name",
+    createSend: "Create account and send code",
     errors: {
+      name: "Write your full name (at least 2 letters).",
+      noaccount: "There is no account with this email yet. Create a seller account below.",
       email: "Enter a valid email address.",
       code: "Enter the 6-digit code from your email.",
       wrong: "That code didn't work. Check the latest email, or send a new code.",
@@ -31,7 +40,16 @@ export const LOGIN_TEXT = {
     other: "دوسری ای میل استعمال کریں",
     resend: "نیا کوڈ بھیجیں",
     switchTo: "English",
+    tabSignin: "میرا اکاؤنٹ پہلے سے ہے",
+    tabSignup: "نئے سیلر؟ اکاؤنٹ بنائیں",
+    signupTitle: "اپنا سیلر اکاؤنٹ بنائیں",
+    signupLead:
+      "اپنا نام اور ای میل لکھیں۔ ہم تصدیق کے لیے 6 ہندسوں کا کوڈ بھیجیں گے، پھر ہماری ٹیم آپ کی دکان کا سیٹ اپ مکمل کرنے کے لیے کال کرے گی۔",
+    name: "آپ کا پورا نام",
+    createSend: "اکاؤنٹ بنائیں اور کوڈ بھیجیں",
     errors: {
+      name: "اپنا پورا نام لکھیں (کم از کم 2 حروف)۔",
+      noaccount: "اس ای میل سے ابھی کوئی اکاؤنٹ نہیں۔ نیچے سے سیلر اکاؤنٹ بنائیں۔",
       email: "درست ای میل ایڈریس لکھیں۔",
       code: "ای میل میں آیا ہوا 6 ہندسوں کا کوڈ لکھیں۔",
       wrong: "یہ کوڈ درست نہیں۔ تازہ ای میل دیکھیں یا نیا کوڈ منگوائیں۔",

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { rs, type SellerDashboardData } from "../../lib/seller-dashboard";
 import { SELLER_TEXT } from "../../lib/seller-text";
 import { DataTable } from "../ui/DataTable";
+import { SellerNav } from "./SellerNav";
 import { Banner } from "../ui/Feedback";
 import { StatusChip } from "../ui/StatusChip";
 
@@ -49,18 +50,7 @@ export function SellerDashboard({ data, lang, isSeller, sample = false, langHref
 
   return (
     <div className="rx-dash" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
-      <nav className="rx-dash__nav" aria-label="Seller">
-        {t.nav.map((label, i) => (
-          <span
-            key={label}
-            className={`rx-dash__navitem ${i === 0 ? "is-active" : ""}`}
-            aria-current={i === 0 ? "page" : undefined}
-          >
-            {label}
-          </span>
-        ))}
-        <p className="rx-dash__help">{t.help}</p>
-      </nav>
+      <SellerNav lang={lang} active="" />
 
       <div className="rx-dash__main">
         <header className="rx-dash__head">
@@ -80,7 +70,7 @@ export function SellerDashboard({ data, lang, isSeller, sample = false, langHref
               {t.lang}
             </Link>
             {isSeller ? (
-              <Link href="/seller/book" className="rx-btn rx-btn--brand">
+              <Link href={`/seller/book?lang=${lang}`} className="rx-btn rx-btn--brand">
                 {t.book}
               </Link>
             ) : null}
@@ -132,7 +122,7 @@ export function SellerDashboard({ data, lang, isSeller, sample = false, langHref
                 <div className="rx-card rx-card--muted rx-empty">
                   <strong>{t.emptyTitle}</strong>
                   <p style={{ margin: "6px 0 16px" }}>{t.emptyBody}</p>
-                  <Link href="/seller/book" className="rx-btn rx-btn--brand">
+                  <Link href={`/seller/book?lang=${lang}`} className="rx-btn rx-btn--brand">
                     {t.book}
                   </Link>
                 </div>

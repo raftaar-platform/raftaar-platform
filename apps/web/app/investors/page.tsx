@@ -1,0 +1,227 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
+import { CONTACT, mailto, whatsapp } from "../../lib/contact";
+
+export const metadata: Metadata = {
+  title: "Investors and partners",
+  description:
+    "Invest in or partner with Raftaar Express, a Pakistani courier built for online sellers: verified riders, a delivery code at the door and COD paid with a bank slip.",
+};
+
+const BUILT = [
+  ["Live web app", "Installable on any phone, in Urdu and English."],
+  ["Seller accounts", "Email-code login and a seller dashboard on real data."],
+  ["Public tracking", "A parcel timeline anyone can check, with privacy and rate limits."],
+  ["Pricing engine", "Prices match the published rate card, checked by automated tests."],
+  ["Money ledger", "COD, fees and tax posted to accounts that cannot be edited or deleted."],
+  ["Seller payouts", "Clear rules for what each seller is owed and when it is paid."],
+  ["Rider checks", "Documents verified per vehicle type before a rider gets work."],
+  ["Daily backups", "The database is backed up every night automatically."],
+] as const;
+
+const WAYS = [
+  {
+    title: "Invest",
+    body: "Back the network as it opens in its first cities. We share the business plan, the numbers and the build progress with serious investors.",
+    subject: "Investment enquiry: Raftaar Express",
+  },
+  {
+    title: "Run a hub or outlet",
+    body: "Own a shop or space in your city? Become a pickup and drop point and earn on every parcel that passes through it.",
+    subject: "Hub / outlet partnership: Raftaar Express",
+  },
+  {
+    title: "Fleet and riders",
+    body: "Bring riders or vehicles (foot, cycle, bike, car or van). Every rider is verified before taking work, and paid on clear rates.",
+    subject: "Fleet partnership: Raftaar Express",
+  },
+  {
+    title: "Transport partners",
+    body: "Bus and cargo operators can carry sealed parcel crates between cities on fixed routes, with every hand-over confirmed.",
+    subject: "Transport partnership: Raftaar Express",
+  },
+  {
+    title: "Business shipping",
+    body: "Brands and stores with regular volume get a dedicated account, pickups on schedule and a single monthly statement.",
+    subject: "Business shipping: Raftaar Express",
+  },
+] as const;
+
+const PHASES = [
+  [
+    "Phase 0",
+    "Foundation",
+    "Complete",
+    "Database, money rules, pricing, email, hosting and design.",
+  ],
+  [
+    "Phase 1",
+    "Sellers, riders and counters",
+    "In progress",
+    "Booking, pickups, rider app and counters.",
+  ],
+  [
+    "Phase 2",
+    "Hubs, linehaul and money",
+    "Next",
+    "City hubs, sealed crates between cities, payouts.",
+  ],
+  ["Phase 3", "Paid pilot", "Planned", "The first paying sellers in the pilot cities."],
+  ["Phase 4", "Scale", "Planned", "More cities and new delivery models."],
+] as const;
+
+const STEPS = [
+  "A short introduction call with the founder.",
+  "We share the plan and numbers under a confidentiality agreement.",
+  "A visit to an outlet, or a small pilot together.",
+  "A written agreement with clear terms.",
+] as const;
+
+function ContactButtons({ subject }: { subject: string }) {
+  return (
+    <div className="rx-pills" style={{ gap: 12 }}>
+      <a href={mailto(subject)} className="rx-btn rx-btn--brand rx-btn--lg">
+        Email the founder
+      </a>
+      {CONTACT.phone ? (
+        <>
+          <a href={`tel:${CONTACT.phone}`} className="rx-btn rx-btn--secondary rx-btn--lg">
+            Call
+          </a>
+          <a
+            href={whatsapp(`Assalam-o-Alaikum, I'd like to talk about ${subject}.`)}
+            className="rx-btn rx-btn--secondary rx-btn--lg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export default function InvestorsPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <section className="rx-section rx-inv-hero">
+          <div className="rx-container">
+            <span className="rx-tag rx-tag--brand">Investors and partners</span>
+            <h1 className="rx-h1" style={{ maxWidth: 820 }}>
+              Build Pakistan&apos;s most trusted parcel network with us
+            </h1>
+            <p className="rx-lead" style={{ maxWidth: 720 }}>
+              Raftaar Express is a courier made for online sellers and the people they ship to:
+              verified riders, a delivery code at the door, and cash on delivery paid out with a
+              bank slip. We build in public, and every change runs through automated checks before
+              it goes live.
+            </p>
+            <ContactButtons subject="Raftaar Express partnership" />
+          </div>
+        </section>
+
+        <section className="rx-section">
+          <div className="rx-container">
+            <h2 className="rx-h2">Ways to work with us</h2>
+            <div className="rx-inv-grid">
+              {WAYS.map((w) => (
+                <article key={w.title} className="rx-card rx-inv-card">
+                  <h3 className="rx-h3">{w.title}</h3>
+                  <p>{w.body}</p>
+                  <a href={mailto(w.subject)} className="rx-inv-link">
+                    Talk to us about this →
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-section rx-inv-band">
+          <div className="rx-container">
+            <h2 className="rx-h2">Already built and live</h2>
+            <p className="rx-lead">Working software, not slides.</p>
+            <div className="rx-inv-grid rx-inv-grid--4">
+              {BUILT.map(([title, body]) => (
+                <div key={title} className="rx-inv-built">
+                  <strong>{title}</strong>
+                  <span>{body}</span>
+                </div>
+              ))}
+            </div>
+            <p style={{ marginTop: 20 }}>
+              See it yourself: <Link href="/track">track a parcel</Link> or{" "}
+              <Link href="/login?mode=signup">open a seller account</Link>.
+            </p>
+          </div>
+        </section>
+
+        <section className="rx-section">
+          <div className="rx-container">
+            <h2 className="rx-h2">Roadmap</h2>
+            <ol className="rx-inv-roadmap">
+              {PHASES.map(([phase, name, state, body]) => (
+                <li key={phase} className={state === "Complete" ? "is-done" : ""}>
+                  <div className="rx-inv-roadmap__head">
+                    <span className="rx-inv-roadmap__phase">{phase}</span>
+                    <strong>{name}</strong>
+                    <span className={`rx-tag ${state === "Complete" ? "rx-tag--done" : ""}`}>
+                      {state}
+                    </span>
+                  </div>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="rx-section rx-inv-band">
+          <div className="rx-container rx-row" style={{ gap: 32, alignItems: "flex-start" }}>
+            <div style={{ flex: "1 1 360px" }}>
+              <h2 className="rx-h2">How we start</h2>
+              <ol className="rx-inv-steps">
+                {STEPS.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
+            </div>
+            <div className="rx-card" style={{ flex: "1 1 360px" }} id="contact">
+              <h2 className="rx-h3" style={{ marginTop: 0 }}>
+                Talk to the founder
+              </h2>
+              <p style={{ margin: "4px 0 0" }}>
+                <strong>{CONTACT.founderName}</strong>
+              </p>
+              <p style={{ margin: "0 0 12px", color: "var(--rx-ink-muted)" }}>
+                {CONTACT.founderRole}, Raftaar Express
+              </p>
+              <p style={{ margin: "0 0 4px" }}>
+                Email:{" "}
+                <a href={mailto("Raftaar Express partnership")} className="rx-ltr">
+                  {CONTACT.email}
+                </a>
+              </p>
+              {CONTACT.phone ? (
+                <p style={{ margin: "0 0 4px" }}>
+                  Phone and WhatsApp:{" "}
+                  <a href={`tel:${CONTACT.phone}`} className="rx-ltr">
+                    {CONTACT.phone}
+                  </a>
+                </p>
+              ) : null}
+              <div style={{ marginTop: 16 }}>
+                <ContactButtons subject="Raftaar Express partnership" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
