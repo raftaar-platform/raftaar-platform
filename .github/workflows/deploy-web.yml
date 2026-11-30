@@ -28,6 +28,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
       NEXT_TELEMETRY_DISABLED: "1"
       WRANGLER_SEND_METRICS: "false"
     steps:
@@ -67,6 +68,15 @@ jobs:
             echo "No preview yet: the first deploy happens when this is merged to main." >> "$GITHUB_STEP_SUMMARY"
           else
             exit 1
+          fi
+      - name: Give the Worker its Supabase key (from GitHub secrets, never from the repo)
+        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
+        working-directory: apps/web
+        run: |
+          if [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            printf '%s' "$SUPABASE_PUBLISHABLE_KEY" | pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY
+          else
+            echo "SUPABASE_PUBLISHABLE_KEY secret not set yet: login and tracking stay unavailable." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Deploy to production (main)
         if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
