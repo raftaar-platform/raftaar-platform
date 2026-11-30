@@ -29,8 +29,9 @@ describe("parcel status words", () => {
 
 describe("seller menu (T-094)", () => {
   it("has one section per menu label, in order, and every item links", async () => {
-    const { SELLER_SECTIONS, sectionHref, isSellerSection } =
-      await import("../lib/seller-sections");
+    const { SELLER_SECTIONS, sectionHref, isSellerSection } = await import(
+      "../lib/seller-sections"
+    );
     const { SELLER_TEXT } = await import("../lib/seller-text");
     expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.en.nav.length);
     expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.ur.nav.length);
@@ -99,5 +100,40 @@ describe("team and social (T-097)", () => {
     expect(TEAM[0]?.role).toBe("Founder & Chairman");
     expect(TEAM.some((m) => m.role.toLowerCase().includes("ceo"))).toBe(false);
     expect(initials("Syed Wajahat Ali")).toBe("SW");
+  });
+});
+
+describe("seller sign-up screen (T-052)", () => {
+  it("has the same keys in Urdu and English", async () => {
+    const { ONBOARDING_TEXT } = await import("../lib/onboarding-text");
+    const keys = (o: object): string[] =>
+      Object.entries(o).flatMap(([k, v]) =>
+        typeof v === "object" && v !== null ? keys(v).map((x) => `${k}.${x}`) : [k],
+      );
+    expect(keys(ONBOARDING_TEXT.ur).sort()).toEqual(keys(ONBOARDING_TEXT.en).sort());
+  });
+
+  it("counts steps as done only when everything in them is there", async () => {
+    const { stepsDone, canEdit, localPhone } = await import("../lib/onboarding-data");
+    const base = {
+      sellerId: "s1",
+      businessName: "Ahmed Store",
+      cityId: "c1",
+      pickupAddress: "Shop 4, Blue Area",
+      phone: "03001234567",
+      kycStatus: "draft" as const,
+      note: null,
+      cnicLast4: "5671",
+      docs: { cnic_front: true, cnic_back: false },
+      payout: null,
+      cities: [],
+    };
+    expect(stepsDone(base)).toEqual([true, false, false]);
+    expect(stepsDone({ ...base, docs: { cnic_front: true, cnic_back: true } })[1]).toBe(true);
+    expect(canEdit(base)).toBe(true);
+    expect(canEdit({ ...base, kycStatus: "submitted" })).toBe(false);
+    expect(canEdit({ ...base, kycStatus: "changes_requested" })).toBe(true);
+    expect(localPhone("+923001234567")).toBe("03001234567");
+    expect(localPhone(null)).toBe("");
   });
 });

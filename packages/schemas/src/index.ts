@@ -121,3 +121,62 @@ export const pickupRequestInput = z
       });
     }
   });
+
+// ---------------------------------------------------------------------------
+// Seller sign-up and KYC (T-052). Same rules as the database functions.
+
+/** Shop profile, as public.save_seller_profile checks it. */
+export const sellerProfileInput = z.object({
+  businessName: z.string().trim().min(2, "Enter the shop name").max(160, "Shop name is too long"),
+  cityId: z.uuid("Choose a city"),
+  pickupAddress: z
+    .string()
+    .trim()
+    .min(10, "Write the full pickup address")
+    .max(300, "Address is too long"),
+  phone: pkMobile,
+});
+
+/** CNIC in any common form (with or without dashes) -> 13 digits. */
+export const cnicInput = z
+  .string()
+  .transform((s) => s.replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^\d{13}$/, "Enter the 13-digit CNIC number"));
+
+export const PAYOUT_METHODS = ["raast", "bank_transfer", "jazzcash", "easypaisa"] as const;
+
+/** Payout account: IBAN for bank and Raast, mobile wallet number for JazzCash and Easypaisa. */
+export const payoutAccountInput = z
+  .object({
+    method: z.enum(PAYOUT_METHODS, { error: "Choose how you want to be paid" }),
+    title: z.string().trim().min(3, "Enter the account title").max(120),
+    bank: z.string().trim().max(80).optional(),
+    number: z.string().transform((s) => s.replace(/[\s-]/g, "").toUpperCase()),
+  })
+  .superRefine((v, ctx) => {
+    const wallet = v.method === "jazzcash" || v.method === "easypaisa";
+    const ok = wallet
+      ? /^(?:\+?92|0)?3\d{9}$/.test(v.number)
+      : /^PK\d{2}[A-Z]{4}\d{16}$/.test(v.number);
+    if (!ok) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["number"],
+        message: wallet
+          ? "Enter the wallet mobile number like 03001234567"
+          : "Enter the 24-character IBAN starting with PK",
+      });
+    }
+  });
+
+/** KYC file: photo or PDF up to 5 MB, as the private bucket allows. */
+export const KYC_FILE_TYPES = ["image/jpeg", "image/png", "application/pdf"] as const;
+export const KYC_FILE_MAX_BYTES = 5 * 1024 * 1024;
+export const kycFileInput = z.object({
+  type: z.enum(KYC_FILE_TYPES, { error: "Upload a JPG, PNG or PDF" }),
+  size: z
+    .number()
+    .int()
+    .min(1, "The file is empty")
+    .max(KYC_FILE_MAX_BYTES, "The file is over 5 MB"),
+});
