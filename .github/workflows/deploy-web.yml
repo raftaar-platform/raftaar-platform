@@ -58,13 +58,21 @@ jobs:
         if: steps.secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
         working-directory: apps/web
         run: |
-          pnpm exec opennextjs-cloudflare upload 2>&1 | tee upload.log
-          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' upload.log | tail -1)
-          echo "Preview: ${url:-see log}" >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          if pnpm exec opennextjs-cloudflare upload 2>&1 | tee upload.log; then
+            url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' upload.log | tail -1)
+            echo "Preview: ${url:-see log}" >> "$GITHUB_STEP_SUMMARY"
+          elif grep -q "does not yet exist" upload.log; then
+            # Previews need the Worker to exist; it is created by the first deploy from main.
+            echo "No preview yet: the first deploy happens when this is merged to main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            exit 1
+          fi
       - name: Deploy to production (main)
         if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
         working-directory: apps/web
         run: |
+          set -o pipefail
           pnpm exec opennextjs-cloudflare deploy 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | tail -1)
           echo "Live: ${url:-see log}" >> "$GITHUB_STEP_SUMMARY"
