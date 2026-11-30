@@ -33,14 +33,14 @@ const geminiResponse = () =>
 
 describe("providers", () => {
   it("are skipped when their key is missing", () => {
-    expect(azureProvider({}).request("سلام")).toBeNull();
-    expect(geminiProvider({}).request("سلام")).toBeNull();
-    expect(elevenLabsProvider({ ELEVENLABS_API_KEY: "k" }).request("سلام")).toBeNull();
+    expect(azureProvider({}).request("سلام", "ur")).toBeNull();
+    expect(geminiProvider({}).request("سلام", "ur")).toBeNull();
+    expect(elevenLabsProvider({ ELEVENLABS_API_KEY: "k" }).request("سلام", "ur")).toBeNull();
   });
 
   it("send keys in headers, never in the URL", () => {
     for (const p of providersFromEnv(fakeEnv)) {
-      const req = p.request("سلام");
+      const req = p.request("سلام", "ur");
       expect(req).not.toBeNull();
       if (!req) continue;
       expect(req.url).not.toContain("test-");
@@ -57,8 +57,30 @@ describe("providers", () => {
 
   it("refuse a model name that could change the URL", () => {
     expect(() =>
-      geminiProvider({ GEMINI_API_KEY: "k", GEMINI_TTS_MODEL: "x/../y" }).request("a"),
+      geminiProvider({ GEMINI_API_KEY: "k", GEMINI_TTS_MODEL: "x/../y" }).request("a", "ur"),
     ).toThrow();
+  });
+});
+
+describe("languages", () => {
+  it("uses Azure only for Urdu; Gemini and ElevenLabs speak both", () => {
+    expect(azureProvider(fakeEnv).request("Hello", "en")).toBeNull();
+    expect(azureProvider(fakeEnv).request("سلام", "ur")).not.toBeNull();
+    const g = geminiProvider(fakeEnv).request("Hello", "en");
+    expect(String(g?.init.body)).toContain("Pakistani English");
+    const e = elevenLabsProvider(fakeEnv).request("Hello", "en");
+    expect(JSON.parse(String(e?.init.body)).language_code).toBe("en");
+  });
+
+  it("an English video skips Azure and goes straight to Gemini", async () => {
+    const hosts: string[] = [];
+    const fetchFn = (async (url: string) => {
+      hosts.push(new URL(url).host);
+      return geminiResponse();
+    }) as unknown as typeof fetch;
+    const r = await synthesize("Hello", "en", providersFromEnv(fakeEnv), fetchFn);
+    expect(r.kind === "ok" && r.provider).toBe("gemini");
+    expect(hosts).toEqual(["generativelanguage.googleapis.com"]);
   });
 });
 
@@ -69,7 +91,7 @@ describe("synthesize", () => {
       calls.push(new URL(url).host);
       return audioResponse();
     }) as unknown as typeof fetch;
-    const r = await synthesize("سلام", providersFromEnv(fakeEnv), fetchFn);
+    const r = await synthesize("سلام", "ur", providersFromEnv(fakeEnv), fetchFn);
     expect(r.kind === "ok" && r.provider).toBe("azure");
     expect(calls).toHaveLength(1);
   });
@@ -79,7 +101,7 @@ describe("synthesize", () => {
       url.includes("microsoft")
         ? new Response("", { status: 401 })
         : geminiResponse()) as unknown as typeof fetch;
-    const r = await synthesize("سلام", providersFromEnv(fakeEnv), fetchFn);
+    const r = await synthesize("سلام", "ur", providersFromEnv(fakeEnv), fetchFn);
     expect(r.kind).toBe("ok");
     if (r.kind !== "ok") return;
     expect(r.provider).toBe("gemini");
@@ -94,6 +116,7 @@ describe("synthesize", () => {
     }) as unknown as typeof fetch;
     const r = await synthesize(
       "سلام",
+      "ur",
       providersFromEnv({ ...fakeEnv, GEMINI_API_KEY: "" }),
       fetchFn,
     );
@@ -102,8 +125,8 @@ describe("synthesize", () => {
 
   it("reports when nothing is configured or everything fails", async () => {
     const fail = (async () => new Response("", { status: 500 })) as unknown as typeof fetch;
-    expect((await synthesize("a", providersFromEnv({}), fail)).kind).toBe("none-configured");
-    const r = await synthesize("a", providersFromEnv(fakeEnv), fail);
+    expect((await synthesize("a", "ur", providersFromEnv({}), fail)).kind).toBe("none-configured");
+    const r = await synthesize("a", "ur", providersFromEnv(fakeEnv), fail);
     expect(r).toEqual({
       kind: "all-failed",
       failures: ["azure: HTTP 500", "gemini: HTTP 500", "elevenlabs: HTTP 500"],

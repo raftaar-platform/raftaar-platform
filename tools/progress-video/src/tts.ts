@@ -19,10 +19,12 @@ export interface TtsAudio {
   readonly ext: "mp3" | "wav";
 }
 
+export type SpeechLang = "en" | "ur";
+
 export interface TtsProvider {
   readonly id: ProviderId;
-  /** null when the provider has no key configured, so it is skipped. */
-  request(text: string): TtsRequest | null;
+  /** null when the provider has no key, or cannot speak this language, so it is skipped. */
+  request(text: string, lang: SpeechLang): TtsRequest | null;
   decode(res: Response): Promise<TtsAudio>;
 }
 
@@ -33,11 +35,12 @@ const mp3 = async (res: Response): Promise<TtsAudio> => ({
   ext: "mp3",
 });
 
-/** Azure AI Speech, Pakistani Urdu neural voices (ADR 0004). */
+/** Azure AI Speech, Pakistani Urdu neural voices (ADR 0004). Urdu only. */
 export function azureProvider(env: Env): TtsProvider {
   return {
     id: "azure",
-    request(text) {
+    request(text, lang) {
+      if (lang !== "ur") return null;
       const key = env.AZURE_SPEECH_KEY ?? "";
       const region = env.AZURE_SPEECH_REGION ?? "";
       const voice = env.VOICE ?? "ur-PK-AsadNeural";
@@ -60,6 +63,12 @@ export function azureProvider(env: Env): TtsProvider {
   };
 }
 
+/** Spoken style for Gemini; the text after it is read exactly. */
+export const GEMINI_STYLE: Readonly<Record<SpeechLang, string>> = {
+  ur: "Read this aloud in a warm, confident Pakistani Urdu voice, like a short brand announcement:",
+  en: "Read this aloud in a warm, confident voice with a light Pakistani English accent, like a short brand announcement:",
+};
+
 export const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash-preview-tts";
 const GEMINI_SAMPLE_RATE = 24_000;
 
@@ -67,7 +76,7 @@ const GEMINI_SAMPLE_RATE = 24_000;
 export function geminiProvider(env: Env): TtsProvider {
   return {
     id: "gemini",
-    request(text) {
+    request(text, lang) {
       const key = env.GEMINI_API_KEY ?? "";
       if (!key) return null;
       const model = env.GEMINI_TTS_MODEL ?? GEMINI_DEFAULT_MODEL;
@@ -81,9 +90,7 @@ export function geminiProvider(env: Env): TtsProvider {
           body: JSON.stringify({
             contents: [
               {
-                parts: [
-                  { text: `Read this in a warm, clear Pakistani Urdu voice:\n${text.trim()}` },
-                ],
+                parts: [{ text: `${GEMINI_STYLE[lang]}\n${text.trim()}` }],
               },
             ],
             generationConfig: {
@@ -109,7 +116,7 @@ export function geminiProvider(env: Env): TtsProvider {
 export function elevenLabsProvider(env: Env): TtsProvider {
   return {
     id: "elevenlabs",
-    request(text) {
+    request(text, lang) {
       const key = env.ELEVENLABS_API_KEY ?? "";
       const voiceId = env.ELEVENLABS_VOICE_ID ?? "";
       if (!key || !/^[A-Za-z0-9]{10,40}$/.test(voiceId)) return null;
@@ -121,6 +128,7 @@ export function elevenLabsProvider(env: Env): TtsProvider {
           body: JSON.stringify({
             text: text.trim(),
             model_id: env.ELEVENLABS_MODEL ?? "eleven_v3",
+            language_code: lang,
           }),
         },
       };
@@ -179,13 +187,14 @@ export type SynthResult =
  */
 export async function synthesize(
   text: string,
+  lang: SpeechLang,
   providers: readonly TtsProvider[],
   fetchFn: typeof fetch,
 ): Promise<SynthResult> {
   const failures: string[] = [];
   let configured = 0;
   for (const p of providers) {
-    const req = p.request(text);
+    const req = p.request(text, lang);
     if (!req) continue;
     configured++;
     try {

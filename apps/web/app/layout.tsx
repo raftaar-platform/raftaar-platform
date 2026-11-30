@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Nastaliq_Urdu, Space_Grotesk } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -10,11 +11,24 @@ const grotesk = Space_Grotesk({
   variable: "--rx-font-grotesk",
   display: "swap",
 });
-const urdu = Noto_Nastaliq_Urdu({
-  subsets: ["arabic"],
-  weight: ["500", "700"],
+// Urdu letters only (Arabic-script subset, OFL licence, from @fontsource/noto-nastaliq-urdu
+// 5.3.0). The unicode-range keeps English letters, digits and symbols inside Urdu text in
+// Inter, so they no longer appear in the font's serif Latin (T-101).
+const urdu = localFont({
+  src: [
+    { path: "./fonts/noto-nastaliq-urdu-arabic-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/noto-nastaliq-urdu-arabic-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--rx-font-nastaliq",
   display: "swap",
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC",
+    },
+  ],
 });
 
 export const metadata: Metadata = {

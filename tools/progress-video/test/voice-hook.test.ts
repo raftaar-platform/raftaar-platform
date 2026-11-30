@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DURATION, durationFor, FPS, VOICE_START } from "../src/ProgressUpdate";
-import { buildProps, MAX_VOICEOVER, publicCta, publicHook, publicVoiceover } from "../src/props";
+import {
+  buildProps,
+  MAX_VOICEOVER,
+  narrationFrom,
+  publicCta,
+  publicHook,
+  publicVoiceover,
+} from "../src/props";
 import { buildSsml, isUrduVoice, ttsEndpoint } from "../src/voice";
 
 const body = (lines: string[]) =>
@@ -84,5 +91,44 @@ describe("Urdu voiceover", () => {
     const long = durationFor(20);
     expect(long).toBe(VOICE_START + 20 * FPS + FPS);
     expect(long).toBeGreaterThan(DURATION);
+  });
+});
+
+describe("narration in both languages (T-101)", () => {
+  const both = [
+    "## Public update",
+    "Headline: Clear limits",
+    "Hook: How much cash per parcel?",
+    "- New sellers start at Rs 10,000",
+    "CTA: Follow for more",
+    "",
+    "## Public update (Urdu)",
+    "Headline: واضح حد",
+    "Hook: ایک پارسل پر کتنا کیش؟",
+    "- نئے سیلرز: 10,000 روپے تک",
+    "CTA: فالو کریں",
+  ].join("\n");
+
+  it("builds narration from the hook, highlights and call to action when there is no Voiceover line", () => {
+    expect(buildProps(pr(both), 1, 9).voiceoverText).toBe(
+      "How much cash per parcel? New sellers start at Rs 10,000. Follow for more.",
+    );
+    expect(buildProps(pr(both), 1, 9, { done: 0, total: 0 }, "ur").voiceoverText).toBe(
+      "ایک پارسل پر کتنا کیش؟ نئے سیلرز: 10,000 روپے تک۔ فالو کریں۔",
+    );
+  });
+
+  it("uses each language's own Voiceover line", () => {
+    const b = both + "\nVoiceover: سلام، یہ اردو آواز ہے";
+    expect(publicVoiceover(b, "ur")).toBe("سلام، یہ اردو آواز ہے");
+    expect(publicVoiceover(b, "en")).toBe("");
+  });
+
+  it("drops highlights rather than cutting a sentence", () => {
+    const long = Array.from({ length: 6 }, (_, i) => `Highlight number ${i} ${"x".repeat(40)}`);
+    const text = narrationFrom("Hook here", long, "Follow us");
+    expect(text.length).toBeLessThanOrEqual(MAX_VOICEOVER);
+    expect(text.startsWith("Hook here.")).toBe(true);
+    expect(text.endsWith("Follow us.")).toBe(true);
   });
 });

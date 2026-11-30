@@ -35,3 +35,9 @@ Every outside package we use, pinned to an exact version. The founders' rule: "Û
 
 - **Remotion** is free for individuals and for companies with **up to 3 employees**; bigger for-profit companies need a paid company licence. It is used only for our progress videos, not in the product. When Raftaar has more than 3 employees, buy the licence or move the videos to another tool. Founder to note.
 - Everything else is MIT or Apache-2.0: free for commercial use, keep the copyright notice.
+
+## Bundled font files (not npm dependencies)
+
+| File                                                                  | Source                                                       | Licence                                  | Why                                                                                                 |
+| --------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `apps/web/app/fonts/noto-nastaliq-urdu-arabic-{500,700}-normal.woff2` | `@fontsource/noto-nastaliq-urdu` 5.3.0, Arabic-script subset | SIL OFL 1.1 (`OFL-NotoNastaliqUrdu.txt`) | Urdu letters only, so English words inside Urdu use Inter instead of the font's serif Latin (T-101) |
