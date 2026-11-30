@@ -10,7 +10,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { BRAND, CONTACT, FONT_EN, FONT_UR, LABELS, SOCIAL } from "./brand";
+import { BRAND, CONTACT, FONT_EN, FONT_UR, LABELS, SOCIAL, SOCIAL_ICON } from "./brand";
 import type { Lang, ProgressProps } from "./props";
 
 /*
@@ -552,9 +552,9 @@ function Outro({ cta, lang }: { cta: string; lang: Lang }) {
       style={{
         background: `radial-gradient(1100px 800px at 50% 10%, ${indigoBright}, ${indigoNight} 75%)`,
         color: paper,
-        padding: "90px 80px 280px",
+        padding: "120px 80px 280px",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "space-between",
       }}
     >
       <SpeedStreaks top={60} opacity={0.25} />
@@ -652,27 +652,36 @@ function Outro({ cta, lang }: { cta: string; lang: Lang }) {
             display: "flex",
             flexWrap: "wrap",
             justifyContent: "center",
-            gap: 14,
-            marginTop: 18,
+            gap: 18,
+            marginTop: 26,
           }}
         >
-          {SOCIAL.map((s, i) => (
-            <div
-              key={s}
-              style={{
-                fontFamily: FONT_EN,
-                fontWeight: 600,
-                fontSize: 36,
-                padding: "14px 30px",
-                borderRadius: 999,
-                background: paper,
-                color: indigo,
-                opacity: interpolate(frame, [36 + i * 3, 44 + i * 3], [0, 1], clamp),
-              }}
-            >
-              {s}
-            </div>
-          ))}
+          {SOCIAL.map((s, i) => {
+            const icon = SOCIAL_ICON[s];
+            return (
+              <div
+                key={s}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 14,
+                  fontFamily: FONT_EN,
+                  fontWeight: 800,
+                  fontSize: 40,
+                  padding: "18px 34px",
+                  borderRadius: 999,
+                  background: paper,
+                  color: indigo,
+                  boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
+                  opacity: interpolate(frame, [36 + i * 3, 44 + i * 3], [0, 1], clamp),
+                  transform: `translateY(${interpolate(frame, [36 + i * 3, 46 + i * 3], [30, 0], clamp)}px)`,
+                }}
+              >
+                {icon ? <Img src={staticFile(icon)} style={{ width: 52, height: 52 }} /> : null}
+                {s}
+              </div>
+            );
+          })}
         </div>
       </Rise>
     </AbsoluteFill>

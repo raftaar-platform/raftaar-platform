@@ -96,6 +96,12 @@ export interface MusicTrack {
   readonly starts: readonly number[];
 }
 
+/**
+ * Never use these again (founder, 30 Nov 2026): "short-jingle" was a personal WhatsApp audio
+ * shared by mistake, not brand music. Removed from the repository; a test keeps it out.
+ */
+export const BANNED_AUDIO: readonly string[] = ["short-jingle", "whatsapp", "ptt-", "aud-"];
+
 export const MUSIC_LIBRARY: readonly MusicTrack[] = [
   {
     file: "music/the-final-mile.mp3",
@@ -127,7 +133,6 @@ export const MUSIC_LIBRARY: readonly MusicTrack[] = [
     durationSeconds: 176.8,
     starts: [105, 30, 120, 35],
   },
-  { file: "music/short-jingle.mp3", title: "Short Jingle", durationSeconds: 30.2, starts: [0, 13] },
 ];
 
 export interface MusicChoice {

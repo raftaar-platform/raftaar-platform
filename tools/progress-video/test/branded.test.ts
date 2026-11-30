@@ -82,3 +82,16 @@ describe("branding and contacts (T-096)", () => {
     expect(baseDuration(9)).toBe(baseDuration(4));
   });
 });
+
+describe("music library (founder, 30 Nov 2026)", () => {
+  it("never contains the removed WhatsApp audio or any file named like a voice note", async () => {
+    const { readdirSync } = await import("node:fs");
+    const { BANNED_AUDIO, MUSIC_LIBRARY, musicFor } = await import("../src/props");
+    const files = readdirSync(join(__dirname, "../public/music"));
+    for (const name of [...files, ...MUSIC_LIBRARY.map((t) => t.file)]) {
+      for (const bad of BANNED_AUDIO) expect(name.toLowerCase()).not.toContain(bad);
+    }
+    for (let n = 1; n <= 200; n++) expect(musicFor(n).file).not.toContain("short-jingle");
+    expect(MUSIC_LIBRARY.every((t) => files.includes(t.file.replace("music/", "")))).toBe(true);
+  });
+});

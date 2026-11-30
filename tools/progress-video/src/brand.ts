@@ -23,6 +23,18 @@ export const CONTACT = {
 /** Platform names only: we do not redraw other companies' logos. */
 export const SOCIAL = ["Facebook", "Instagram", "TikTok", "YouTube", "LinkedIn"] as const;
 
+/**
+ * Official icon files, if supplied from each platform's own brand-resources page (placed in
+ * public/social/). null = show the platform name as a badge instead.
+ */
+export const SOCIAL_ICON: Record<(typeof SOCIAL)[number], string | null> = {
+  Facebook: null,
+  Instagram: null,
+  TikTok: null,
+  YouTube: null,
+  LinkedIn: null,
+};
+
 export const FONT_EN = "RxInter, Inter, 'Segoe UI', Arial, sans-serif";
 export const FONT_UR = "RxNastaliq, 'Noto Nastaliq Urdu', serif";
 
