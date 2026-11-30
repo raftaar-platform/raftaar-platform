@@ -1230,6 +1230,8 @@ a.rx-dash__navitem:hover:not(.is-active) {
     padding: 4px 12px;
     font-size: 13px;
   }
+}
+
 /* Seller sign-up and KYC (T-052) */
 .rx-kyc {
   max-width: 820px;
