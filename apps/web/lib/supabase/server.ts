@@ -1,11 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config";
+import { SUPABASE_URL, supabaseKey } from "./config";
 
 /** Supabase client for server components and server actions; the session lives in secure cookies. */
 export async function supabaseServer() {
   const store = await cookies();
-  return createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  return createServerClient(SUPABASE_URL, supabaseKey(), {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {
