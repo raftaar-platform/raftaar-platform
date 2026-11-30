@@ -18,7 +18,7 @@
 - If keys exist but every provider fails, the job fails (no silent video is posted). The
   log names only the provider and HTTP status; keys and responses are never printed.
 - Keys live only in GitHub secrets: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`,
-  `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`.
+  `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` (or `ELEVENLABS_VOICE`).
 - Code: providers in `tools/progress-video/src/tts.ts` (pure request and response
   handling, unit tested with a fake `fetch`); the network call in `scripts/voiceover.ts`.
 
