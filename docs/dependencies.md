@@ -10,6 +10,8 @@ Every outside package we use, pinned to an exact version. The founders' rule: "Û
 | next                   | 16.4.6  | MIT                         | apps/web                       | Web framework: pages, routing, installable app, image and font optimisation (ADR 0006) |
 | react                  | 19.3.1  | MIT                         | apps/web, tools/progress-video | Screen components; required by Next.js and Remotion                                    |
 | react-dom              | 19.3.1  | MIT                         | apps/web, tools/progress-video | Renders React in the browser                                                           |
+| @opennextjs/cloudflare | 1.20.19 | MIT                         | apps/web                       | Runs the Next.js app on free Cloudflare Workers hosting (T-081)                        |
+| wrangler               | 4.168.0 | MIT OR Apache-2.0           | apps/web                       | Cloudflare command line: local preview and deploy from GitHub Actions (T-081)          |
 | @types/react           | 19.3.3  | MIT                         | apps/web, tools/progress-video | Types for strict TypeScript                                                            |
 | @types/react-dom       | 19.3.0  | MIT                         | apps/web                       | Types for strict TypeScript                                                            |
 | zod                    | 4.6.7   | MIT                         | packages/schemas               | Input checks shared by every form (T-034, PR #33)                                      |

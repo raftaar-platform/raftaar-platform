@@ -1,0 +1,70 @@
+name: Deploy web app (Cloudflare)
+
+# T-081: free Cloudflare Workers hosting (founder decision 30 Nov 2026). The repo stays private.
+# - Pull requests: upload a preview version and print its private preview link.
+# - main: deploy to production.
+# Needs repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Until they exist the
+# job is skipped, so nothing fails.
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/deploy-web.yml"]
+  pull_request:
+    paths: ["apps/web/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/deploy-web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check Cloudflare secrets
+        id: secrets
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare secrets not set yet (T-081). Skipping deploy." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.secrets.outputs.ready == 'true'
+      - uses: pnpm/action-setup@v6
+        if: steps.secrets.outputs.ready == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.secrets.outputs.ready == 'true'
+      - name: Build for Cloudflare
+        if: steps.secrets.outputs.ready == 'true'
+        run: pnpm --filter @raftaar/web cf:build
+      - name: Preview version (pull request)
+        if: steps.secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
+        working-directory: apps/web
+        run: |
+          pnpm exec opennextjs-cloudflare upload 2>&1 | tee upload.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' upload.log | tail -1)
+          echo "Preview: ${url:-see log}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Deploy to production (main)
+        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
+        working-directory: apps/web
+        run: |
+          pnpm exec opennextjs-cloudflare deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | tail -1)
+          echo "Live: ${url:-see log}" >> "$GITHUB_STEP_SUMMARY"
