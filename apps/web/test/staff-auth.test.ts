@@ -14,6 +14,7 @@ describe("staff two-step sign-in", () => {
 
   it("returns only to internal staff pages", () => {
     expect(safeStaffNext("/admin/kyc")).toBe("/admin/kyc");
+    expect(safeStaffNext("/admin")).toBe("/admin");
     expect(safeStaffNext("/finance")).toBe("/finance");
     for (const bad of [
       "https://evil.test",

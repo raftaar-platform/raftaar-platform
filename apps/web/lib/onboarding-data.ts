@@ -4,6 +4,8 @@ export type KycStatus = "draft" | "submitted" | "changes_requested" | "approved"
 
 export interface OnboardingState {
   readonly sellerId: string | null;
+  /** Reference such as RXS-000123, given as soon as the shop details are saved. */
+  readonly applicationRef: string | null;
   readonly businessName: string;
   readonly cityId: string;
   readonly pickupAddress: string;
@@ -61,7 +63,9 @@ export async function loadOnboarding(supabase: SupabaseClient): Promise<Onboardi
     sellerId
       ? supabase
           .from("sellers")
-          .select("business_name, pickup_city_id, pickup_address, phone, kyc_status, kyc_note")
+          .select(
+            "application_ref, business_name, pickup_city_id, pickup_address, phone, kyc_status, kyc_note",
+          )
           .eq("id", sellerId)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -87,6 +91,7 @@ export async function loadOnboarding(supabase: SupabaseClient): Promise<Onboardi
   ]);
   const kinds = new Set((docs.data ?? []).map((d) => d.kind));
   const s = seller.data as {
+    application_ref: string;
     business_name: string;
     pickup_city_id: string | null;
     pickup_address: string | null;
@@ -97,6 +102,7 @@ export async function loadOnboarding(supabase: SupabaseClient): Promise<Onboardi
   const p = payout.data as { method: string; account_last4: string } | null;
   return {
     sellerId,
+    applicationRef: s?.application_ref ?? null,
     businessName: s?.business_name ?? "",
     cityId: s?.pickup_city_id ?? "",
     pickupAddress: s?.pickup_address ?? "",

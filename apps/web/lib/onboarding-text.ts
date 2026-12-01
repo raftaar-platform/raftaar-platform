@@ -31,7 +31,8 @@ export const ONBOARDING_TEXT = {
       hint: "13 digits, like 35202-1234567-1. We keep only the last 4 digits.",
       front: "Photo of the CNIC front",
       back: "Photo of the CNIC back",
-      fileHint: "JPG, PNG or PDF, up to 5 MB. Make sure the text is clear.",
+      fileHint:
+        "A photo of the card itself (JPG or PNG, up to 5 MB): all four corners visible, text clear, no other papers.",
       save: "Save CNIC",
       upload: "Upload",
       uploaded: "Uploaded",
@@ -58,11 +59,18 @@ export const ONBOARDING_TEXT = {
       button: "Submit for review",
     },
     toDashboard: "Go to my dashboard",
+    ref: {
+      label: "Your application number",
+      body: "Quote this number when you call or WhatsApp us about your account.",
+      ask: "Ask about my application",
+    },
     errors: {
       profile: "Please check the shop details.",
       cnic: "Enter the 13-digit CNIC number.",
       duplicate: "This CNIC is already registered with another account. Our team will contact you.",
-      file: "Upload a JPG, PNG or PDF up to 5 MB.",
+      file: "Upload a JPG or PNG photo up to 5 MB.",
+      cnic_photo:
+        "This does not look like a CNIC photo. Photograph only the card, flat and in good light, with all four corners showing.",
       payout: "Please check the payout account details.",
       incomplete: "Some steps are not finished yet.",
       locked: "Your details are being reviewed and cannot be changed now.",
@@ -100,7 +108,8 @@ export const ONBOARDING_TEXT = {
       hint: "13 ہندسے، جیسے 35202-1234567-1۔ ہم صرف آخری 4 ہندسے رکھتے ہیں۔",
       front: "شناختی کارڈ کے سامنے والے رخ کی تصویر",
       back: "شناختی کارڈ کے پچھلے رخ کی تصویر",
-      fileHint: "JPG، PNG یا PDF، زیادہ سے زیادہ 5 MB۔ تحریر صاف نظر آنی چاہیے۔",
+      fileHint:
+        "صرف شناختی کارڈ کی تصویر (JPG یا PNG، زیادہ سے زیادہ 5 MB): چاروں کونے نظر آئیں، تحریر صاف ہو، ساتھ کوئی اور کاغذ نہ ہو۔",
       save: "شناختی کارڈ محفوظ کریں",
       upload: "اپلوڈ کریں",
       uploaded: "اپلوڈ ہو گیا",
@@ -127,12 +136,19 @@ export const ONBOARDING_TEXT = {
       button: "جائزے کے لیے جمع کرائیں",
     },
     toDashboard: "میرے ڈیش بورڈ پر جائیں",
+    ref: {
+      label: "آپ کا درخواست نمبر",
+      body: "اپنے اکاؤنٹ کے بارے میں کال یا واٹس ایپ کرتے وقت یہ نمبر بتائیں۔",
+      ask: "اپنی درخواست کے بارے میں پوچھیں",
+    },
     errors: {
       profile: "براہِ کرم دکان کی تفصیل چیک کریں۔",
       cnic: "13 ہندسوں کا شناختی کارڈ نمبر لکھیں۔",
       duplicate:
         "یہ شناختی کارڈ پہلے سے کسی اور اکاؤنٹ پر رجسٹرڈ ہے۔ ہماری ٹیم آپ سے رابطہ کرے گی۔",
-      file: "JPG، PNG یا PDF فائل اپلوڈ کریں، زیادہ سے زیادہ 5 MB۔",
+      file: "JPG یا PNG تصویر اپلوڈ کریں، زیادہ سے زیادہ 5 MB۔",
+      cnic_photo:
+        "یہ شناختی کارڈ کی تصویر نہیں لگتی۔ صرف کارڈ کی تصویر لیں، سیدھی رکھ کر اور اچھی روشنی میں، چاروں کونے نظر آئیں۔",
       payout: "براہِ کرم ادائیگی کے اکاؤنٹ کی تفصیل چیک کریں۔",
       incomplete: "کچھ مراحل ابھی مکمل نہیں ہوئے۔",
       locked: "آپ کی تفصیل کا جائزہ جاری ہے، ابھی تبدیلی نہیں ہو سکتی۔",
@@ -145,4 +161,4 @@ export const ONBOARDING_TEXT = {
 
 export type OnboardingError = keyof (typeof ONBOARDING_TEXT)["en"]["errors"];
 export const isOnboardingError = (v: unknown): v is OnboardingError =>
-  typeof v === "string" && v in ONBOARDING_TEXT.en.errors;
+  typeof v === "string" && Object.hasOwn(ONBOARDING_TEXT.en.errors, v);

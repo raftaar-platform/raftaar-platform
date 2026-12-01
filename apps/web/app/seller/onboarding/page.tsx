@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 import { Field, Input, Select } from "../../../components/ui/Field";
+import { whatsapp } from "../../../lib/contact";
 import { canEdit, loadOnboarding, stepsDone } from "../../../lib/onboarding-data";
 import { isOnboardingError, ONBOARDING_TEXT } from "../../../lib/onboarding-text";
 import { supabaseServer } from "../../../lib/supabase/server";
@@ -101,6 +102,25 @@ export default async function OnboardingPage({ searchParams }: Props) {
         <p className="rx-lead">{t.lead}</p>
 
         <Banner tone={tone}>{t.status[s.kycStatus]}</Banner>
+        {s.applicationRef ? (
+          <div className="rx-ref-card">
+            <div>
+              <p className="rx-ref-card__label">{t.ref.label}</p>
+              <p className="rx-ref-card__number rx-ltr">{s.applicationRef}</p>
+              <p className="rx-ref-card__body">{t.ref.body}</p>
+            </div>
+            <a
+              className="rx-btn rx-btn--secondary"
+              href={whatsapp(
+                `Assalam-o-Alaikum, my seller application number is ${s.applicationRef}.`,
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.ref.ask}
+            </a>
+          </div>
+        ) : null}
         {s.note && s.kycStatus !== "approved" ? (
           <p className="rx-kyc__note">
             <strong>{t.note}:</strong> {s.note}
@@ -200,7 +220,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
                       id={`file-${kind}`}
                       name="file"
                       type="file"
-                      accept="image/jpeg,image/png,application/pdf"
+                      accept="image/jpeg,image/png"
                       required
                     />
                     <button type="submit" className="rx-btn rx-btn--secondary">

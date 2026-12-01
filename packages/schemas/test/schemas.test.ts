@@ -224,12 +224,13 @@ describe("seller KYC inputs (T-052)", () => {
     ).toBe(false);
   });
 
-  it("allows photos and PDFs up to 5 MB only", async () => {
+  it("allows JPG and PNG photos up to 5 MB only", async () => {
     const { kycFileInput, KYC_FILE_MAX_BYTES } = await import("../src/index.js");
     expect(kycFileInput.safeParse({ type: "image/jpeg", size: 1000 }).success).toBe(true);
     expect(kycFileInput.safeParse({ type: "image/gif", size: 1000 }).success).toBe(false);
+    expect(kycFileInput.safeParse({ type: "application/pdf", size: 1000 }).success).toBe(false);
     expect(
-      kycFileInput.safeParse({ type: "application/pdf", size: KYC_FILE_MAX_BYTES + 1 }).success,
+      kycFileInput.safeParse({ type: "image/png", size: KYC_FILE_MAX_BYTES + 1 }).success,
     ).toBe(false);
   });
 });

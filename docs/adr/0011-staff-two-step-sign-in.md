@@ -21,6 +21,13 @@
   dashboard; the person then enrols a new one. A self-service admin reset comes with staff
   management (T-053).
 
+## Staff accounts (T-100)
+
+Staff are added by invitation: a super admin enters an email and role at `/admin`; the role is
+given automatically when that person creates their account (or at once if they already have
+one). The first super admin was invited directly in the database by the developer, on the
+founder's request; that step is in the audit log.
+
 ## Consequences
 
 - An admin who has not enrolled yet sees the 2FA screen instead of admin pages.

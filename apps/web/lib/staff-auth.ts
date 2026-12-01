@@ -18,7 +18,7 @@ export function parseMfaStatus(v: unknown): StaffMfaStatus {
 }
 
 /** Only internal staff pages may be a return address, so the link cannot send people away. */
-export const STAFF_HOME = "/admin/kyc";
+export const STAFF_HOME = "/admin";
 export function safeStaffNext(v: unknown): string {
   const s = typeof v === "string" ? v : "";
   return /^\/(admin|finance)(\/[a-z0-9-]*)*$/.test(s) ? s : STAFF_HOME;
