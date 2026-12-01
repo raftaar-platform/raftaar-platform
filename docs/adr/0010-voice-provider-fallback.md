@@ -22,6 +22,13 @@
 - Code: providers in `tools/progress-video/src/tts.ts` (pure request and response
   handling, unit tested with a fake `fetch`); the network call in `scripts/voiceover.ts`.
 
+## Timing (T-104)
+
+Each scene gets its own line: hook, headline, every highlight, then the call to action. The
+renderer measures each clip and makes that scene last as long as its line plus a short pause,
+so the words on screen always match what is being said. Proven with test tones: each clip
+plays only inside its own scene. A PR's own single `Voiceover:` line still works as before.
+
 ## Alternatives considered
 
 - Azure only (ADR 0004): blocked today by the sign-up error.

@@ -28,10 +28,11 @@ export function parseOverview(v: unknown): AdminOverview {
   return Object.fromEntries(KEYS.map((k) => [k, num(k)])) as unknown as AdminOverview;
 }
 
+/** Short labels fit a phone-width select; `hint` explains each role under the form. */
 export const INVITABLE_ROLES = [
-  { value: "admin", label: "Admin: reviews sellers and runs operations" },
-  { value: "finance", label: "Finance: payouts, COD and reports" },
-  { value: "super_admin", label: "Super admin: everything, including inviting staff" },
+  { value: "admin", label: "Admin", hint: "reviews sellers and runs operations" },
+  { value: "finance", label: "Finance", hint: "payouts, COD and reports" },
+  { value: "super_admin", label: "Super admin", hint: "everything, including inviting staff" },
 ] as const;
 
 export type InvitableRole = (typeof INVITABLE_ROLES)[number]["value"];

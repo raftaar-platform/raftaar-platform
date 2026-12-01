@@ -70,6 +70,21 @@ begin
   s1 := public.save_seller_profile('Ref Test Store', isb, 'Shop 1, Blue Area, Islamabad', '+923001112233');
   assert (select application_ref ~ '^RXS-[0-9]{6,}$' from public.sellers where id = s1), 'reference format';
 
+  -- 4b. a super admin can withdraw an open invite; accepted ones stay
+  perform set_config('request.jwt.claims', json_build_object('sub', boss, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform public.invite_staff('typo.address@example.test', 'admin');
+  perform public.cancel_staff_invite((select id from public.staff_invites where email = 'typo.address@example.test'));
+  assert (select cancelled_at is not null from public.staff_invites where email = 'typo.address@example.test'),
+    'invite withdrawn';
+  failed := false;
+  begin perform public.cancel_staff_invite((select id from public.staff_invites where email = 'new.finance@example.test'));
+  exception when check_violation then failed := true; end;
+  assert failed, 'an accepted invite cannot be withdrawn';
+  perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  failed := false;
+  begin perform public.cancel_staff_invite(gen_random_uuid()); exception when insufficient_privilege then failed := true; end;
+  assert failed, 'only a super admin can withdraw invites';
+
   -- 5. CNIC files must be photos
   execute 'reset role';
   assert (select allowed_mime_types from storage.buckets where id = 'seller-kyc') = array['image/jpeg', 'image/png'],
