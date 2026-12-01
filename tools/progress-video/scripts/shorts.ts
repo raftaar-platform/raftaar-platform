@@ -3,6 +3,7 @@
  * Output: out/short-<slug>-<lang>.json and public/voice/short-<slug>-<lang>-*.{mp3,wav}.
  * Same voice providers and fallback as the progress videos (ADR 0010); keys only from env.
  *   ONLY=<slug>  build one short
+ *   LANGS=ur     languages to build (default: ur; English is kept in the scripts for later)
  * No provider configured: props are written without narration (music only).
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -34,7 +35,10 @@ for (const name of files) {
     process.exit(1);
   }
   if (process.env.ONLY && process.env.ONLY !== f.slug) continue;
-  for (const lang of ["en", "ur"] as const satisfies readonly ShortLang[]) {
+  const langs = (process.env.LANGS ?? "ur")
+    .split(",")
+    .filter((l): l is ShortLang => l === "en" || l === "ur");
+  for (const lang of langs) {
     const script = f[lang];
     const segments = [];
     for (const s of shortSegments(script)) {

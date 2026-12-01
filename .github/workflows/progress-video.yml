@@ -74,24 +74,8 @@ jobs:
             cp out/props-en.json out/props.json
           fi
 
-      # Urdu narration (ADR 0004, ADR 0010): Azure, then Gemini, then ElevenLabs as fallback.
-      # Music only when no key or no "Voiceover:" line. Keys stay in GitHub secrets.
-      - name: Add Urdu voiceover
-        if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
-        working-directory: tools/progress-video
-        env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          # The founder saved the voice id as ELEVENLABS_VOICE; either name works.
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE }}
-        run: |
-          node --experimental-strip-types scripts/voiceover.ts
-          if [ "${{ steps.props.outputs.urdu }}" = "true" ]; then
-            PROPS=out/props-ur.json node --experimental-strip-types scripts/voiceover.ts
-          fi
-
+      # Build updates go out with music only (founder decision 1 Dec 2026): the free voice
+      # tier is kept for the marketing shorts (shorts.yml). scripts/voiceover.ts stays for later.
       - name: Render video
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
         working-directory: tools/progress-video

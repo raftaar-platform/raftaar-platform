@@ -1,7 +1,7 @@
 name: Hard question shorts
 
 # Marketing (Dec 2026): every script in tools/progress-video/content/shorts becomes a narrated
-# 50-60 s vertical video in English and Urdu, published as a GitHub release "short-<slug>"
+# 50-60 s vertical Urdu video (one a day, within the free voice tier; English later), published as a GitHub release "short-<slug>"
 # for the team to copy to Drive and post. A short already released is not rendered again
 # unless "force" is chosen when running by hand. Keys stay in GitHub secrets.
 
@@ -81,7 +81,7 @@ jobs:
           SLUGS: ${{ steps.pick.outputs.slugs }}
         run: |
           set -euo pipefail
-          for s in $SLUGS; do ONLY="$s" node --experimental-strip-types scripts/shorts.ts; done
+          for s in $SLUGS; do LANGS=ur ONLY="$s" node --experimental-strip-types scripts/shorts.ts; done
 
       - name: Render and publish
         if: steps.pick.outputs.slugs != ''
@@ -93,18 +93,18 @@ jobs:
           set -euo pipefail
           chrome="$(command -v google-chrome)"
           for s in $SLUGS; do
-            for l in en ur; do
+            for l in ur; do
               npx remotion render src/index.ts HardQuestion "out/short-$s-$l.mp4" \
                 --props="out/short-$s-$l.json" --crf=28 --browser-executable="$chrome"
               npx remotion still src/index.ts HardQuestion "out/cover-$s-$l.png" \
                 --props="out/short-$s-$l.json" --frame=40 --browser-executable="$chrome"
             done
-            files=("out/short-$s-en.mp4" "out/short-$s-ur.mp4" "out/cover-$s-en.png" "out/cover-$s-ur.png")
+            files=("out/short-$s-ur.mp4" "out/cover-$s-ur.png")
             num=$(jq -r .number "content/shorts/"*"-$s.json" 2>/dev/null || echo "")
             if gh release view "short-$s" > /dev/null 2>&1; then
               gh release upload "short-$s" "${files[@]}" --clobber
             else
               gh release create "short-$s" "${files[@]}" --target "${{ github.sha }}" \
-                --title "Hard question #$num: $s" --notes "Narrated short, English and Urdu. AI-assisted voice." --latest=false
+                --title "Hard question #$num: $s" --notes "Narrated short in Urdu. AI-assisted voice." --latest=false
             fi
           done
