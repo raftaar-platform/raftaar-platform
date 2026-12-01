@@ -75,6 +75,8 @@ caller and purpose, and is reviewed with the migration that adds it.
 
 ## Quality gates
 
-`pnpm check` (lint, format, dependency list, typecheck, unit tests), the secret scan and the
-database test workflow run on every pull request. `main` accepts changes only through a reviewed pull request with
+Every pull request runs: dependency vulnerability audit, `pnpm check` (lint, format,
+dependency list, typecheck, unit tests), production build, full-history secret scan, all
+migrations on a fresh database plus every SQL test there, and the SQL tests against the live
+schema (rolled back). `main` accepts changes only through a reviewed pull request with
 green checks. Deploys to Cloudflare happen from `main` only.

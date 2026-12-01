@@ -1,24 +1,32 @@
-# Environments (T-013)
+# Environments
 
-| Environment | Database                                                                                | Web app                    | Used for                         |
-| ----------- | --------------------------------------------------------------------------------------- | -------------------------- | -------------------------------- |
-| Local       | Supabase CLI in Docker (`supabase start`)                                               | `pnpm dev`                 | Building and testing on a laptop |
-| CI          | Fresh local Supabase per PR ("Database from scratch") + live project ("Database tests") | Build only                 | Every pull request               |
-| Preview     | Production database, test accounts only, until staging exists                           | Vercel preview per PR      | Founder review of screens        |
-| Staging     | Second free Supabase project (created with the web app, needs founder OK)               | Vercel `staging` branch    | Pilot rehearsal with fake data   |
-| Production  | `raftaar-express` project (ap-southeast-1)                                              | Vercel production (`main`) | Real customers                   |
+| Environment | Database                                                               | Web app                                                         | Used for                         |
+| ----------- | ---------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------- |
+| Local       | Supabase CLI in Docker (`supabase start`)                              | `pnpm dev` (port 3000)                                          | Building and testing on a laptop |
+| CI          | Fresh local Supabase per PR ("Database from scratch") + live SQL tests | Production build only                                           | Every pull request               |
+| Preview     | Production database, test accounts only                                | Cloudflare preview version per PR (after the first main deploy) | Founder review of screens        |
+| Staging     | Not yet: second Supabase project planned (T-103)                       | —                                                               | Rehearsals with fake data        |
+| Production  | Supabase project `uurgtecyndrotvfzczkv` (Postgres 17, ap-southeast-1)  | Cloudflare Worker `raftaar-web` from `main`                     | Real customers                   |
+
+Live web app: https://raftaar-web.yousuf-003.workers.dev (until `raftaarexpress.pk` points to it).
 
 ## Local setup
 
-1. Install Docker Desktop and the Supabase CLI (version 2.122.0, same as CI).
-2. From the repo root: `supabase start`. All migrations in `supabase/migrations` are applied in
-   order to a new local database.
-3. Run a test: `psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f supabase/tests/core_schema.test.sql`
-   (success prints `ALL_TESTS_PASSED`).
-4. `supabase stop` when done.
+1. Install Node 22 (see `.nvmrc`), pnpm 10, Docker Desktop and the Supabase CLI (same
+   version as CI, see `.github/workflows/db-fresh.yml`).
+2. `pnpm install`, then `pnpm check` (lint, format, dependency list, typecheck, unit tests).
+3. `supabase start`: applies every migration in `supabase/migrations`, in order, to a new
+   local database.
+4. Run a database test:
+   `psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f supabase/tests/booking.test.sql`
+   (success prints `ALL_TESTS_PASSED`; every test rolls back).
+5. Web app: `cd apps/web && SUPABASE_PUBLISHABLE_KEY=<local anon key> pnpm dev`.
+6. `supabase stop` when done.
 
 ## Rules
 
-- Migrations must build a database from nothing. The "Database from scratch" check enforces it.
-- Production data never goes to local or staging. Use fake values (`Ahmed`, `photo-1`).
-- Secrets live in GitHub secrets, Supabase Vault or Vercel environment variables, never in files.
+- Migrations must build a database from nothing; the "Database from scratch" check enforces it.
+- Production data never goes to local, CI or staging. Use obviously fake values (`Ahmed`,
+  `photo-1`, `example.test` emails).
+- Secrets live in GitHub secrets, Cloudflare Worker secrets or Supabase Vault, never in files
+  (see `SECURITY.md`).
