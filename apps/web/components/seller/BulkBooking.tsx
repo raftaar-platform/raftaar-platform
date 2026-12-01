@@ -98,7 +98,19 @@ export function BulkBooking({
         <section className="rx-card">
           <div className="rx-bulk__summary" aria-live="polite">
             {result?.ok ? (
-              <strong>{t.booked(result.booked, result.failed)}</strong>
+              <>
+                <strong>{t.booked(result.booked, result.failed)}</strong>
+                {booked.size ? (
+                  <a
+                    href={`/seller/labels?awb=${[...booked.values()].join(",")}&lang=${lang}`}
+                    className="rx-btn rx-btn--primary rx-btn--sm"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {t.labels(booked.size)}
+                  </a>
+                ) : null}
+              </>
             ) : (
               <>
                 <span className="rx-chip rx-chip--success">{t.ready(ready.length)}</span>
