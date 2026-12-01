@@ -12,6 +12,9 @@ on:
       - "tools/progress-video/content/shorts/**"
       - "tools/progress-video/src/HardQuestion.tsx"
       - "tools/progress-video/src/shorts.ts"
+  # One new short a day keeps within the free voice tier; the queue drains on its own.
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
     inputs:
       only:
@@ -62,6 +65,7 @@ jobs:
               echo "short-$slug already released"; continue
             fi
             todo="$todo $slug"
+            break # one short per run (free voice tier limits)
           done
           echo "slugs=$(echo $todo)" >> "$GITHUB_OUTPUT"
 

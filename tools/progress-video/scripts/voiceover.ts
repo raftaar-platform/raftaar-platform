@@ -12,8 +12,9 @@
  *   ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID (optional ELEVENLABS_MODEL)
  *   Optional TTS_ORDER, e.g. "gemini,azure"
  *   Optional PROPS: the props file to narrate (default out/props.json); run once per language.
- * No provider configured: music only. Providers configured but a line fails everywhere: the
- * job fails, so a half-narrated video is never posted.
+ * No provider configured: music only. If a line fails everywhere (e.g. the free voice tier is
+ * used up for the day), the whole video falls back to music only: never half narrated, and
+ * the build update still goes out.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,10 +34,6 @@ function done(msg: string): never {
   process.stdout.write(msg + "\n");
   process.exit(0);
 }
-function fail(msg: string): never {
-  process.stderr.write(msg + "\n");
-  process.exit(1);
-}
 
 mkdirSync(join(dir, "public/voice"), { recursive: true });
 const base = `voice/update-${props.updateNumber}-${lang}`;
@@ -45,8 +42,15 @@ const used = new Set<string>();
 async function speak(text: string, name: string): Promise<string | null> {
   const r = await synthesize(text, lang, providers, fetch);
   if (r.kind === "none-configured") return null;
-  if (r.kind === "all-failed")
-    fail(`All voice providers failed (${name}): ${r.failures.join("; ")}`);
+  if (r.kind === "all-failed") {
+    // Drop every clip so captions and sound never disagree; the update still renders.
+    writeFileSync(
+      propsPath,
+      JSON.stringify({ ...props, voiceSegments: [], voiceoverFile: null }, null, 2),
+    );
+    record("none (voice service busy)");
+    done(`Voice unavailable (${name}: ${r.failures.join("; ")}): music only.`);
+  }
   for (const f of r.failures) process.stdout.write(`Fallback used after ${f}\n`);
   used.add(r.provider);
   const file = `${base}-${name}.${r.audio.ext}`;

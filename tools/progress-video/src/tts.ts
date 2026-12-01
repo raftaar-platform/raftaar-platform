@@ -181,31 +181,56 @@ export type SynthResult =
   | { readonly kind: "none-configured" }
   | { readonly kind: "all-failed"; readonly failures: string[] };
 
+/** Busy answers worth waiting for: rate limit and temporary overload. */
+const RETRYABLE = new Set([429, 503]);
+
+export interface SynthOptions {
+  /** Extra tries per provider after a busy answer (default 3). */
+  readonly retries?: number;
+  /** Waits; replaced in tests. */
+  readonly sleep?: (ms: number) => Promise<void>;
+}
+
+/** How long to wait before try `attempt` (1-based): the server's Retry-After, else 20 s, 40 s, 60 s. */
+export function retryDelayMs(attempt: number, retryAfter: string | null): number {
+  const s =
+    retryAfter !== null && /^\d{1,3}$/.test(retryAfter.trim()) ? Number(retryAfter) : 20 * attempt;
+  return Math.min(65, Math.max(1, s)) * 1000;
+}
+
 /**
- * Tries each configured provider in order and returns the first audio. Failure messages
- * carry only the provider and HTTP status, never keys or response bodies.
+ * Tries each configured provider in order and returns the first audio. A busy answer (429,
+ * 503) is retried after a pause, because free voice tiers allow only a few requests a minute.
+ * Failure messages carry only the provider and HTTP status, never keys or response bodies.
  */
 export async function synthesize(
   text: string,
   lang: SpeechLang,
   providers: readonly TtsProvider[],
   fetchFn: typeof fetch,
+  opts: SynthOptions = {},
 ): Promise<SynthResult> {
+  const retries = opts.retries ?? 3;
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const failures: string[] = [];
   let configured = 0;
   for (const p of providers) {
     const req = p.request(text, lang);
     if (!req) continue;
     configured++;
-    try {
-      const res = await fetchFn(req.url, req.init);
-      if (!res.ok) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetchFn(req.url, req.init);
+        if (res.ok) return { kind: "ok", provider: p.id, audio: await p.decode(res), failures };
+        if (RETRYABLE.has(res.status) && attempt < retries) {
+          await sleep(retryDelayMs(attempt + 1, res.headers.get("retry-after")));
+          continue;
+        }
         failures.push(`${p.id}: HTTP ${res.status}`);
-        continue;
+      } catch (e) {
+        failures.push(`${p.id}: ${e instanceof Error ? e.name : "error"}`);
       }
-      return { kind: "ok", provider: p.id, audio: await p.decode(res), failures };
-    } catch (e) {
-      failures.push(`${p.id}: ${e instanceof Error ? e.name : "error"}`);
+      break;
     }
   }
   return configured === 0 ? { kind: "none-configured" } : { kind: "all-failed", failures };
