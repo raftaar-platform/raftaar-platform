@@ -35,6 +35,9 @@ Architecture decisions are recorded in [`docs/adr`](docs/adr):
 | [0010](docs/adr/0010-voice-provider-fallback.md)   | Voiceover with provider fallback (Azure, Gemini, ElevenLabs)   |
 | [0011](docs/adr/0011-staff-two-step-sign-in.md)    | Two-step sign-in for admin and finance staff                   |
 
+**Reviewers start here:** [`docs/README.md`](docs/README.md), the engineering handbook (architecture,
+security, threat model, OWASP mapping, deploy, rollback, incident and access runbooks).
+
 How the code is organised and the rules it follows: [`docs/architecture.md`](docs/architecture.md).
 
 Environments (local, CI, preview, staging, production): [`docs/runbooks/environments.md`](docs/runbooks/environments.md).
