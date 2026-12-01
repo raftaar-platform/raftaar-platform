@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
-import { Field, Input } from "../../components/ui/Field";
-import { INVITABLE_ROLES, parseOverview } from "../../lib/admin-data";
+import { type InviteRow, StaffSection } from "../../components/admin/StaffSection";
+import { parseOverview } from "../../lib/admin-data";
 import { requireVerifiedStaff } from "../../lib/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
-import { inviteStaff } from "./actions";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
@@ -16,20 +15,13 @@ const MESSAGES: Record<string, { tone: "success" | "danger"; text: string }> = {
     text: "Invite saved. The role is given when they create their account.",
   },
   granted: { tone: "success", text: "They already had an account, so the role is active now." },
+  cancelled: { tone: "success", text: "Invite withdrawn." },
   invite_input: { tone: "danger", text: "Enter a valid email and choose a role." },
   super_only: { tone: "danger", text: "Only a super admin can invite staff." },
   failed: { tone: "danger", text: "Something went wrong. Please try again." },
 };
 
-interface InviteRow {
-  email: string;
-  role: string;
-  created_at: string;
-  accepted_at: string | null;
-}
-
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? (v[0] ?? "") : (v ?? ""));
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { dateStyle: "medium" });
 
 export default async function AdminHome({
   searchParams,
@@ -42,7 +34,7 @@ export default async function AdminHome({
     supabase.rpc("admin_overview"),
     supabase
       .from("staff_invites")
-      .select("email, role, created_at, accepted_at")
+      .select("id, email, role, created_at, accepted_at")
       .is("cancelled_at", null)
       .order("created_at", { ascending: false })
       .limit(20),
@@ -119,54 +111,7 @@ export default async function AdminHome({
           <span className="rx-admin__soon">Bookings, riders, finance: coming with their tasks</span>
         </nav>
 
-        <section id="staff" className="rx-card rx-admin__staff">
-          <h2 className="rx-h3" style={{ marginTop: 0 }}>
-            Staff
-          </h2>
-          <p className="rx-lead" style={{ fontSize: 15 }}>
-            Invite by email. The person creates an account with that email at /login (the New seller
-            tab) and the role is given automatically. Admin and finance need two-step sign-in.
-          </p>
-          <form action={inviteStaff} className="rx-admin__invite">
-            <Field id="email" label="Email">
-              <Input id="email" type="email" inputMode="email" autoComplete="off" required />
-            </Field>
-            <Field id="role" label="Role">
-              <select id="role" name="role" className="rx-input" required defaultValue="admin">
-                {INVITABLE_ROLES.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <button type="submit" className="rx-btn rx-btn--primary">
-              Send invite
-            </button>
-          </form>
-          {rows.length ? (
-            <table className="rx-admin__table">
-              <thead>
-                <tr>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Invited</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={`${r.email}-${r.role}-${r.created_at}`}>
-                    <td className="rx-ltr">{r.email}</td>
-                    <td>{r.role.replace("_", " ")}</td>
-                    <td>{day(r.created_at)}</td>
-                    <td>{r.accepted_at ? `Joined ${day(r.accepted_at)}` : "Waiting"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
-        </section>
+        <StaffSection rows={rows} />
       </main>
       <SiteFooter />
     </>

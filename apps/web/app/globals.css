@@ -1605,18 +1605,6 @@ a.rx-admin__tile:hover {
     grid-template-columns: 1fr;
   }
 }
-.rx-admin__table {
-  width: 100%;
-  margin-top: 20px;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.rx-admin__table th,
-.rx-admin__table td {
-  text-align: start;
-  padding: 8px 6px;
-  border-bottom: 1px solid rgba(46, 9, 112, 0.08);
-}
 
 /* ---------- Seller booking (T-054) ---------- */
 .rx-book__head {
@@ -1733,4 +1721,34 @@ textarea.rx-input {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 20px;
+}
+
+/* ---------- Admin page on phones (T-104) ---------- */
+.rx-admin {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rx-break {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.rx-btn--sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.rx-admin__cancel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.rx-admin__roles {
+  margin: 14px 0 0;
+  padding-inline-start: 18px;
+  font-size: 14px;
+  color: var(--rx-ink-muted);
+}
+.rx-admin__staff {
+  min-width: 0;
 }

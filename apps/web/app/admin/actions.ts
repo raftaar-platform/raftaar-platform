@@ -9,6 +9,16 @@ function back(params: Record<string, string>): never {
   redirect(`/admin?${new URLSearchParams(params).toString()}`);
 }
 
+/** Withdraws an invite that has not been accepted (e.g. a mistyped email). Super admin only. */
+export async function cancelInvite(form: FormData): Promise<void> {
+  const id = String(form.get("invite") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(id)) back({ error: "failed" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("cancel_staff_invite", { p_invite: id });
+  if (error) back({ error: error.message.includes("SUPER_ADMIN_ONLY") ? "super_only" : "failed" });
+  back({ ok: "cancelled" });
+}
+
 /** Invites a staff member by email. The database allows only super admins (with 2FA). */
 export async function inviteStaff(form: FormData): Promise<void> {
   const email = loginEmailInput.safeParse({ email: form.get("email") });
