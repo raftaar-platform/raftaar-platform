@@ -5,6 +5,8 @@
  * details (Spec 8.2). Everything that reaches the video goes through `sanitize`.
  */
 
+import { segmentsFor, type VoiceSegment } from "./timeline.ts";
+
 // A type alias (not an interface) so Remotion can treat it as a props record.
 export type ProgressProps = {
   readonly updateNumber: number;
@@ -27,6 +29,11 @@ export type ProgressProps = {
   readonly voiceoverText: string;
   /** Rendered narration in public/, or null when no voice was generated. */
   readonly voiceoverFile: string | null;
+  /**
+   * Narration per scene (T-104): each line is spoken during its own scene, so text and voice
+   * match. Empty when the PR gives its own single "Voiceover:" line.
+   */
+  readonly voiceSegments: readonly VoiceSegment[];
   /** Platform progress shown as a bar; 0 total = hidden. */
   readonly tasksDone: number;
   readonly tasksTotal: number;
@@ -295,6 +302,9 @@ export function buildProps(
     cta,
     voiceoverText: publicVoiceover(pr.body, lang) || narrationFrom(hook, highlights, cta, lang),
     voiceoverFile: null,
+    voiceSegments: publicVoiceover(pr.body, lang)
+      ? []
+      : segmentsFor({ hook, headline, highlights, cta }),
     tasksDone: Math.max(0, Math.trunc(progress.done)),
     tasksTotal: Math.max(0, Math.trunc(progress.total)),
     lang,
