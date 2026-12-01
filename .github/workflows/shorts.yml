@@ -1,0 +1,106 @@
+name: Hard question shorts
+
+# Marketing (Dec 2026): every script in tools/progress-video/content/shorts becomes a narrated
+# 50-60 s vertical video in English and Urdu, published as a GitHub release "short-<slug>"
+# for the team to copy to Drive and post. A short already released is not rendered again
+# unless "force" is chosen when running by hand. Keys stay in GitHub secrets.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/progress-video/content/shorts/**"
+      - "tools/progress-video/src/HardQuestion.tsx"
+      - "tools/progress-video/src/shorts.ts"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Slug of one short to render (empty = all new ones)"
+        required: false
+        default: ""
+      force:
+        description: "Render again even if already released"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # publish the finished videos as releases
+
+concurrency:
+  group: shorts
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Choose shorts to render
+        id: pick
+        working-directory: tools/progress-video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ONLY: ${{ inputs.only }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          todo=""
+          for f in content/shorts/*.json; do
+            slug=$(jq -r .slug "$f")
+            if [ -n "${ONLY:-}" ] && [ "$ONLY" != "$slug" ]; then continue; fi
+            if [ "${FORCE:-false}" != "true" ] && gh release view "short-$slug" -R "${{ github.repository }}" > /dev/null 2>&1; then
+              echo "short-$slug already released"; continue
+            fi
+            todo="$todo $slug"
+          done
+          echo "slugs=$(echo $todo)" >> "$GITHUB_OUTPUT"
+
+      - name: Narrate (Gemini, then ElevenLabs, Azure for Urdu)
+        if: steps.pick.outputs.slugs != ''
+        working-directory: tools/progress-video
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE }}
+          SLUGS: ${{ steps.pick.outputs.slugs }}
+        run: |
+          set -euo pipefail
+          for s in $SLUGS; do ONLY="$s" node --experimental-strip-types scripts/shorts.ts; done
+
+      - name: Render and publish
+        if: steps.pick.outputs.slugs != ''
+        working-directory: tools/progress-video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUGS: ${{ steps.pick.outputs.slugs }}
+        run: |
+          set -euo pipefail
+          chrome="$(command -v google-chrome)"
+          for s in $SLUGS; do
+            for l in en ur; do
+              npx remotion render src/index.ts HardQuestion "out/short-$s-$l.mp4" \
+                --props="out/short-$s-$l.json" --crf=28 --browser-executable="$chrome"
+              npx remotion still src/index.ts HardQuestion "out/cover-$s-$l.png" \
+                --props="out/short-$s-$l.json" --frame=40 --browser-executable="$chrome"
+            done
+            files=("out/short-$s-en.mp4" "out/short-$s-ur.mp4" "out/cover-$s-en.png" "out/cover-$s-ur.png")
+            num=$(jq -r .number "content/shorts/"*"-$s.json" 2>/dev/null || echo "")
+            if gh release view "short-$s" > /dev/null 2>&1; then
+              gh release upload "short-$s" "${files[@]}" --clobber
+            else
+              gh release create "short-$s" "${files[@]}" --target "${{ github.sha }}" \
+                --title "Hard question #$num: $s" --notes "Narrated short, English and Urdu. AI-assisted voice." --latest=false
+            fi
+          done

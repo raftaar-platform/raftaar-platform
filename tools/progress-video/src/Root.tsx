@@ -1,5 +1,7 @@
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { Composition, staticFile } from "remotion";
+import { HardQuestion } from "./HardQuestion";
+import { type ShortProps, shortSegments, shortTiming } from "./shorts";
 import { baseDuration, FPS, ProgressUpdate, VOICE_START } from "./ProgressUpdate";
 import { timeline } from "./timeline";
 import type { ProgressProps } from "./props";
@@ -27,23 +29,41 @@ const sample: ProgressProps = {
   lang: "en",
 };
 
+const sampleScript: ShortProps["script"] = {
+  question: "Can I book 100 parcels at once?",
+  pain: "Typing every order by hand takes the whole evening.",
+  steps: ["Upload one spreadsheet", "Every row is checked first", "Book all correct rows together"],
+  proof: {
+    title: "Parcels per file",
+    value: "up to 200",
+    note: "Same file twice? Nothing is booked twice.",
+  },
+  cta: "Apply as a seller today",
+};
+const sampleShort: ShortProps = {
+  lang: "en",
+  number: 1,
+  slug: "sample",
+  musicFile: "music/the-final-mile.mp3",
+  script: sampleScript,
+  segments: shortSegments(sampleScript),
+};
+
 export function Root() {
   return (
-    <Composition
-      id="ProgressUpdate"
-      component={ProgressUpdate}
-      durationInFrames={baseDuration(sample.highlights.length)}
-      fps={FPS}
-      width={1080}
-      height={1920}
-      defaultProps={sample}
-      calculateMetadata={async ({ props }) => {
-        const base = baseDuration(props.highlights.length);
-        // Per-scene narration: measure every clip, then time each scene to its own clip.
-        const segs = props.voiceSegments ?? [];
-        if (segs.some((s) => s.file)) {
+    <>
+      <Composition
+        id="HardQuestion"
+        component={HardQuestion}
+        durationInFrames={shortTiming(sampleShort.script).total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={sampleShort}
+        calculateMetadata={async ({ props }) => {
+          // Measure every narration clip; each scene then lasts as long as its own line.
           const measured = await Promise.all(
-            segs.map(async (s) =>
+            props.segments.map(async (s) =>
               s.file
                 ? {
                     ...s,
@@ -52,16 +72,48 @@ export function Root() {
                 : s,
             ),
           );
-          const count = Math.min(4, Math.max(1, props.highlights.length));
           return {
-            durationInFrames: timeline(count, measured).total,
-            props: { ...props, voiceSegments: measured },
+            durationInFrames: shortTiming(props.script, measured).total,
+            props: { ...props, segments: measured },
           };
-        }
-        if (!props.voiceoverFile) return { durationInFrames: base };
-        const seconds = await getAudioDurationInSeconds(staticFile(props.voiceoverFile));
-        return { durationInFrames: Math.max(base, VOICE_START + Math.ceil(seconds * FPS) + FPS) };
-      }}
-    />
+        }}
+      />
+      <Composition
+        id="ProgressUpdate"
+        component={ProgressUpdate}
+        durationInFrames={baseDuration(sample.highlights.length)}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={sample}
+        calculateMetadata={async ({ props }) => {
+          const base = baseDuration(props.highlights.length);
+          // Per-scene narration: measure every clip, then time each scene to its own clip.
+          const segs = props.voiceSegments ?? [];
+          if (segs.some((s) => s.file)) {
+            const measured = await Promise.all(
+              segs.map(async (s) =>
+                s.file
+                  ? {
+                      ...s,
+                      frames: Math.ceil(
+                        (await getAudioDurationInSeconds(staticFile(s.file))) * FPS,
+                      ),
+                    }
+                  : s,
+              ),
+            );
+            const count = Math.min(4, Math.max(1, props.highlights.length));
+            return {
+              durationInFrames: timeline(count, measured).total,
+              props: { ...props, voiceSegments: measured },
+            };
+          }
+          if (!props.voiceoverFile) return { durationInFrames: base };
+          const seconds = await getAudioDurationInSeconds(staticFile(props.voiceoverFile));
+          return { durationInFrames: Math.max(base, VOICE_START + Math.ceil(seconds * FPS) + FPS) };
+        }}
+      />
+    </>
   );
 }

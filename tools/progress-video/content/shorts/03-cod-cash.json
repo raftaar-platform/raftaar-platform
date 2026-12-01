@@ -1,0 +1,35 @@
+{
+  "slug": "cod-cash",
+  "number": 3,
+  "musicFile": "music/manzil-qareeb-hai.mp3",
+  "en": {
+    "question": "Where does my COD cash go after delivery?",
+    "pain": "The buyer paid the rider. Then days of silence, and you are not sure the full amount is coming.",
+    "steps": [
+      "The rider deposits the cash at the hub, and the deposit is recorded.",
+      "Every rupee is recorded against your parcel.",
+      "One finance person approves your payout, another sends it, with a bank transaction ID."
+    ],
+    "proof": {
+      "title": "Who approves your payout",
+      "value": "Two people, not one",
+      "note": "No single person can send or change your money."
+    },
+    "cta": "Apply as a seller and follow every rupee."
+  },
+  "ur": {
+    "question": "ڈیلیوری کے بعد میرا COD کیش کہاں جاتا ہے؟",
+    "pain": "خریدار نے رائیڈر کو پیسے دے دیے۔ پھر کئی دن خاموشی، اور یقین نہیں کہ پوری رقم آئے گی۔",
+    "steps": [
+      "رائیڈر کیش ہب پر جمع کرواتا ہے، اور یہ جمع شدہ رقم درج ہو جاتی ہے۔",
+      "ہر روپیہ آپ کے پارسل کے ساتھ درج ہوتا ہے۔",
+      "فنانس کا ایک فرد ادائیگی منظور کرتا ہے، دوسرا بینک ٹرانزیکشن نمبر کے ساتھ بھیجتا ہے۔"
+    ],
+    "proof": {
+      "title": "آپ کی ادائیگی کون منظور کرتا ہے",
+      "value": "ایک نہیں، دو افراد",
+      "note": "کوئی ایک شخص اکیلے آپ کی رقم نہ بھیج سکتا ہے نہ بدل سکتا ہے۔"
+    },
+    "cta": "سیلر بننے کے لیے اپلائی کریں اور ہر روپے پر نظر رکھیں۔"
+  }
+}

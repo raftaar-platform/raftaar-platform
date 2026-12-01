@@ -1,0 +1,35 @@
+{
+  "slug": "cod-limit",
+  "number": 1,
+  "musicFile": "music/the-final-mile.mp3",
+  "en": {
+    "question": "What is the most cash one parcel can carry?",
+    "pain": "A big COD order looks great, until the buyer refuses it and the cash risk is all yours.",
+    "steps": [
+      "Every seller gets a COD limit when we review the account.",
+      "The limit is shown before you book, not after.",
+      "Above the limit, the booking stops and tells you why."
+    ],
+    "proof": {
+      "title": "COD limit per parcel",
+      "value": "Rs 10,000 to 30,000",
+      "note": "Set by your seller tier: C, B or A."
+    },
+    "cta": "Apply as a seller and see your limit."
+  },
+  "ur": {
+    "question": "ایک پارسل پر زیادہ سے زیادہ کتنا کیش ہو سکتا ہے؟",
+    "pain": "بڑا COD آرڈر اچھا لگتا ہے، جب تک خریدار انکار نہ کر دے اور سارا خطرہ آپ پر نہ آ جائے۔",
+    "steps": [
+      "اکاؤنٹ کی جانچ کے وقت ہر سیلر کی COD حد طے ہوتی ہے۔",
+      "یہ حد بکنگ سے پہلے نظر آتی ہے، بعد میں نہیں۔",
+      "حد سے زیادہ رقم پر بکنگ رک جاتی ہے اور وجہ بتاتی ہے۔"
+    ],
+    "proof": {
+      "title": "فی پارسل COD حد",
+      "value": "10,000 سے 30,000 روپے",
+      "note": "آپ کے سیلر درجے کے مطابق: C، B یا A"
+    },
+    "cta": "سیلر بننے کے لیے اپلائی کریں اور اپنی حد دیکھیں۔"
+  }
+}
