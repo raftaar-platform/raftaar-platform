@@ -21,8 +21,9 @@ import type { Lang, ProgressProps } from "./props";
  * Reels and Shorts draw their own buttons.
  */
 
-export const FPS = 30;
-export const SCENES = { hook: 84, headline: 90, beat: 54, proof: 90, outro: 210 } as const;
+import { FPS, SCENES, timeline, VOICE_LEAD } from "./timeline";
+
+export { FPS, SCENES };
 /** Base cut with three highlights. */
 export const DURATION =
   SCENES.hook + SCENES.headline + 3 * SCENES.beat + SCENES.proof + SCENES.outro;
@@ -704,9 +705,21 @@ export function ProgressUpdate(props: ProgressProps) {
   const lang: Lang = props.lang === "ur" ? "ur" : "en";
   const highlights = props.highlights.length ? props.highlights.slice(0, 4) : [props.headline];
   const base = baseDuration(highlights.length);
-  // Narration may need more time: the extra goes to the highlight beats.
+  const voiced = (props.voiceSegments ?? []).filter((s) => s.file && s.frames > 0);
+  // Per-scene narration: every scene lasts as long as its own line (T-104).
+  const t = voiced.length ? timeline(highlights.length, voiced) : null;
+  // Single-clip narration (PR's own Voiceover line): the extra time goes to the beats.
   const beat = SCENES.beat + Math.floor(Math.max(0, durationInFrames - base) / highlights.length);
-  const hasVoice = Boolean(props.voiceoverFile);
+  const beatLen = (i: number) => t?.beats[i] ?? beat;
+  const voice = (scene: string, index = 0) => {
+    const s = voiced.find((x) => x.scene === scene && x.index === index);
+    return s?.file ? (
+      <Sequence from={VOICE_LEAD}>
+        <Audio src={staticFile(s.file)} volume={1} />
+      </Sequence>
+    ) : null;
+  };
+  const hasVoice = Boolean(props.voiceoverFile) || voiced.length > 0;
   const bed = hasVoice ? 0.22 : 0.85;
   let at = 0;
   const seq = (len: number) => {
@@ -734,15 +747,18 @@ export function ProgressUpdate(props: ProgressProps) {
           <Audio src={staticFile(props.voiceoverFile)} volume={1} />
         </Sequence>
       ) : null}
-      <Sequence {...seq(SCENES.hook)}>
+      <Sequence {...seq(t?.hook ?? SCENES.hook)}>
         <Hook hook={props.hook} updateNumber={props.updateNumber} lang={lang} />
+        {voice("hook")}
       </Sequence>
-      <Sequence {...seq(SCENES.headline)}>
+      <Sequence {...seq(t?.headline ?? SCENES.headline)}>
         <Headline headline={props.headline} taskId={props.taskId} lang={lang} />
+        {voice("headline")}
       </Sequence>
       {highlights.map((h, i) => (
-        <Sequence key={h} {...seq(beat)}>
-          <Beat text={h} index={i} count={highlights.length} lang={lang} length={beat} />
+        <Sequence key={h} {...seq(beatLen(i))}>
+          <Beat text={h} index={i} count={highlights.length} lang={lang} length={beatLen(i)} />
+          {voice("beat", i)}
         </Sequence>
       ))}
       <Sequence {...seq(SCENES.proof)}>
@@ -755,6 +771,7 @@ export function ProgressUpdate(props: ProgressProps) {
       </Sequence>
       <Sequence {...seq(Math.max(SCENES.outro, durationInFrames - at))}>
         <Outro cta={props.cta} lang={lang} />
+        {voice("cta")}
       </Sequence>
     </AbsoluteFill>
   );

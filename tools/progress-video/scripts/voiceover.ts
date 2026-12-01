@@ -1,49 +1,81 @@
 /**
- * Adds narration to out/props.json when the PR has a "Voiceover:" line (ADR 0004, ADR 0010).
- * Providers are tried in order with fallback: Azure AI Speech, Google Gemini, ElevenLabs.
- * Keys come only from GitHub secrets and are never logged.
+ * Adds narration to a props file (ADR 0004, ADR 0010, T-104).
+ *
+ * Normal case: one clip per scene (hook, headline, each highlight, call to action), so the
+ * renderer can time every scene to its own line and text and voice always match.
+ * If the PR wrote its own "Voiceover:" line, that single clip is used instead.
+ *
+ * Providers are tried in order with fallback: Azure AI Speech (Urdu), Google Gemini,
+ * ElevenLabs. Keys come only from GitHub secrets and are never logged.
  *   AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (optional VOICE)
  *   GEMINI_API_KEY (optional GEMINI_TTS_MODEL, GEMINI_VOICE)
  *   ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID (optional ELEVENLABS_MODEL)
  *   Optional TTS_ORDER, e.g. "gemini,azure"
  *   Optional PROPS: the props file to narrate (default out/props.json); run once per language.
- * No provider configured: music only. Providers configured but all failing: the job fails,
- * so a silent video is never posted by mistake.
+ * No provider configured: music only. Providers configured but a line fails everywhere: the
+ * job fails, so a half-narrated video is never posted.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ProgressProps } from "../src/props.ts";
-import { providersFromEnv, synthesize } from "../src/tts.ts";
+import { providersFromEnv, synthesize, type SpeechLang } from "../src/tts.ts";
 
 const dir = join(import.meta.dirname, "..");
 const propsPath = join(dir, process.env.PROPS ?? "out/props.json");
 const props = JSON.parse(readFileSync(propsPath, "utf8")) as ProgressProps;
+const lang: SpeechLang = props.lang === "ur" ? "ur" : "en";
+const providers = providersFromEnv(process.env);
+
+// Recorded for the release notes, so anyone can see which voice was used.
+const record = (who: string) => writeFileSync(join(dir, `out/voice-${lang}.txt`), who + "\n");
 
 function done(msg: string): never {
   process.stdout.write(msg + "\n");
   process.exit(0);
 }
+function fail(msg: string): never {
+  process.stderr.write(msg + "\n");
+  process.exit(1);
+}
+
+mkdirSync(join(dir, "public/voice"), { recursive: true });
+const base = `voice/update-${props.updateNumber}-${lang}`;
+const used = new Set<string>();
+
+async function speak(text: string, name: string): Promise<string | null> {
+  const r = await synthesize(text, lang, providers, fetch);
+  if (r.kind === "none-configured") return null;
+  if (r.kind === "all-failed")
+    fail(`All voice providers failed (${name}): ${r.failures.join("; ")}`);
+  for (const f of r.failures) process.stdout.write(`Fallback used after ${f}\n`);
+  used.add(r.provider);
+  const file = `${base}-${name}.${r.audio.ext}`;
+  writeFileSync(join(dir, "public", file), r.audio.bytes);
+  return file;
+}
+
+const segments = props.voiceSegments ?? [];
+if (segments.length) {
+  const voiced = [];
+  for (const s of segments) {
+    const file = await speak(s.text, `${s.scene}-${s.index}`);
+    if (file === null) {
+      record("none (music only)");
+      done("No voice provider configured: music only.");
+    }
+    voiced.push({ ...s, file });
+  }
+  writeFileSync(propsPath, JSON.stringify({ ...props, voiceSegments: voiced }, null, 2));
+  record([...used].join(", "));
+  done(`Narration ready per scene (${lang}, ${voiced.length} lines, ${[...used].join(", ")}).`);
+}
 
 if (!props.voiceoverText) done("No narration text: music only.");
-
-const lang = props.lang === "ur" ? "ur" : "en";
-const result = await synthesize(props.voiceoverText, lang, providersFromEnv(process.env), fetch);
-// Recorded for the release notes, so anyone can see which voice was used.
-const record = (who: string) => writeFileSync(join(dir, `out/voice-${lang}.txt`), who + "\n");
-
-if (result.kind === "none-configured") {
+const file = await speak(props.voiceoverText, "all");
+if (file === null) {
   record("none (music only)");
   done("No voice provider configured: music only.");
 }
-if (result.kind === "all-failed") {
-  process.stderr.write(`All voice providers failed: ${result.failures.join("; ")}\n`);
-  process.exit(1);
-}
-for (const f of result.failures) process.stdout.write(`Fallback used after ${f}\n`);
-
-const file = `voice/update-${props.updateNumber}-${lang}.${result.audio.ext}`;
-mkdirSync(join(dir, "public/voice"), { recursive: true });
-writeFileSync(join(dir, "public", file), result.audio.bytes);
 writeFileSync(propsPath, JSON.stringify({ ...props, voiceoverFile: file }, null, 2));
-record(result.provider);
-done(`Narration ready (${lang}, ${result.provider}).`);
+record([...used].join(", "));
+done(`Narration ready (${lang}, ${[...used].join(", ")}).`);
