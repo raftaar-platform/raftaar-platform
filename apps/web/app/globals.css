@@ -1617,3 +1617,120 @@ a.rx-admin__tile:hover {
   padding: 8px 6px;
   border-bottom: 1px solid rgba(46, 9, 112, 0.08);
 }
+
+/* ---------- Seller booking (T-054) ---------- */
+.rx-book__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rx-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 16px;
+  align-items: start;
+}
+.rx-book__group {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  min-width: 0;
+}
+.rx-book__group:nth-of-type(2) {
+  grid-column: 1;
+}
+.rx-book__price {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 12px;
+}
+/* A fieldset legend normally sits on the border; float keeps it inside the card. */
+fieldset > .rx-book__legend {
+  float: left;
+  width: 100%;
+}
+fieldset > .rx-book__legend + * {
+  clear: both;
+}
+.rx-book__legend {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+  color: var(--rx-indigo);
+}
+.rx-book__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.rx-book__lines {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+}
+.rx-book__lines dt {
+  color: var(--rx-ink-muted);
+}
+.rx-book__lines dd {
+  margin: 0;
+  text-align: end;
+  font-weight: 600;
+}
+.rx-book__lines .rx-book__total {
+  padding-top: 8px;
+  border-top: 1px solid rgba(46, 9, 112, 0.12);
+  font-weight: 800;
+  color: var(--rx-indigo);
+  font-size: 18px;
+}
+.rx-book__error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
+textarea.rx-input {
+  resize: vertical;
+  min-height: 72px;
+}
+@media (max-width: 860px) {
+  .rx-book {
+    grid-template-columns: 1fr;
+  }
+  .rx-book__group:nth-of-type(2),
+  .rx-book__price {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+  .rx-book__row {
+    grid-template-columns: 1fr;
+  }
+}
+.rx-booked__label {
+  margin: 16px 0 0;
+  color: var(--rx-ink-muted);
+}
+.rx-booked__awb {
+  margin: 0 0 16px;
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rx-indigo);
+}
+.rx-booked__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
