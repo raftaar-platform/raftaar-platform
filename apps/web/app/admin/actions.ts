@@ -32,3 +32,17 @@ export async function inviteStaff(form: FormData): Promise<void> {
   if (error) back({ error: error.message.includes("SUPER_ADMIN_ONLY") ? "super_only" : "failed" });
   back({ ok: data === "granted" ? "granted" : "invited" });
 }
+
+const PICKUP_STEPS = ["SCHEDULED", "COLLECTED", "CANCELLED"] as const;
+
+/** Moves a pickup request one step (admin with 2FA; the database checks the order of steps). */
+export async function setPickupStatus(form: FormData): Promise<void> {
+  const id = String(form.get("pickup") ?? "");
+  const status = String(form.get("status") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(id) || !(PICKUP_STEPS as readonly string[]).includes(status))
+    back({ error: "failed" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("set_pickup_status", { p_pickup: id, p_status: status });
+  if (error) back({ error: error.message.includes("BAD_STEP") ? "pickup_step" : "failed" });
+  back({ ok: `pickup_${status.toLowerCase()}` });
+}

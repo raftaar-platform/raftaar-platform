@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
+import { PickupQueue, type QueueRow } from "../../components/admin/PickupQueue";
 import { type InviteRow, StaffSection } from "../../components/admin/StaffSection";
 import { parseOverview } from "../../lib/admin-data";
+import { isSlot } from "../../lib/parcels-list";
 import { requireVerifiedStaff } from "../../lib/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
 
@@ -18,6 +20,13 @@ const MESSAGES: Record<string, { tone: "success" | "danger"; text: string }> = {
   cancelled: { tone: "success", text: "Invite withdrawn." },
   invite_input: { tone: "danger", text: "Enter a valid email and choose a role." },
   super_only: { tone: "danger", text: "Only a super admin can invite staff." },
+  pickup_scheduled: { tone: "success", text: "Rider planned for this pickup." },
+  pickup_collected: { tone: "success", text: "Pickup marked as collected." },
+  pickup_cancelled: { tone: "success", text: "Pickup request cancelled." },
+  pickup_step: {
+    tone: "danger",
+    text: "That step is not allowed for this pickup. Refresh the page.",
+  },
   failed: { tone: "danger", text: "Something went wrong. Please try again." },
 };
 
@@ -30,7 +39,7 @@ export default async function AdminHome({
 }) {
   const supabase = await supabaseServer();
   await requireVerifiedStaff(supabase, "/admin");
-  const [overview, invites] = await Promise.all([
+  const [overview, invites, pickups] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase
       .from("staff_invites")
@@ -38,6 +47,15 @@ export default async function AdminHome({
       .is("cancelled_at", null)
       .order("created_at", { ascending: false })
       .limit(20),
+    supabase
+      .from("seller_pickups")
+      .select(
+        "id, ref, pickup_date, slot, address, phone, note, parcel_count, status, sellers(business_name)",
+      )
+      .in("status", ["REQUESTED", "SCHEDULED"])
+      .order("pickup_date")
+      .order("slot")
+      .limit(100),
   ]);
   const sp = await searchParams;
   const msg = MESSAGES[one(sp.ok) || one(sp.error)];
@@ -55,6 +73,26 @@ export default async function AdminHome({
   }
   const o = parseOverview(overview.data);
   const rows = (invites.data ?? []) as InviteRow[];
+  const queue: QueueRow[] = (pickups.data ?? []).flatMap((p) => {
+    const seller = p.sellers as { business_name?: string } | { business_name?: string }[] | null;
+    const name = (Array.isArray(seller) ? seller[0] : seller)?.business_name ?? "";
+    return isSlot(p.slot) && (p.status === "REQUESTED" || p.status === "SCHEDULED")
+      ? [
+          {
+            id: p.id,
+            ref: p.ref,
+            seller: name,
+            date: p.pickup_date,
+            slot: p.slot,
+            address: p.address,
+            phone: p.phone,
+            note: p.note,
+            count: p.parcel_count,
+            status: p.status,
+          },
+        ]
+      : [];
+  });
 
   const tiles = [
     {
@@ -73,6 +111,12 @@ export default async function AdminHome({
     { label: "Approved sellers", value: o.sellers_approved, href: null, alert: false },
     { label: "All seller applications", value: o.sellers_total, href: null, alert: false },
     { label: "Open staff invites", value: o.invites_open, href: "#staff", alert: false },
+    {
+      label: "Pickups to plan",
+      value: queue.filter((q) => q.status === "REQUESTED").length,
+      href: "#pickups",
+      alert: queue.some((q) => q.status === "REQUESTED"),
+    },
   ];
 
   return (
@@ -110,6 +154,8 @@ export default async function AdminHome({
           </Link>
           <span className="rx-admin__soon">Bookings, riders, finance: coming with their tasks</span>
         </nav>
+
+        <PickupQueue rows={queue} />
 
         <StaffSection rows={rows} />
       </main>
