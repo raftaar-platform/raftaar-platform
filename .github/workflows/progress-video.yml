@@ -2,7 +2,8 @@ name: Progress video
 
 # Build in public (Spec 8.2): after a pull request is merged into main, render a short
 # vertical video from the PR's "## Public update" section. PRs without that section
-# (e.g. dependency bumps) are skipped. The video is stored as an artifact for review;
+# (e.g. dependency bumps) are skipped. Videos (with narration when a voice key is set) are
+# published as a GitHub release "video-pr-<n>" and stored as an artifact for review;
 # posting to YouTube / Instagram goes through the founders' Make.com scenario once
 # MAKE_VIDEO_WEBHOOK is configured, and always waits for a founder's approval there.
 
@@ -12,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # publish the finished videos as a release (T-101)
   pull-requests: read
 
 jobs:
@@ -40,7 +41,11 @@ jobs:
           number=$(jq -r '.[0].number // empty' /tmp/prs.json)
           if [ -z "$number" ]; then echo "found=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           jq -r '.[0].body // ""' /tmp/prs.json > /tmp/pr_body.md
+          # Videos are numbered in one series: 43 were made before releases existed (T-101).
+          released=$(gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name | startswith(\"video-pr-\")) | select(.tag_name != \"video-pr-$number\")] | length")
           {
+            echo "update=$((43 + released + 1))"
             echo "found=true"
             echo "number=$number"
             echo "title=$(jq -r '.[0].title' /tmp/prs.json)"
@@ -56,7 +61,7 @@ jobs:
           PR_TITLE: ${{ steps.pr.outputs.title }}
           PR_MERGED_AT: ${{ steps.pr.outputs.merged_at }}
           PR_BODY_FILE: /tmp/pr_body.md
-          UPDATE_NUMBER: ${{ steps.pr.outputs.number }}
+          UPDATE_NUMBER: ${{ steps.pr.outputs.update }}
         run: |
           node --experimental-strip-types scripts/build-props.ts
           echo "skip=$(cat out/skip)" >> "$GITHUB_OUTPUT"
@@ -81,7 +86,11 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           # The founder saved the voice id as ELEVENLABS_VOICE; either name works.
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE }}
-        run: node --experimental-strip-types scripts/voiceover.ts
+        run: |
+          node --experimental-strip-types scripts/voiceover.ts
+          if [ "${{ steps.props.outputs.urdu }}" = "true" ]; then
+            PROPS=out/props-ur.json node --experimental-strip-types scripts/voiceover.ts
+          fi
 
       - name: Render video
         if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
@@ -112,3 +121,23 @@ jobs:
             tools/progress-video/out/cover-ur.png
             tools/progress-video/out/props.json
           retention-days: 30
+
+      # Downloadable by the team (and the build assistant) for Drive and social posting.
+      - name: Publish videos as a release
+        if: steps.pr.outputs.found == 'true' && steps.props.outputs.skip == 'false'
+        working-directory: tools/progress-video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          files=(out/progress.mp4 out/cover.png)
+          if [ -f out/progress-ur.mp4 ]; then files+=(out/progress-ur.mp4 out/cover-ur.png); fi
+          notes="Narration: English $(cat out/voice-en.txt 2>/dev/null || echo none); Urdu $(cat out/voice-ur.txt 2>/dev/null || echo none)."
+          if gh release view "video-pr-$N" > /dev/null 2>&1; then
+            gh release upload "video-pr-$N" "${files[@]}" --clobber
+            gh release edit "video-pr-$N" --notes "$notes"
+          else
+            gh release create "video-pr-$N" "${files[@]}" --target "${{ github.sha }}" \
+              --title "Progress video for PR #$N" --notes "$notes" --latest=false
+          fi

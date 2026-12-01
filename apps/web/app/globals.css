@@ -5,7 +5,9 @@
   --rx-font-heading:
     var(--rx-font-grotesk), "Space Grotesk", var(--rx-font-inter), system-ui, sans-serif;
   --rx-font-body: var(--rx-font-inter), Inter, system-ui, sans-serif;
-  --rx-font-urdu: var(--rx-font-nastaliq), "Noto Nastaliq Urdu", serif;
+  /* The Urdu font covers Urdu letters only (unicode-range in layout.tsx), so English words,
+     digits and symbols inside Urdu text use Inter instead of a serif fallback. */
+  --rx-font-urdu: var(--rx-font-nastaliq), var(--rx-font-inter), system-ui, sans-serif;
 }
 
 /* ---------- base ---------- */
@@ -1401,6 +1403,53 @@ a.rx-dash__navitem:hover:not(.is-active) {
   margin-block-start: 4px;
   font-size: 15px;
   letter-spacing: 0.08em;
+}
+
+/* ---------- Urdu typography polish (T-101) ---------- */
+/* Nastaliq letters sit low in their line box and its spaces are narrow. These rules centre
+   Urdu text inside boxes (buttons, pills, tabs, table cells), give words a little room, and
+   line up Urdu labels with English values. Checked at 390 and 1280 px. */
+[dir="rtl"] {
+  word-spacing: 0.08em;
+}
+[dir="rtl"] .rx-btn {
+  line-height: 1.6;
+  padding-block: 7px 13px;
+}
+[dir="rtl"] .rx-btn--lg {
+  padding-block: 9px 17px;
+}
+[dir="rtl"] .rx-chip {
+  line-height: 1.55;
+  padding: 1px 12px 5px;
+}
+[dir="rtl"] .rx-tab,
+[dir="rtl"] .rx-dash__navitem,
+[dir="rtl"] .rx-langswitch {
+  line-height: 1.6;
+  padding-block: 6px 11px;
+}
+[dir="rtl"] .rx-tab {
+  font-size: 16px;
+}
+[dir="rtl"] .rx-table th,
+[dir="rtl"] .rx-table td {
+  vertical-align: middle;
+  line-height: 1.7;
+}
+[dir="rtl"] .rx-table th {
+  padding-block: 8px 12px;
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  [dir="rtl"] .rx-table td {
+    align-items: center;
+    min-height: 40px;
+  }
+}
+/* Numbers, codes and amounts keep Latin spacing inside Urdu text. */
+[dir="rtl"] .rx-ltr {
+  word-spacing: normal;
 }
 
 /* ---------- Contact page, application number, admin home (T-100) ---------- */

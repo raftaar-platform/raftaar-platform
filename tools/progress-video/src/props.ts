@@ -20,7 +20,10 @@ export type ProgressProps = {
   readonly hook: string;
   /** Last screen: one clear action for the viewer. */
   readonly cta: string;
-  /** Urdu narration text (from the PR's "Voiceover:" line); empty = music only. */
+  /**
+   * Narration in the video's language: the PR's "Voiceover:" line in that language's section,
+   * or else built from the hook, highlights and call to action (T-101). Empty = music only.
+   */
   readonly voiceoverText: string;
   /** Rendered narration in public/, or null when no voice was generated. */
   readonly voiceoverFile: string | null;
@@ -222,11 +225,37 @@ export const publicHook = (body: string, lang: Lang = "en") =>
 export const publicCta = (body: string, lang: Lang = "en") => labelled(body, "CTA", MAX_CTA, lang);
 
 /** Narration is never cut mid-sentence: too long means no voice, so the PR gets fixed. */
-export function publicVoiceover(body: string): string {
-  const m = /^\s*Voiceover:\s*(.+)$/im.exec(publicSection(body));
+export function publicVoiceover(body: string, lang: Lang = "en"): string {
+  const m = /^\s*Voiceover:\s*(.+)$/im.exec(sectionFor(body, lang));
   const raw = m?.[1]?.trim() ?? "";
   if (!raw || raw.length > MAX_VOICEOVER) return "";
   return sanitize(raw, MAX_VOICEOVER + 1) ?? "";
+}
+
+/**
+ * Default narration from text already on screen (so it has passed the same safety filter):
+ * hook, then as many highlights as fit, then the call to action. Whole sentences only.
+ */
+export function narrationFrom(
+  hook: string,
+  highlights: readonly string[],
+  cta: string,
+  lang: Lang = "en",
+): string {
+  const stop = lang === "ur" ? "۔" : ".";
+  const end = (t: string) => {
+    const x = t.trim();
+    return /[.!?۔؟]$/.test(x) ? x : x + stop;
+  };
+  const parts = [end(hook)];
+  const tail = end(cta);
+  for (const h of highlights) {
+    const next = [...parts, end(h), tail].join(" ");
+    if (next.length > MAX_VOICEOVER) break;
+    parts.push(end(h));
+  }
+  const text = [...parts, tail].join(" ");
+  return text.length <= MAX_VOICEOVER ? text : parts.length ? (parts[0] ?? "") : "";
 }
 
 export const defaultCta = (updateNumber: number, lang: Lang = "en") =>
@@ -246,11 +275,14 @@ export function buildProps(
   const task = TASK_RE.exec(pr.title)?.[0] ?? TASK_RE.exec(pr.body)?.[0] ?? "Update";
   const date = new Date(pr.mergedAt);
   const headline = capitalise(publicHeadline(pr.body, lang) ?? headlineFrom(pr.title));
+  const hook = capitalise(publicHook(pr.body, lang) ?? headline);
+  const cta = publicCta(pr.body, lang) ?? defaultCta(updateNumber, lang);
+  const highlights = highlightsFrom(pr.body, lang);
   return {
     updateNumber,
     taskId: task,
     headline,
-    highlights: highlightsFrom(pr.body, lang),
+    highlights,
     testsPassed,
     dateLabel: date.toLocaleDateString(lang === "ur" ? "ur-PK" : "en-GB", {
       day: "numeric",
@@ -259,9 +291,9 @@ export function buildProps(
     }),
     musicFile: musicFor(updateNumber).file,
     musicStartSeconds: musicFor(updateNumber).startSeconds,
-    hook: capitalise(publicHook(pr.body, lang) ?? headline),
-    cta: publicCta(pr.body, lang) ?? defaultCta(updateNumber, lang),
-    voiceoverText: publicVoiceover(pr.body),
+    hook,
+    cta,
+    voiceoverText: publicVoiceover(pr.body, lang) || narrationFrom(hook, highlights, cta, lang),
     voiceoverFile: null,
     tasksDone: Math.max(0, Math.trunc(progress.done)),
     tasksTotal: Math.max(0, Math.trunc(progress.total)),
