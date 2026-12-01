@@ -45,7 +45,13 @@ export default async function BookedPage({
                 <dd className="rx-ltr">{rs(amount(one(sp.cod)))}</dd>
               </dl>
               <div className="rx-booked__actions">
-                <Link href={`/track?awb=${awb}&lang=${lang}`} className="rx-btn rx-btn--primary">
+                <Link
+                  href={`/seller/labels?awb=${awb}&lang=${lang}`}
+                  className="rx-btn rx-btn--primary"
+                >
+                  {t.label}
+                </Link>
+                <Link href={`/track?awb=${awb}&lang=${lang}`} className="rx-btn rx-btn--secondary">
                   {t.track}
                 </Link>
                 <Link href={`/seller/book?lang=${lang}`} className="rx-btn rx-btn--secondary">

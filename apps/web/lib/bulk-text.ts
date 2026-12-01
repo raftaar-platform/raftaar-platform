@@ -23,6 +23,7 @@ export const BULK_TEXT = {
     ok: "Ready",
     booked: (n: number, f: number) => `${n} booked${f ? `, ${f} not booked` : ""}.`,
     single: "Book one parcel instead",
+    labels: (n: number) => `Print ${n} labels`,
     fileErrors: {
       empty: "The file has no rows. Use the template.",
       header: (missing: string) => `These columns are missing: ${missing}. Use the template.`,
@@ -66,6 +67,7 @@ export const BULK_TEXT = {
     ok: "تیار",
     booked: (n: number, f: number) => `${n} بک ہو گئے${f ? `، ${f} بک نہیں ہوئے` : ""}۔`,
     single: "ایک پارسل بک کریں",
+    labels: (n: number) => `${n} لیبل پرنٹ کریں`,
     fileErrors: {
       empty: "فائل میں کوئی قطار نہیں۔ نمونہ فائل استعمال کریں۔",
       header: (missing: string) => `یہ کالم موجود نہیں: ${missing}۔ نمونہ فائل استعمال کریں۔`,
