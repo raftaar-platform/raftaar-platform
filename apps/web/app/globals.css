@@ -1734,3 +1734,38 @@ textarea.rx-input {
   gap: 12px;
   margin-top: 20px;
 }
+
+/* ---------- Bulk booking (T-055) ---------- */
+.rx-bulk {
+  display: grid;
+  gap: 16px;
+}
+.rx-bulk__upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.rx-bulk__choose {
+  cursor: pointer;
+}
+.rx-bulk__single {
+  margin-inline-start: auto;
+}
+.rx-bulk__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rx-bulk__bad,
+.rx-bulk__bad td {
+  background: var(--rx-danger-bg);
+}
+.rx-bulk__hint {
+  margin: 16px 0;
+}
+.rx-bulk__errors {
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
