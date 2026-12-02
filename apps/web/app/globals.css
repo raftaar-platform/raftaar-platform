@@ -2437,3 +2437,59 @@ textarea.rx-input {
 .rx-staff__warn {
   color: #b00020;
 }
+
+/* T-059 counter app shell */
+.rx-counter__grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.rx-counter__nodes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.rx-counter__checks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.rx-counter__checks .is-ok {
+  color: #0a7a3d;
+  font-weight: 700;
+}
+.rx-counter__scan {
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
+}
+.rx-counter__scans {
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+  font-family: ui-monospace, monospace;
+}
+.rx-counter__weight {
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin: 12px 0 4px;
+  min-height: 1.2em;
+}
+.rx-counter__row {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.rx-counter__tips {
+  padding-inline-start: 20px;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 4px;
+}
+.rx-counter__err {
+  color: #b00020;
+  font-weight: 600;
+  margin: 6px 0 0;
+}
