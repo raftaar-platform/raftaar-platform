@@ -113,6 +113,7 @@ export default async function AdminHome({
     { label: "All seller applications", value: o.sellers_total, href: null, alert: false },
     { label: "Open staff invites", value: o.invites_open, href: "#staff", alert: false },
     { label: "Hub desk", value: "→", href: "/hub?lang=en", alert: false },
+    { label: "Staff and devices", value: "→", href: "/admin/staff", alert: false },
     {
       label: "New complaints",
       value: complaints.count ?? 0,

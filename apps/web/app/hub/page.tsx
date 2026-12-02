@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { requireStaffDevice } from "../../lib/staff-auth";
 import { HubDesk } from "../../components/hub/HubDesk";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
@@ -23,6 +24,7 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  await requireStaffDevice(supabase, "/hub");
   const { data: nodes } = await supabase.rpc("my_hub_nodes");
   const list = (nodes ?? []) as { id: string; code: string; city: string }[];
   const chosen = list.find((n) => n.id === one(sp.node)) ?? list[0];

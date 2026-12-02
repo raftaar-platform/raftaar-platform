@@ -2391,3 +2391,49 @@ textarea.rx-input {
   margin-inline-start: 8px;
   font-size: 0.9rem;
 }
+
+/* T-053 staff management */
+.rx-staff {
+  display: grid;
+  gap: 16px;
+}
+.rx-staff__sub {
+  font-size: 1rem;
+  margin: 12px 0 4px;
+}
+.rx-staff__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.rx-staff__list li {
+  overflow-wrap: anywhere;
+}
+.rx-staff__act {
+  display: inline-block;
+  margin-inline-start: 8px;
+}
+.rx-staff__act > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+.rx-staff__act[open] {
+  display: block;
+  margin: 8px 0;
+}
+.rx-staff__row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.rx-staff__ok {
+  color: #0a7a3d;
+}
+.rx-staff__warn {
+  color: #b00020;
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { requireStaffDevice } from "../../lib/staff-auth";
 import { RiderRun } from "../../components/rider/RiderRun";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { parseRun } from "../../lib/rider";
@@ -22,6 +23,7 @@ export default async function RiderPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  await requireStaffDevice(supabase, "/rider");
   const { data } = await supabase.rpc("rider_my_run");
   const other = lang === "ur" ? "en" : "ur";
   return (
