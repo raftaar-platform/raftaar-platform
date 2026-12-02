@@ -102,7 +102,11 @@ export function CounterShell({ lang }: { readonly lang: "en" | "ur" }) {
           const w = parseScaleLine(line);
           if (w) {
             setReading(w);
-            if (w.stable) mark("scale");
+            if (w.stable) {
+              mark("scale");
+              // The booking form below listens for a stable weight (T-060).
+              window.dispatchEvent(new CustomEvent("rx-scale", { detail: w.grams }));
+            }
           }
         }
       }

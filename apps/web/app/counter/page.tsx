@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CounterBooking } from "../../components/counter/CounterBooking";
 import { CounterShell } from "../../components/counter/CounterShell";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
@@ -33,6 +34,14 @@ export default async function CounterPage({
   const want = typeof sp.node === "string" ? sp.node : null;
   const node = nodes.find((n) => n.id === want) ?? nodes[0] ?? null;
   const other = lang === "ur" ? "en" : "ur";
+  const [{ data: nodeRow }, { data: cityData }] = await Promise.all([
+    node
+      ? supabase.from("nodes").select("city_id").eq("id", node.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    supabase.from("cities").select("id, name").eq("country_code", "PK").order("name"),
+  ]);
+  const nodeCity = (nodeRow as { city_id?: string } | null)?.city_id ?? null;
+  const cities = (cityData ?? []) as { id: string; name: string }[];
 
   return (
     <>
@@ -76,6 +85,13 @@ export default async function CounterPage({
               · {node.city}
             </p>
             <CounterShell lang={lang} />
+            <CounterBooking
+              lang={lang}
+              node={node.id}
+              nodeCity={nodeCity}
+              cities={cities}
+              bookingKey={crypto.randomUUID()}
+            />
           </>
         ) : (
           <Banner tone="warning">{t.noOutlet}</Banner>

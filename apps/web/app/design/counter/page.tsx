@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CounterBooking } from "../../../components/counter/CounterBooking";
 import { CounterShell } from "../../../components/counter/CounterShell";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { COUNTER_TEXT } from "../../../lib/counter-text";
@@ -26,6 +27,16 @@ export default async function CounterSample({
           {COUNTER_TEXT[lang].outlet}: <strong dir="ltr">ISB-OUT-01</strong> · Islamabad
         </p>
         <CounterShell lang={lang} />
+        <CounterBooking
+          lang={lang}
+          node="00000000-0000-4000-8000-000000000001"
+          nodeCity={null}
+          cities={[
+            { id: "00000000-0000-4000-8000-000000000011", name: "Islamabad" },
+            { id: "00000000-0000-4000-8000-000000000012", name: "Rawalpindi" },
+          ]}
+          bookingKey="sample-booking-key"
+        />
       </main>
       <SiteFooter />
     </>
