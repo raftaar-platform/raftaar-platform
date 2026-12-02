@@ -2063,3 +2063,44 @@ textarea.rx-input {
   justify-content: space-between;
   margin-top: 16px;
 }
+
+/* ---------- Seller settings (T-108) ---------- */
+.rx-settings {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.rx-settings__facts {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr;
+  gap: 8px 24px;
+  margin: 0 0 12px;
+}
+.rx-settings__facts dt {
+  color: var(--rx-ink-muted);
+}
+.rx-settings__facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rx-settings__change > summary {
+  list-style: none;
+  display: inline-flex;
+  cursor: pointer;
+}
+.rx-settings__change > summary::-webkit-details-marker {
+  display: none;
+}
+.rx-settings__change[open] > summary {
+  margin-bottom: 12px;
+}
+@media (max-width: 520px) {
+  .rx-settings__facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .rx-settings__facts dd {
+    margin-bottom: 8px;
+  }
+}

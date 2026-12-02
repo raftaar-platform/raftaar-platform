@@ -1,0 +1,81 @@
+/** Seller settings text (T-108), English and Urdu. */
+import type { SettingsError } from "./settings-data";
+
+export const SETTINGS_TEXT = {
+  en: {
+    title: "Settings",
+    lead: "Your shop details, where we collect parcels, and where we pay your COD.",
+    shop: "Shop",
+    ref: "Application reference",
+    name: "Business name",
+    city: "City",
+    tier: "Seller tier",
+    codLimit: "COD limit per parcel",
+    lockedNote: "Business name and city were checked in your review. To change them, contact us.",
+    pickup: "Pickup details",
+    address: "Pickup address",
+    phone: "Pickup phone",
+    phoneHint: "The rider calls this number. Example: 03001234567",
+    savePickup: "Save pickup details",
+    payout: "COD payout account",
+    current: "Current account",
+    verified: "Approved",
+    pending: "Waiting for approval",
+    paused:
+      "Payouts are paused until our team approves your new account. This protects you if someone else changes it.",
+    change: "Change payout account",
+    changeWarn:
+      "For your safety, payouts pause after a change until our team approves the new account (usually within one working day).",
+    help: "Need help?",
+    ok: {
+      pickup: "Pickup details saved.",
+      payout: "New payout account saved. Payouts are paused until we approve it.",
+    },
+    errors: {
+      address: "Enter the full pickup address (at least 5 characters).",
+      phone: "Enter a mobile number like 03001234567.",
+      payout: "Please check the payout account details.",
+      not_approved: "Your account is still in review. Use the application page.",
+      locked: "Details cannot change while your application is being reviewed.",
+      failed: "Could not save. Please try again.",
+    } satisfies Record<SettingsError, string>,
+  },
+  ur: {
+    title: "سیٹنگز",
+    lead: "آپ کی دکان کی تفصیل، ہم پارسل کہاں سے اٹھائیں، اور آپ کی COD رقم کہاں بھیجیں۔",
+    shop: "دکان",
+    ref: "درخواست کا حوالہ نمبر",
+    name: "کاروبار کا نام",
+    city: "شہر",
+    tier: "سیلر درجہ",
+    codLimit: "فی پارسل COD حد",
+    lockedNote: "کاروبار کا نام اور شہر جانچ میں تصدیق ہو چکے ہیں۔ تبدیلی کے لیے ہم سے رابطہ کریں۔",
+    pickup: "پک اپ کی تفصیل",
+    address: "پک اپ کا پتا",
+    phone: "پک اپ کا فون",
+    phoneHint: "رائیڈر اسی نمبر پر کال کرتا ہے۔ مثال: 03001234567",
+    savePickup: "پک اپ کی تفصیل محفوظ کریں",
+    payout: "COD ادائیگی کا اکاؤنٹ",
+    current: "موجودہ اکاؤنٹ",
+    verified: "منظور شدہ",
+    pending: "منظوری کا انتظار",
+    paused:
+      "نئے اکاؤنٹ کی منظوری تک ادائیگیاں رکی ہوئی ہیں۔ یہ آپ کی حفاظت کے لیے ہے، اگر کوئی اور اسے بدلنے کی کوشش کرے۔",
+    change: "ادائیگی کا اکاؤنٹ بدلیں",
+    changeWarn:
+      "آپ کی حفاظت کے لیے، تبدیلی کے بعد نئے اکاؤنٹ کی منظوری تک ادائیگیاں رک جاتی ہیں (عموماً ایک کاروباری دن میں)۔",
+    help: "مدد چاہیے؟",
+    ok: {
+      pickup: "پک اپ کی تفصیل محفوظ ہو گئی۔",
+      payout: "نیا ادائیگی اکاؤنٹ محفوظ ہو گیا۔ منظوری تک ادائیگیاں رکی رہیں گی۔",
+    },
+    errors: {
+      address: "پک اپ کا پورا پتا لکھیں (کم از کم 5 حروف)۔",
+      phone: "موبائل نمبر اس طرح لکھیں: 03001234567",
+      payout: "براہِ کرم ادائیگی کے اکاؤنٹ کی تفصیل چیک کریں۔",
+      not_approved: "آپ کا اکاؤنٹ ابھی جانچ میں ہے۔ درخواست والا صفحہ استعمال کریں۔",
+      locked: "جانچ کے دوران تفصیل نہیں بدلی جا سکتی۔",
+      failed: "محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    } satisfies Record<SettingsError, string>,
+  },
+} as const;
