@@ -24,7 +24,7 @@ export default async function BookPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(`/login?next=/seller/book&lang=${lang}`);
 
   const [ctx, { data: cityData }] = await Promise.all([
     loadBookingContext(supabase),
