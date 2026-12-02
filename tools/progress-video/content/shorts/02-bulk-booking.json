@@ -1,0 +1,35 @@
+{
+  "slug": "bulk-booking",
+  "number": 2,
+  "musicFile": "music/raftaar-theme.mp3",
+  "en": {
+    "question": "Can I book 100 parcels at once?",
+    "pain": "Typing every order one by one takes the whole evening, and one typo sends a parcel to the wrong city.",
+    "steps": [
+      "Upload one spreadsheet with all your orders.",
+      "Every row is checked first. Mistakes show in red.",
+      "Book all correct rows together and print every label."
+    ],
+    "proof": {
+      "title": "Parcels in one file",
+      "value": "Up to 200",
+      "note": "Upload the same file twice and nothing is booked twice."
+    },
+    "cta": "Apply as a seller and send your first file."
+  },
+  "ur": {
+    "question": "کیا میں ایک ساتھ 100 پارسل بک کر سکتا ہوں؟",
+    "pain": "ہر آرڈر الگ الگ لکھنے میں پوری شام لگ جاتی ہے، اور ایک غلطی سے پارسل غلط شہر چلا جاتا ہے۔",
+    "steps": [
+      "اپنے تمام آرڈرز کی ایک فائل اپلوڈ کریں۔",
+      "ہر قطار پہلے چیک ہوتی ہے، غلطی سرخ رنگ میں نظر آتی ہے۔",
+      "تمام درست قطاریں ایک ساتھ بک کریں اور سب لیبل پرنٹ کریں۔"
+    ],
+    "proof": {
+      "title": "ایک فائل میں پارسل",
+      "value": "200 تک",
+      "note": "ایک ہی فائل دو بار اپلوڈ ہو تو بھی بکنگ دوبارہ نہیں ہوتی۔"
+    },
+    "cta": "سیلر بننے کے لیے اپلائی کریں اور اپنی پہلی فائل بھیجیں۔"
+  }
+}

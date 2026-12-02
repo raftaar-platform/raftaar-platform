@@ -144,3 +144,49 @@ describe("pcmToWav", () => {
     expect(wav.length).toBe(524);
   });
 });
+
+describe("busy voice service", () => {
+  it("waits and tries again after 429, then succeeds", async () => {
+    const { synthesize: synth, providersFromEnv: pf, retryDelayMs } = await import("../src/tts");
+    let calls = 0;
+    const waits: number[] = [];
+    const fetchFn = (async () => {
+      calls++;
+      return calls < 3
+        ? new Response("", { status: 429, headers: calls === 1 ? { "retry-after": "7" } : {} })
+        : new Response(
+            JSON.stringify({
+              candidates: [{ content: { parts: [{ inlineData: { data: "AAAA" } }] } }],
+            }),
+            {
+              status: 200,
+            },
+          );
+    }) as unknown as typeof fetch;
+    const r = await synth(
+      "Hello",
+      "en",
+      pf({ GEMINI_API_KEY: "k", TTS_ORDER: "gemini" }),
+      fetchFn,
+      {
+        sleep: async (ms) => {
+          waits.push(ms);
+        },
+      },
+    );
+    expect(r.kind).toBe("ok");
+    expect(waits).toEqual([7000, 40000]);
+    expect(retryDelayMs(5, null)).toBe(65000);
+  });
+
+  it("gives up after the retries and reports only the status", async () => {
+    const { synthesize: synth, providersFromEnv: pf } = await import("../src/tts");
+    const busy = (async () =>
+      new Response("secret body", { status: 429 })) as unknown as typeof fetch;
+    const r = await synth("Hello", "en", pf({ GEMINI_API_KEY: "k", TTS_ORDER: "gemini" }), busy, {
+      retries: 2,
+      sleep: async () => {},
+    });
+    expect(r).toEqual({ kind: "all-failed", failures: ["gemini: HTTP 429"] });
+  });
+});
