@@ -49,12 +49,15 @@ jobs:
             gh api "repos/${{ github.repository }}/pulls/$PR_INPUT" --jq '[.]' > /tmp/prs.json
             if [ "$(jq -r '.[0].merged' /tmp/prs.json)" != "true" ]; then echo "PR not merged"; exit 1; fi
           else
-            # GitHub links a merge commit to its PR a few seconds after the push: retry briefly.
-            for i in 1 2 3 4 5 6; do
+            # The merge commit says "Merge pull request #N from ..."; read N from it (the
+            # commits/<sha>/pulls lookup has returned nothing for recent merges).
+            n=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}" --jq '.commit.message' \
+              | sed -n '1s/^Merge pull request #\([0-9][0-9]*\) .*/\1/p')
+            if [ -n "$n" ]; then
+              gh api "repos/${{ github.repository }}/pulls/$n" --jq '[select(.merged == true)]' > /tmp/prs.json
+            else
               gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" > /tmp/prs.json
-              [ "$(jq 'length' /tmp/prs.json)" -gt 0 ] && break
-              sleep 10
-            done
+            fi
           fi
           number=$(jq -r '.[0].number // empty' /tmp/prs.json)
           if [ -z "$number" ]; then echo "found=false" >> "$GITHUB_OUTPUT"; exit 0; fi
