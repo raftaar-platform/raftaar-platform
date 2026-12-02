@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AccountButton, AccountMenuItems } from "./AccountLinks";
 
 const NAV = [
   { href: "/track", label: "Track parcel" },
@@ -50,12 +51,10 @@ export function SiteHeader() {
                   {n.label}
                 </Link>
               ))}
-              <Link href="/login">Seller login</Link>
+              <AccountMenuItems />
             </nav>
           </details>
-          <Link href="/login" className="rx-btn rx-btn--secondary rx-header__login">
-            Seller login
-          </Link>
+          <AccountButton />
           <Link href="/seller/book" className="rx-btn rx-btn--brand">
             Book a pickup
           </Link>

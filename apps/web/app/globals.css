@@ -2493,3 +2493,20 @@ textarea.rx-input {
   font-weight: 600;
   margin: 6px 0 0;
 }
+
+/* T-116 menu sign out looks like the other menu links */
+.rx-menu__signout {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-weight: 500;
+  color: var(--rx-danger, #b00020);
+}
+.rx-menu__signout:hover,
+.rx-menu__signout:focus-visible {
+  background: var(--rx-surface-muted);
+}

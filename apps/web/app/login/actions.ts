@@ -2,9 +2,9 @@
 
 import { loginCodeInput, loginEmailInput } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
+import { homePath } from "../../lib/home-route";
 import { safeSellerNext } from "../../lib/login-next";
 import { isLang } from "../../lib/login-text";
-import { staffMfaStatus } from "../../lib/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
 
 function back(params: Record<string, string>): never {
@@ -69,35 +69,10 @@ export async function verifyCode(form: FormData): Promise<void> {
       error: error.status === 429 ? "busy" : "wrong",
       ...(next ? { next } : {}),
     });
-  // Admin and finance staff finish with their authenticator app (T-051).
-  if ((await staffMfaStatus(supabase)) === "required") redirect(`/staff/2fa?lang=${lang}`);
-  // Counter agents go to the counter (T-059); hub staff to their hub desk (T-111).
-  const {
-    data: { user: me },
-  } = await supabase.auth.getUser();
-  const { data: counterRole } = await supabase
-    .from("role_assignments")
-    .select("id")
-    .eq("profile_id", me?.id ?? "")
-    .eq("role", "counter_agent")
-    .is("revoked_at", null)
-    .limit(1);
-  if (Array.isArray(counterRole) && counterRole.length > 0) redirect(`/counter?lang=${lang}`);
-  const { data: hubs } = await supabase.rpc("my_hub_nodes");
-  if (Array.isArray(hubs) && hubs.length > 0) redirect(`/hub?lang=${lang}`);
-  // Riders go to their run (T-112).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) {
-    const { data: rider } = await supabase
-      .from("riders")
-      .select("profile_id")
-      .eq("profile_id", user.id)
-      .maybeSingle();
-    if (rider) redirect(`/rider?lang=${lang}`);
-  }
-  redirect(next || "/seller");
+  // Each person starts on their own page (T-116: one rule for login and "My account").
+  const home = await homePath(supabase);
+  if (home === "/seller") redirect(next || "/seller");
+  redirect(`${home}?lang=${lang}`);
 }
 
 export async function signOut(): Promise<void> {
