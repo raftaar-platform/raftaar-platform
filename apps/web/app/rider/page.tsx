@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { RiderRun } from "../../components/rider/RiderRun";
+import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
+import { parseRun } from "../../lib/rider";
+import { RIDER_TEXT } from "../../lib/rider-text";
+import { supabaseServer } from "../../lib/supabase/server";
+
+export const metadata: Metadata = { title: "Rider", robots: { index: false } };
+
+/** Rider app (T-112): today's run. Works in the phone browser; can be added to the home screen. */
+export default async function RiderPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ readonly lang?: string | string[] }>;
+}) {
+  const { lang: q } = await searchParams;
+  const lang = q === "en" ? "en" : "ur";
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data } = await supabase.rpc("rider_my_run");
+  const other = lang === "ur" ? "en" : "ur";
+  return (
+    <>
+      <SiteHeader />
+      <main
+        className="rx-container rx-section rx-run"
+        style={{ paddingTop: 24 }}
+        lang={lang}
+        dir={lang === "ur" ? "rtl" : "ltr"}
+      >
+        <div className="rx-book__head">
+          <h1 className="rx-h2" style={{ margin: 0 }}>
+            {RIDER_TEXT[lang].title}
+          </h1>
+          <Link className="rx-langswitch" lang={other} href={`/rider?lang=${other}`}>
+            {other === "ur" ? "اردو" : "English"}
+          </Link>
+        </div>
+        <RiderRun lang={lang} run={parseRun(data)} />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

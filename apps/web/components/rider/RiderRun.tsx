@@ -1,0 +1,346 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { attemptFailed, deliver, type RiderResult, sendOtp } from "../../app/rider/actions";
+import { FAIL_REASONS, type FailReason, gpsOk, mapsLink, type RunParcel } from "../../lib/rider";
+import { RIDER_TEXT } from "../../lib/rider-text";
+import { rs } from "../../lib/seller-dashboard";
+import { Banner } from "../ui/Feedback";
+
+type Gps = { lat: number; lng: number; accuracy: number };
+
+/** Shrinks a phone photo to at most 1280 px JPEG so it uploads fast on mobile data. */
+async function shrink(file: File): Promise<Blob> {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("photo"))), "image/jpeg", 0.75),
+  );
+}
+
+function locate(): Promise<Gps> {
+  return new Promise((resolve, reject) =>
+    navigator.geolocation.getCurrentPosition(
+      (p) =>
+        resolve({
+          lat: p.coords.latitude,
+          lng: p.coords.longitude,
+          accuracy: Math.max(1, Math.round(p.coords.accuracy)),
+        }),
+      reject,
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
+    ),
+  );
+}
+
+function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | "ur" }) {
+  const t = RIDER_TEXT[lang];
+  const router = useRouter();
+  const [mode, setMode] = useState<"idle" | "deliver" | "fail">("idle");
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [gps, setGps] = useState<Gps | null>(null);
+  const [method, setMethod] = useState<"EMAIL_OTP" | "HUB_CALL">(
+    p.hasEmail ? "EMAIL_OTP" : "HUB_CALL",
+  );
+  const [sentTo, setSentTo] = useState("");
+  const [otp, setOtp] = useState("");
+  const [reason, setReason] = useState<FailReason>("buyer_unreachable");
+  const [msg, setMsg] = useState<{ tone: "success" | "danger" | "info"; text: string } | null>(
+    null,
+  );
+  const [pending, start] = useTransition();
+
+  const show = (r: RiderResult, okText: string) => {
+    if (r.ok) {
+      setMsg({ tone: "success", text: okText });
+      router.refresh();
+    } else setMsg({ tone: "danger", text: t.errors[r.error] });
+  };
+  const getGps = () =>
+    start(async () => {
+      try {
+        setGps(await locate());
+      } catch {
+        setMsg({ tone: "danger", text: t.errors.gps });
+      }
+    });
+  const takePhoto = (f: File | undefined) =>
+    f &&
+    start(async () => {
+      try {
+        setPhoto(await shrink(f));
+      } catch {
+        setMsg({ tone: "danger", text: t.errors.photo });
+      }
+    });
+  const code = () =>
+    start(async () => {
+      const r = await sendOtp(p.awb);
+      if (r.ok) setSentTo(r.sentTo ?? "");
+      else setMsg({ tone: "danger", text: t.errors[r.error] });
+    });
+  const save = () =>
+    start(async () => {
+      if (!photo) return setMsg({ tone: "danger", text: t.errors.photo });
+      if (!gpsOk(gps)) return setMsg({ tone: "danger", text: t.errors.gps });
+      const f = new FormData();
+      f.set("awb", p.awb);
+      f.set("parcel", p.parcelId);
+      f.set("method", method);
+      f.set("lat", String(gps?.lat));
+      f.set("lng", String(gps?.lng));
+      f.set("accuracy", String(gps?.accuracy));
+      f.set("otp", otp);
+      f.set("photo", new File([photo], "pod.jpg", { type: "image/jpeg" }));
+      show(await deliver(f), t.delivered(p.codMinor ? `${t.collect} ${rs(p.codMinor)}` : t.noCash));
+    });
+  const fail = () =>
+    start(async () => {
+      let g: Gps | null = null;
+      try {
+        g = await locate();
+      } catch {
+        g = null;
+      }
+      show(await attemptFailed(p.awb, reason, gpsOk(g) ? g : null), t.failedSaved);
+    });
+
+  return (
+    <article className="rx-card rx-run__card">
+      <header className="rx-run__head">
+        <strong className="rx-ltr" dir="ltr">
+          {p.awb}
+        </strong>
+        {p.attempt > 1 ? (
+          <span className="rx-chip rx-chip--warning">{t.attempt(p.attempt)}</span>
+        ) : null}
+      </header>
+      <p className="rx-run__name" dir="auto">
+        {p.name}
+      </p>
+      <p dir="auto">
+        {p.address}, {p.city}
+      </p>
+      <p className={`rx-run__cod${p.codMinor ? "" : " is-none"}`}>
+        {p.codMinor ? (
+          <>
+            {t.collect} <span className="rx-ltr">{rs(p.codMinor)}</span>
+          </>
+        ) : (
+          t.noCash
+        )}
+      </p>
+      <div className="rx-run__quick">
+        <a className="rx-btn rx-btn--secondary" href={`tel:${p.phone}`}>
+          📞 {t.call}
+        </a>
+        <a
+          className="rx-btn rx-btn--secondary"
+          href={mapsLink(p.address, p.city)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          🗺 {t.map}
+        </a>
+      </div>
+
+      {msg ? (
+        <div aria-live="polite">
+          <Banner tone={msg.tone}>{msg.text}</Banner>
+        </div>
+      ) : null}
+
+      {mode === "idle" ? (
+        <div className="rx-run__actions">
+          <button
+            type="button"
+            className="rx-btn rx-btn--primary rx-btn--lg"
+            onClick={() => setMode("deliver")}
+          >
+            ✓ {t.deliver}
+          </button>
+          <button
+            type="button"
+            className="rx-btn rx-btn--secondary"
+            onClick={() => setMode("fail")}
+          >
+            {t.cannot}
+          </button>
+        </div>
+      ) : null}
+
+      {mode === "deliver" ? (
+        <div className="rx-run__flow">
+          <label
+            className={`rx-btn ${photo ? "rx-btn--secondary" : "rx-btn--primary"} rx-run__photo`}
+          >
+            📷 {photo ? t.photoDone : t.photo}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="rx-sr-only"
+              onChange={(e) => takePhoto(e.target.files?.[0])}
+            />
+          </label>
+          <button
+            type="button"
+            className={`rx-btn ${gpsOk(gps) ? "rx-btn--secondary" : "rx-btn--primary"}`}
+            onClick={getGps}
+            disabled={pending}
+          >
+            📍 {gps ? (gpsOk(gps) ? t.gpsDone(gps.accuracy) : t.gpsWeak(gps.accuracy)) : t.gps}
+          </button>
+          <fieldset className="rx-run__verify">
+            <legend>{t.verify}</legend>
+            {p.hasEmail ? (
+              <div className="rx-plist__slots">
+                <label className={`rx-plist__slot${method === "EMAIL_OTP" ? " is-on" : ""}`}>
+                  <input
+                    type="radio"
+                    name={`m-${p.awb}`}
+                    checked={method === "EMAIL_OTP"}
+                    onChange={() => setMethod("EMAIL_OTP")}
+                  />
+                  OTP
+                </label>
+                <label className={`rx-plist__slot${method === "HUB_CALL" ? " is-on" : ""}`}>
+                  <input
+                    type="radio"
+                    name={`m-${p.awb}`}
+                    checked={method === "HUB_CALL"}
+                    onChange={() => setMethod("HUB_CALL")}
+                  />
+                  Hub call
+                </label>
+              </div>
+            ) : (
+              <p className="rx-field__hint">{t.noEmail}</p>
+            )}
+            {method === "EMAIL_OTP" ? (
+              <>
+                <button
+                  type="button"
+                  className="rx-btn rx-btn--secondary"
+                  onClick={code}
+                  disabled={pending}
+                >
+                  {t.sendCode}
+                </button>
+                {sentTo ? <p className="rx-field__hint">{t.codeSent(sentTo)}</p> : null}
+                <input
+                  className="rx-input rx-run__otp rx-ltr"
+                  dir="ltr"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={otp}
+                  placeholder="______"
+                  aria-label={t.code}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                />
+              </>
+            ) : (
+              <p className="rx-field__hint">
+                {p.hubCallOk ? `✓ ${t.hubCallOk}` : t.hubCallAsk}{" "}
+                {!p.hubCallOk ? (
+                  <button
+                    type="button"
+                    className="rx-btn rx-btn--secondary rx-btn--sm"
+                    onClick={() => router.refresh()}
+                  >
+                    {t.refresh}
+                  </button>
+                ) : null}
+              </p>
+            )}
+          </fieldset>
+          <div className="rx-run__actions">
+            <button
+              type="button"
+              className="rx-btn rx-btn--primary rx-btn--lg"
+              disabled={
+                pending ||
+                !photo ||
+                !gpsOk(gps) ||
+                (method === "EMAIL_OTP" ? otp.length !== 6 : !p.hubCallOk)
+              }
+              onClick={save}
+            >
+              {pending ? t.working : t.confirm}
+            </button>
+            <button
+              type="button"
+              className="rx-btn rx-btn--secondary"
+              onClick={() => setMode("idle")}
+            >
+              {t.cancel}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {mode === "fail" ? (
+        <div className="rx-run__flow">
+          <label className="rx-field">
+            <span className="rx-field__label">{t.reason}</span>
+            <select
+              className="rx-input rx-select"
+              value={reason}
+              onChange={(e) => setReason(e.target.value as FailReason)}
+            >
+              {FAIL_REASONS.map((r) => (
+                <option key={r} value={r}>
+                  {t.reasons[r]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="rx-run__actions">
+            <button
+              type="button"
+              className="rx-btn rx-btn--primary"
+              onClick={fail}
+              disabled={pending}
+            >
+              {pending ? t.working : t.saveFail}
+            </button>
+            <button
+              type="button"
+              className="rx-btn rx-btn--secondary"
+              onClick={() => setMode("idle")}
+            >
+              {t.cancel}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+/** The rider's run (T-112): every parcel out for delivery, with call, map, deliver and could-not-deliver. */
+export function RiderRun({
+  lang,
+  run,
+}: {
+  readonly lang: "en" | "ur";
+  readonly run: readonly RunParcel[];
+}) {
+  const t = RIDER_TEXT[lang];
+  return run.length === 0 ? (
+    <p className="rx-lead">{t.empty}</p>
+  ) : (
+    <div className="rx-settings">
+      <p className="rx-lead">{t.lead(run.length)}</p>
+      {run.map((p) => (
+        <ParcelCard key={p.awb} p={p} lang={lang} />
+      ))}
+    </div>
+  );
+}

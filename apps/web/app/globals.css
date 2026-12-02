@@ -2245,3 +2245,74 @@ textarea.rx-input {
   gap: 12px;
   margin-top: 16px;
 }
+
+/* ---------- Rider run (T-112): big targets, one card per parcel ---------- */
+.rx-run {
+  max-width: 640px;
+}
+.rx-run__card {
+  display: grid;
+  gap: 10px;
+}
+.rx-run__card p {
+  margin: 0;
+}
+.rx-run__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.rx-run__name {
+  font-size: 20px;
+  font-weight: 700;
+}
+.rx-run__cod {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--rx-red-dark);
+}
+.rx-run__cod.is-none {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--rx-ink-muted);
+}
+.rx-run__quick,
+.rx-run__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rx-run__quick .rx-btn,
+.rx-run__actions .rx-btn {
+  min-height: 48px;
+}
+.rx-run__flow {
+  display: grid;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rx-border, #ece9f5);
+}
+.rx-run__photo {
+  cursor: pointer;
+  justify-content: center;
+}
+.rx-run__verify {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rx-run__verify legend {
+  float: left;
+  width: 100%;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.rx-run__otp {
+  font-size: 28px;
+  letter-spacing: 0.4em;
+  text-align: center;
+  max-width: 260px;
+}

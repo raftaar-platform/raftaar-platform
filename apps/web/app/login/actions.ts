@@ -62,6 +62,18 @@ export async function verifyCode(form: FormData): Promise<void> {
   // Hub staff and counter agents go straight to their hub desk (T-111).
   const { data: hubs } = await supabase.rpc("my_hub_nodes");
   if (Array.isArray(hubs) && hubs.length > 0) redirect(`/hub?lang=${lang}`);
+  // Riders go to their run (T-112).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) {
+    const { data: rider } = await supabase
+      .from("riders")
+      .select("profile_id")
+      .eq("profile_id", user.id)
+      .maybeSingle();
+    if (rider) redirect(`/rider?lang=${lang}`);
+  }
   redirect("/seller");
 }
 
