@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CounterShell } from "../../components/counter/CounterShell";
+import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
+import { Banner } from "../../components/ui/Feedback";
+import { COUNTER_TEXT } from "../../lib/counter-text";
+import { requireStaffDevice } from "../../lib/staff-auth";
+import { supabaseServer } from "../../lib/supabase/server";
+
+export const metadata: Metadata = { title: "Counter", robots: { index: false } };
+
+/** Counter app shell (T-059): outlet, scanner, scale and label printer checks. */
+export default async function CounterPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{
+    readonly lang?: string | string[];
+    readonly node?: string | string[];
+  }>;
+}) {
+  const sp = await searchParams;
+  const lang = sp.lang === "en" ? "en" : "ur";
+  const t = COUNTER_TEXT[lang];
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  await requireStaffDevice(supabase, "/counter");
+  const { data } = await supabase.rpc("my_hub_nodes");
+  const nodes = (Array.isArray(data) ? data : []) as { id: string; code: string; city: string }[];
+  const want = typeof sp.node === "string" ? sp.node : null;
+  const node = nodes.find((n) => n.id === want) ?? nodes[0] ?? null;
+  const other = lang === "ur" ? "en" : "ur";
+
+  return (
+    <>
+      <SiteHeader />
+      <main
+        className="rx-container rx-section rx-counter"
+        style={{ paddingTop: 24 }}
+        lang={lang}
+        dir={lang === "ur" ? "rtl" : "ltr"}
+      >
+        <p style={{ textAlign: "end" }}>
+          <Link
+            className="rx-langswitch"
+            lang={other}
+            href={`/counter?lang=${other}${node ? `&node=${node.id}` : ""}`}
+          >
+            {other === "ur" ? "اردو" : "English"}
+          </Link>
+        </p>
+        <h1 className="rx-h2">{t.title}</h1>
+        {node ? (
+          <>
+            {nodes.length > 1 ? (
+              <nav className="rx-counter__nodes" aria-label={t.outlet}>
+                {nodes.map((n) => (
+                  <Link
+                    key={n.id}
+                    href={`/counter?lang=${lang}&node=${n.id}`}
+                    className={`rx-btn ${n.id === node.id ? "rx-btn--primary" : "rx-btn--secondary"}`}
+                  >
+                    {n.code}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
+            <p className="rx-field__hint">
+              {t.outlet}:{" "}
+              <strong className="rx-ltr" dir="ltr">
+                {node.code}
+              </strong>{" "}
+              · {node.city}
+            </p>
+            <CounterShell lang={lang} />
+          </>
+        ) : (
+          <Banner tone="warning">{t.noOutlet}</Banner>
+        )}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

@@ -56,5 +56,5 @@ export function deviceLabel(ua: string | null | undefined): string {
 /** Staff pages a device check may return to (same list as the 2FA return address, plus hub and rider). */
 export function safeDeviceNext(v: unknown): string {
   const s = typeof v === "string" ? v : "";
-  return /^\/(admin|finance|hub|rider)(\/[a-z0-9-]*)*$/.test(s) ? s : "/admin";
+  return /^\/(admin|finance|hub|rider|counter)(\/[a-z0-9-]*)*$/.test(s) ? s : "/admin";
 }

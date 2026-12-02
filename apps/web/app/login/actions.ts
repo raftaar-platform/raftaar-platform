@@ -59,7 +59,18 @@ export async function verifyCode(form: FormData): Promise<void> {
   if (error) back({ lang, step: "code", email, error: error.status === 429 ? "busy" : "wrong" });
   // Admin and finance staff finish with their authenticator app (T-051).
   if ((await staffMfaStatus(supabase)) === "required") redirect(`/staff/2fa?lang=${lang}`);
-  // Hub staff and counter agents go straight to their hub desk (T-111).
+  // Counter agents go to the counter (T-059); hub staff to their hub desk (T-111).
+  const {
+    data: { user: me },
+  } = await supabase.auth.getUser();
+  const { data: counterRole } = await supabase
+    .from("role_assignments")
+    .select("id")
+    .eq("profile_id", me?.id ?? "")
+    .eq("role", "counter_agent")
+    .is("revoked_at", null)
+    .limit(1);
+  if (Array.isArray(counterRole) && counterRole.length > 0) redirect(`/counter?lang=${lang}`);
   const { data: hubs } = await supabase.rpc("my_hub_nodes");
   if (Array.isArray(hubs) && hubs.length > 0) redirect(`/hub?lang=${lang}`);
   // Riders go to their run (T-112).
