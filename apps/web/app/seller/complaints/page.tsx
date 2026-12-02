@@ -1,0 +1,160 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ComplaintThread } from "../../../components/ComplaintThread";
+import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
+import { SellerNav } from "../../../components/seller/SellerNav";
+import { Banner } from "../../../components/ui/Feedback";
+import { Field, Input, Select } from "../../../components/ui/Field";
+import { BOOKING_TEXT } from "../../../lib/booking-text";
+import { shortDate } from "../../../lib/cod-summary";
+import {
+  CATEGORIES,
+  COMPLAINT_SELECT,
+  isComplaintError,
+  isOpen,
+  parseComplaints,
+} from "../../../lib/complaints";
+import { COMPLAINTS_TEXT } from "../../../lib/complaints-text";
+import { supabaseServer } from "../../../lib/supabase/server";
+import { addComplaintNote, openComplaint } from "./actions";
+
+export const metadata: Metadata = { title: "Complaints", robots: { index: false } };
+
+type SP = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/** Seller complaints (T-110): open one with a reference number, follow every reply. */
+export default async function ComplaintsPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<SP>;
+}) {
+  const sp = await searchParams;
+  const lang = one(sp.lang) === "en" ? "en" : "ur";
+  const t = COMPLAINTS_TEXT[lang];
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data } = await supabase
+    .from("disputes")
+    .select(COMPLAINT_SELECT)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const list = parseComplaints(data, user.id);
+  const err = one(sp.error);
+  const ok = one(sp.ok);
+  const prefill = one(sp.awb) ?? "";
+  const other = lang === "ur" ? "en" : "ur";
+  const hidden = <input type="hidden" name="lang" value={lang} />;
+  const when = (iso: string) => shortDate(iso, lang);
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="rx-container rx-section" style={{ paddingTop: 32 }}>
+        <div className="rx-dash" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
+          <SellerNav lang={lang} active="complaints" />
+          <div className="rx-dash__main rx-settings">
+            <div className="rx-book__head">
+              <h1 className="rx-h2" style={{ margin: 0 }}>
+                {t.title}
+              </h1>
+              <Link
+                className="rx-langswitch"
+                lang={other}
+                href={`/seller/complaints?lang=${other}`}
+              >
+                {BOOKING_TEXT[lang].switchTo}
+              </Link>
+            </div>
+            <p className="rx-lead">{t.lead}</p>
+            {isComplaintError(err) ? <Banner tone="danger">{t.errors[err]}</Banner> : null}
+            {ok === "opened" || ok === "note" ? <Banner tone="success">{t.ok[ok]}</Banner> : null}
+
+            <section className="rx-card" aria-labelledby="new-h">
+              <h2 id="new-h" className="rx-h3" style={{ marginTop: 0 }}>
+                {t.newTitle}
+              </h2>
+              <form action={openComplaint} className="rx-kyc__form">
+                {hidden}
+                <Field id="awb" label={t.awb} hint={t.awbHint}>
+                  <Input id="awb" defaultValue={prefill} maxLength={20} required />
+                </Field>
+                <Field id="category" label={t.category}>
+                  <Select
+                    id="category"
+                    defaultValue="DAMAGED"
+                    options={CATEGORIES.map((c) => ({ value: c, label: t.categories[c] }))}
+                  />
+                </Field>
+                <div className="rx-field">
+                  <label htmlFor="description" className="rx-field__label">
+                    {t.description}
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    className="rx-input"
+                    rows={4}
+                    minLength={10}
+                    maxLength={2000}
+                    required
+                  />
+                  <p className="rx-field__hint">{t.descriptionHint}</p>
+                </div>
+                <p className="rx-field__hint">{t.holdNote}</p>
+                <button type="submit" className="rx-btn rx-btn--primary">
+                  {t.send}
+                </button>
+              </form>
+            </section>
+
+            <h2 className="rx-h3">{t.list}</h2>
+            {list.length === 0 ? <p className="rx-field__hint">{t.none}</p> : null}
+            {list.map((c) => (
+              <ComplaintThread
+                key={c.id}
+                c={c}
+                showSeller={false}
+                when={when}
+                labels={{
+                  category: t.categories[c.category],
+                  status: t.status[c.status],
+                  you: t.you,
+                  team: t.team,
+                  decision: t.decision,
+                  ...(c.outcome ? { outcome: t.outcomes[c.outcome] } : {}),
+                }}
+              >
+                {isOpen(c.status) ? (
+                  <form action={addComplaintNote} className="rx-complaint__reply">
+                    {hidden}
+                    <input type="hidden" name="dispute" value={c.id} />
+                    <label className="rx-sr-only" htmlFor={`note-${c.id}`}>
+                      {t.addNote}
+                    </label>
+                    <input
+                      id={`note-${c.id}`}
+                      name="note"
+                      className="rx-input"
+                      maxLength={2000}
+                      placeholder={t.addNote}
+                      required
+                    />
+                    <button type="submit" className="rx-btn rx-btn--secondary">
+                      {t.noteSend}
+                    </button>
+                  </form>
+                ) : null}
+              </ComplaintThread>
+            ))}
+          </div>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

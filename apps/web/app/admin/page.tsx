@@ -39,7 +39,7 @@ export default async function AdminHome({
 }) {
   const supabase = await supabaseServer();
   await requireVerifiedStaff(supabase, "/admin");
-  const [overview, invites, pickups] = await Promise.all([
+  const [overview, invites, pickups, complaints] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase
       .from("staff_invites")
@@ -56,6 +56,7 @@ export default async function AdminHome({
       .order("pickup_date")
       .order("slot")
       .limit(100),
+    supabase.from("disputes").select("id", { count: "exact", head: true }).eq("status", "OPEN"),
   ]);
   const sp = await searchParams;
   const msg = MESSAGES[one(sp.ok) || one(sp.error)];
@@ -111,6 +112,12 @@ export default async function AdminHome({
     { label: "Approved sellers", value: o.sellers_approved, href: null, alert: false },
     { label: "All seller applications", value: o.sellers_total, href: null, alert: false },
     { label: "Open staff invites", value: o.invites_open, href: "#staff", alert: false },
+    {
+      label: "New complaints",
+      value: complaints.count ?? 0,
+      href: "/admin/complaints",
+      alert: (complaints.count ?? 0) > 0,
+    },
     {
       label: "Pickups to plan",
       value: queue.filter((q) => q.status === "REQUESTED").length,
