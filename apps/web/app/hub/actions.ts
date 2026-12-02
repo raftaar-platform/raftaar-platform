@@ -38,3 +38,22 @@ export async function dispatchParcels(
   revalidatePath("/hub");
   return { ok: true, rows: parseScanResults(data) };
 }
+
+/** Records the hub's phone call to a buyer (fallback proof when OTP email is not possible). */
+export async function recordCall(form: FormData): Promise<{ readonly ok: boolean }> {
+  const awbs = scannedAwbs(String(form.get("awb") ?? "")).valid;
+  const name = String(form.get("name") ?? "").trim();
+  const note = String(form.get("note") ?? "")
+    .trim()
+    .slice(0, 500);
+  const confirmed = form.get("confirmed") === "yes";
+  if (awbs.length !== 1 || name.length < 2 || name.length > 120) return { ok: false };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("record_hub_call", {
+    p_awb: awbs[0],
+    p_receiver_name: name,
+    p_confirmed: confirmed,
+    p_note: note || null,
+  });
+  return { ok: !error };
+}
