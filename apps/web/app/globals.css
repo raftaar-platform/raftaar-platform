@@ -2104,3 +2104,19 @@ textarea.rx-input {
     margin-bottom: 8px;
   }
 }
+
+/* ---------- Seller COD and payouts (T-109) ---------- */
+.rx-cod__how > summary {
+  cursor: pointer;
+  margin: 0;
+}
+.rx-cod__how ul {
+  margin: 12px 0 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+}
+.rx-cod__minus {
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
