@@ -2289,3 +2289,34 @@ textarea.rx-input {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* T-057 edit / cancel booking */
+.rx-edit {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+.rx-edit__row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.rx-edit__versions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.rx-edit__version {
+  border-top: 1px solid rgba(46, 9, 112, 0.12);
+  padding-top: 12px;
+}
+.rx-edit__version p {
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.rx-plist__edit {
+  margin-inline-start: 8px;
+  font-size: 0.9rem;
+}
