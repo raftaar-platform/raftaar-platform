@@ -3,7 +3,15 @@
  * and finance roles only count in a session verified with an authenticator app (aal2).
  * These helpers send staff to the 2FA screen so they are never left facing a bare refusal.
  */
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  DEVICE_COOKIE,
+  deviceLabel,
+  isDeviceKey,
+  parseDeviceStatus,
+  safeDeviceNext,
+} from "./staff-device";
 import type { supabaseServer } from "./supabase/server";
 
 type Client = Awaited<ReturnType<typeof supabaseServer>>;
@@ -38,4 +46,25 @@ export async function requireVerifiedStaff(supabase: Client, here: string): Prom
   if ((await staffMfaStatus(supabase)) === "required") {
     redirect(`/staff/2fa?${new URLSearchParams({ next: safeStaffNext(here) }).toString()}`);
   }
+  await requireStaffDevice(supabase, here);
+}
+
+/**
+ * Device binding (T-053): staff may work only from registered devices. No cookie yet -> the
+ * /staff/device route makes one and registers it. A revoked or extra device -> blocked page.
+ * People without a staff role always pass (the database answers 'ok').
+ */
+export async function requireStaffDevice(supabase: Client, here: string): Promise<void> {
+  const key = (await cookies()).get(DEVICE_COOKIE)?.value;
+  const next = safeDeviceNext(here);
+  if (!isDeviceKey(key)) redirect(`/staff/device?${new URLSearchParams({ next }).toString()}`);
+  const ua = (await headers()).get("user-agent");
+  const { data, error } = await supabase.rpc("check_my_device", {
+    p_key: key,
+    p_label: deviceLabel(ua),
+  });
+  // Until the database part is deployed the function does not exist yet: do not lock staff out.
+  if (error?.code === "PGRST202") return;
+  const status = error ? null : parseDeviceStatus(data);
+  if (status !== "ok") redirect(`/staff/device/blocked?why=${status ?? "error"}`);
 }
