@@ -33,6 +33,15 @@ export const HUB_TEXT = {
     ofd: (n: number) => `${n} out for delivery`,
     attempts: (n: number) => `${n} of 3 attempts`,
     hub: "Hub",
+    call: "Buyer call (delivery proof)",
+    callHint:
+      "When a buyer has no email or the code does not arrive, call the buyer, confirm the name, and record it. The rider can then complete the delivery.",
+    callName: "Name the buyer confirmed",
+    callNote: "Note (optional)",
+    callYes: "Buyer confirmed",
+    callNo: "Not confirmed",
+    callSave: "Save call",
+    callOk: "Call saved. The rider can now complete the delivery.",
   },
   ur: {
     title: "ہب",
@@ -67,6 +76,15 @@ export const HUB_TEXT = {
     ofd: (n: number) => `${n} ڈیلیوری پر`,
     attempts: (n: number) => `3 میں سے ${n} کوششیں`,
     hub: "ہب",
+    call: "خریدار کو کال (ڈیلیوری کا ثبوت)",
+    callHint:
+      "جب خریدار کا ای میل نہ ہو یا کوڈ نہ پہنچے، خریدار کو کال کریں، نام کی تصدیق کریں اور یہاں درج کریں۔ پھر رائیڈر ڈیلیوری مکمل کر سکتا ہے۔",
+    callName: "خریدار کا تصدیق شدہ نام",
+    callNote: "نوٹ (اختیاری)",
+    callYes: "خریدار نے تصدیق کی",
+    callNo: "تصدیق نہیں ہوئی",
+    callSave: "کال محفوظ کریں",
+    callOk: "کال محفوظ ہو گئی۔ اب رائیڈر ڈیلیوری مکمل کر سکتا ہے۔",
   },
 } as const;
 export type HubLang = keyof typeof HUB_TEXT;

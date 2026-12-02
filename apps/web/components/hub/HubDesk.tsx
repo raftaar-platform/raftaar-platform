@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { dispatchParcels, type HubResult, receiveParcels } from "../../app/hub/actions";
+import { dispatchParcels, type HubResult, receiveParcels, recordCall } from "../../app/hub/actions";
 import { type HubBoard, type ScanResult, scannedAwbs } from "../../lib/hub";
 import { HUB_TEXT, type HubLang } from "../../lib/hub-text";
 import { rs } from "../../lib/seller-dashboard";
@@ -19,6 +19,7 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [rider, setRider] = useState(board.riders[0]?.id ?? "");
   const [pending, start] = useTransition();
+  const [callMsg, setCallMsg] = useState<"ok" | "bad" | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const scan = scannedAwbs(text);
 
@@ -38,6 +39,11 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
     start(async () => {
       done(await dispatchParcels(node, rider, [...picked]));
       setPicked(new Set());
+    });
+  const call = (form: FormData) =>
+    start(async () => {
+      const r = await recordCall(form);
+      setCallMsg(r.ok ? "ok" : "bad");
     });
   const toggle = (awb: string) =>
     setPicked((s) => {
@@ -111,6 +117,54 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
           </ul>
         </section>
       ) : null}
+
+      <section className="rx-card" aria-labelledby="call-h">
+        <h2 id="call-h" className="rx-h3" style={{ marginTop: 0 }}>
+          {t.call}
+        </h2>
+        <p className="rx-field__hint">{t.callHint}</p>
+        <form action={call} className="rx-kyc__form">
+          <input
+            name="awb"
+            className="rx-input rx-ltr"
+            dir="ltr"
+            placeholder={t.scanPh}
+            aria-label={t.scanPh}
+            required
+          />
+          <input
+            name="name"
+            className="rx-input"
+            placeholder={t.callName}
+            aria-label={t.callName}
+            maxLength={120}
+            required
+          />
+          <input
+            name="note"
+            className="rx-input"
+            placeholder={t.callNote}
+            aria-label={t.callNote}
+            maxLength={500}
+          />
+          <div className="rx-plist__slots" role="radiogroup" aria-label={t.call}>
+            <label className="rx-plist__slot">
+              <input type="radio" name="confirmed" value="yes" defaultChecked /> {t.callYes}
+            </label>
+            <label className="rx-plist__slot">
+              <input type="radio" name="confirmed" value="no" /> {t.callNo}
+            </label>
+          </div>
+          <button type="submit" className="rx-btn rx-btn--secondary" disabled={pending}>
+            {t.callSave}
+          </button>
+        </form>
+        {callMsg ? (
+          <Banner tone={callMsg === "ok" ? "success" : "danger"}>
+            {callMsg === "ok" ? t.callOk : t.other}
+          </Banner>
+        ) : null}
+      </section>
 
       <section className="rx-card" aria-labelledby="ready-h">
         <h2 id="ready-h" className="rx-h3" style={{ marginTop: 0 }}>
