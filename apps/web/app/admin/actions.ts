@@ -46,3 +46,26 @@ export async function setPickupStatus(form: FormData): Promise<void> {
   if (error) back({ error: error.message.includes("BAD_STEP") ? "pickup_step" : "failed" });
   back({ ok: `pickup_${status.toLowerCase()}` });
 }
+
+/** Sends the invite email again (T-114). Super admin only; at most every 10 minutes, 5 times. */
+export async function resendInvite(form: FormData): Promise<void> {
+  const id = String(form.get("invite") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(id)) back({ error: "failed" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("resend_staff_invite", { p_invite: id });
+  if (error) {
+    const m = error.message;
+    back({
+      error: m.includes("SUPER_ADMIN_ONLY")
+        ? "super_only"
+        : m.includes("SENT_RECENTLY")
+          ? "sent_recently"
+          : m.includes("TOO_MANY_SENDS")
+            ? "too_many_sends"
+            : m.includes("NOT_OPEN")
+              ? "not_open"
+              : "failed",
+    });
+  }
+  back({ ok: "resent" });
+}

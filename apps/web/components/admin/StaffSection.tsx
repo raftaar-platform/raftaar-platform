@@ -1,4 +1,4 @@
-import { cancelInvite, inviteStaff } from "../../app/admin/actions";
+import { cancelInvite, inviteStaff, resendInvite } from "../../app/admin/actions";
 import { INVITABLE_ROLES } from "../../lib/admin-data";
 import { type Column, DataTable } from "../ui/DataTable";
 import { Field, Input } from "../ui/Field";
@@ -28,13 +28,21 @@ const COLUMNS: readonly Column<InviteRow>[] = [
       r.accepted_at ? (
         `Joined ${day(r.accepted_at)}`
       ) : (
-        <form action={cancelInvite} className="rx-admin__cancel">
+        <div className="rx-admin__cancel">
           <span>Waiting</span>
-          <input type="hidden" name="invite" value={r.id} />
-          <button type="submit" className="rx-btn rx-btn--ghost rx-btn--sm">
-            Cancel invite
-          </button>
-        </form>
+          <form action={resendInvite}>
+            <input type="hidden" name="invite" value={r.id} />
+            <button type="submit" className="rx-btn rx-btn--secondary rx-btn--sm">
+              Resend email
+            </button>
+          </form>
+          <form action={cancelInvite} className="rx-admin__cancel">
+            <input type="hidden" name="invite" value={r.id} />
+            <button type="submit" className="rx-btn rx-btn--ghost rx-btn--sm">
+              Cancel invite
+            </button>
+          </form>
+        </div>
       ),
   },
 ];
@@ -47,8 +55,10 @@ export function StaffSection({ rows }: { readonly rows: readonly InviteRow[] }) 
         Staff
       </h2>
       <p className="rx-lead" style={{ fontSize: 15 }}>
-        Invite by email. The person creates an account with that email at /login (the New seller
-        tab) and the role is given automatically. Admin and finance need two-step sign-in.
+        Invite by email. We email them a sign-in link (Urdu and English); when they sign in with
+        that email the role is given automatically. Admin and finance then set up two-step sign-in.
+        If the email did not arrive, use Resend email (once every 10 minutes, up to 5 times) and ask
+        them to check Spam.
       </p>
       <form action={inviteStaff} className="rx-admin__invite">
         <Field id="email" label="Email">
