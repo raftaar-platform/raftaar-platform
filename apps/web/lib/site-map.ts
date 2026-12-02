@@ -14,4 +14,4 @@ export const PUBLIC_PAGES = [
   { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
 ] as const;
 
-export const PRIVATE_PATHS = ["/seller", "/admin", "/staff", "/design"] as const;
+export const PRIVATE_PATHS = ["/seller", "/admin", "/staff", "/design", "/c/"] as const;
