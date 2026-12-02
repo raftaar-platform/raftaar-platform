@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { signOut } from "../login/actions";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { PickupQueue, type QueueRow } from "../../components/admin/PickupQueue";
@@ -14,8 +15,18 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 const MESSAGES: Record<string, { tone: "success" | "danger"; text: string }> = {
   invited: {
     tone: "success",
-    text: "Invite saved. The role is given when they create their account.",
+    text: "Invite emailed. The role is given when they sign in with that email.",
   },
+  resent: { tone: "success", text: "Invite email sent again. Ask them to check Spam too." },
+  sent_recently: {
+    tone: "danger",
+    text: "An invite email went out less than 10 minutes ago. Please wait a little.",
+  },
+  too_many_sends: {
+    tone: "danger",
+    text: "This invite was emailed 5 times. Cancel it and invite again, or check the address.",
+  },
+  not_open: { tone: "danger", text: "This invite is no longer open. Refresh the page." },
   granted: { tone: "success", text: "They already had an account, so the role is active now." },
   cancelled: { tone: "success", text: "Invite withdrawn." },
   invite_input: { tone: "danger", text: "Enter a valid email and choose a role." },
@@ -161,7 +172,23 @@ export default async function AdminHome({
           <Link href="/admin/kyc" className="rx-btn rx-btn--primary">
             Seller review queue
           </Link>
-          <span className="rx-admin__soon">Bookings, riders, finance: coming with their tasks</span>
+          <Link href="/admin/staff" className="rx-btn rx-btn--secondary">
+            Staff and devices
+          </Link>
+          <Link href="/admin/complaints" className="rx-btn rx-btn--secondary">
+            Complaints
+          </Link>
+          <Link href="/hub?lang=en" className="rx-btn rx-btn--secondary">
+            Hub desk
+          </Link>
+          <Link href="/counter?lang=en" className="rx-btn rx-btn--secondary">
+            Counter
+          </Link>
+          <form action={signOut}>
+            <button type="submit" className="rx-btn rx-btn--ghost">
+              Sign out
+            </button>
+          </form>
         </nav>
 
         <PickupQueue rows={queue} />

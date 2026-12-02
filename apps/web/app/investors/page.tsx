@@ -19,6 +19,13 @@ const BUILT = [
   ["Money ledger", "COD, fees and tax posted to accounts that cannot be edited or deleted."],
   ["Seller payouts", "Clear rules for what each seller is owed and when it is paid."],
   ["Rider checks", "Documents verified per vehicle type before a rider gets work."],
+  ["Booking and labels", "Single and bulk booking, printable 4×6 labels, pickup requests."],
+  ["Buyer confirmation", "Buyers confirm the order, pin their location or cancel before pickup."],
+  ["Hub and rider", "Hub scan-in and hand-over; delivery with photo, location and buyer code."],
+  [
+    "Staff security",
+    "Two-step sign-in for admin and finance; staff work only from registered devices.",
+  ],
   ["Daily backups", "The database is backed up every night automatically."],
 ] as const;
 
