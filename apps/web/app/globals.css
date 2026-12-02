@@ -2315,4 +2315,77 @@ textarea.rx-input {
   letter-spacing: 0.4em;
   text-align: center;
   max-width: 260px;
+/* T-056 buyer confirmation link */
+.rx-buyer {
+  max-width: 560px;
+}
+.rx-buyer__stack {
+  display: grid;
+  gap: 16px;
+}
+.rx-buyer__stage {
+  font-weight: 700;
+  color: var(--rx-indigo, #2e0970);
+  margin: 4px 0 12px;
+}
+.rx-buyer__facts {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.rx-buyer__facts dt {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.rx-buyer__facts dd {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.rx-buyer__done {
+  color: #0a7a3d;
+  font-weight: 700;
+}
+.rx-buyer__reasons {
+  display: grid;
+  gap: 8px;
+}
+.rx-buyer__warn {
+  color: #b00020;
+  font-weight: 700;
+}
+.rx-buyer__row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* T-057 edit / cancel booking */
+.rx-edit {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+.rx-edit__row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.rx-edit__versions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.rx-edit__version {
+  border-top: 1px solid rgba(46, 9, 112, 0.12);
+  padding-top: 12px;
+}
+.rx-edit__version p {
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.rx-plist__edit {
+  margin-inline-start: 8px;
+  font-size: 0.9rem;
 }

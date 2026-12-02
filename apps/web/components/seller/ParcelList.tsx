@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { canChangeFromList } from "../../lib/edit-parcel";
+import { EDIT_TEXT } from "../../lib/edit-parcel-text";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { cancelPickup, requestPickup } from "../../app/seller/parcels/actions";
@@ -248,6 +250,14 @@ export function ParcelList({
                   <td data-label={t.cols.status}>
                     <StatusChip state={r.state} lang={lang} />
                     {r.inPickup ? <span className="rx-plist__tag">{t.inPickup}</span> : null}
+                    {canChangeFromList(r.state) ? (
+                      <Link
+                        href={`/seller/parcels/${r.awb}?lang=${lang}`}
+                        className="rx-link rx-plist__edit"
+                      >
+                        {EDIT_TEXT[lang].change}
+                      </Link>
+                    ) : null}
                   </td>
                 </tr>
               ))}
