@@ -1,0 +1,179 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { dispatchParcels, type HubResult, receiveParcels } from "../../app/hub/actions";
+import { type HubBoard, type ScanResult, scannedAwbs } from "../../lib/hub";
+import { HUB_TEXT, type HubLang } from "../../lib/hub-text";
+import { rs } from "../../lib/seller-dashboard";
+import { Banner } from "../ui/Feedback";
+
+/** Hub desk (T-111): scan parcels in, then hand ready parcels to a rider. Built for barcode scanners. */
+export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly board: HubBoard }) {
+  const t = HUB_TEXT[lang];
+  const router = useRouter();
+  const node = board.node?.id ?? "";
+  const [text, setText] = useState("");
+  const [results, setResults] = useState<readonly ScanResult[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [rider, setRider] = useState(board.riders[0]?.id ?? "");
+  const [pending, start] = useTransition();
+  const box = useRef<HTMLTextAreaElement>(null);
+  const scan = scannedAwbs(text);
+
+  const done = (r: HubResult) => {
+    setFailed(!r.ok);
+    setResults(r.ok ? r.rows : null);
+    if (r.ok) router.refresh();
+  };
+  const receive = () =>
+    start(async () => {
+      const r = await receiveParcels(node, text);
+      done(r);
+      if (r.ok) setText("");
+      box.current?.focus();
+    });
+  const dispatch = () =>
+    start(async () => {
+      done(await dispatchParcels(node, rider, [...picked]));
+      setPicked(new Set());
+    });
+  const toggle = (awb: string) =>
+    setPicked((s) => {
+      const n = new Set(s);
+      if (n.has(awb)) n.delete(awb);
+      else n.add(awb);
+      return n;
+    });
+
+  return (
+    <div className="rx-settings">
+      <div className="rx-hub__counts">
+        <span className="rx-chip rx-chip--progress">{t.ofd(board.outForDelivery)}</span>
+        <span className="rx-chip rx-chip--neutral">{t.outbound(board.outbound)}</span>
+      </div>
+
+      <section className="rx-card" aria-labelledby="rcv-h">
+        <h2 id="rcv-h" className="rx-h3" style={{ marginTop: 0 }}>
+          {t.receive}
+        </h2>
+        <p className="rx-field__hint">{t.receiveHint}</p>
+        <textarea
+          ref={box}
+          className="rx-input rx-hub__scan rx-ltr"
+          dir="ltr"
+          rows={4}
+          value={text}
+          placeholder={t.scanPh}
+          aria-label={t.scanPh}
+          autoFocus
+          spellCheck={false}
+          autoCapitalize="characters"
+          onChange={(e) => setText(e.target.value)}
+        />
+        {scan.invalid.length ? (
+          <p className="rx-bulk__errors">{t.invalid(scan.invalid.join(", "))}</p>
+        ) : null}
+        <button
+          type="button"
+          className="rx-btn rx-btn--primary rx-btn--lg"
+          disabled={pending || scan.valid.length === 0}
+          onClick={receive}
+        >
+          {pending ? t.working : t.receiveBtn(scan.valid.length)}
+        </button>
+      </section>
+
+      {failed ? <Banner tone="danger">{t.other}</Banner> : null}
+      {results ? (
+        <section className="rx-card" aria-live="polite" aria-labelledby="res-h">
+          <h2 id="res-h" className="rx-h3" style={{ marginTop: 0 }}>
+            {t.results}
+          </h2>
+          <ul className="rx-hub__results">
+            {results.map((r) => (
+              <li key={r.awb} className={r.ok ? "is-ok" : "is-bad"}>
+                <span className="rx-ltr" dir="ltr">
+                  {r.awb}
+                </span>
+                <span>
+                  {r.ok
+                    ? r.attempt
+                      ? t.dispatched(r.attempt)
+                      : r.local === false
+                        ? t.toOutbound
+                        : t.toLocal
+                    : (t.errors[r.error ?? ""] ?? t.other)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="rx-card" aria-labelledby="ready-h">
+        <h2 id="ready-h" className="rx-h3" style={{ marginTop: 0 }}>
+          {t.ready} ({board.ready.length})
+        </h2>
+        {board.ready.length === 0 ? (
+          <p className="rx-field__hint">{t.none}</p>
+        ) : (
+          <>
+            <ul className="rx-hub__ready">
+              {board.ready.map((p) => (
+                <li key={p.awb}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={picked.has(p.awb)}
+                      onChange={() => toggle(p.awb)}
+                    />
+                    <span className="rx-ltr" dir="ltr">
+                      {p.awb}
+                    </span>
+                  </label>
+                  <span className="rx-hub__area" dir="auto">
+                    {p.area}
+                  </span>
+                  <span className="rx-ltr">{p.codMinor ? rs(p.codMinor) : "—"}</span>
+                  {p.attempts ? (
+                    <span className="rx-chip rx-chip--warning">{t.attempts(p.attempts)}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {board.riders.length === 0 ? (
+              <p className="rx-field__hint">{t.noRiders}</p>
+            ) : (
+              <div className="rx-hub__dispatch">
+                <label className="rx-field">
+                  <span className="rx-field__label">{t.rider}</span>
+                  <select
+                    className="rx-input rx-select"
+                    value={rider}
+                    onChange={(e) => setRider(e.target.value)}
+                  >
+                    {board.riders.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name} · {t.out(r.outNow)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="rx-btn rx-btn--primary"
+                  disabled={pending || picked.size === 0 || !rider}
+                  onClick={dispatch}
+                >
+                  {t.dispatch(picked.size)}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

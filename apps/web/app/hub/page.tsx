@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { HubDesk } from "../../components/hub/HubDesk";
+import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
+import { Banner } from "../../components/ui/Feedback";
+import { parseBoard } from "../../lib/hub";
+import { HUB_TEXT } from "../../lib/hub-text";
+import { supabaseServer } from "../../lib/supabase/server";
+
+export const metadata: Metadata = { title: "Hub", robots: { index: false } };
+
+type SP = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/** Hub desk (T-111) for hub staff, counter agents and admins: receive, then dispatch to riders. */
+export default async function HubPage({ searchParams }: { readonly searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  const lang = one(sp.lang) === "en" ? "en" : "ur";
+  const t = HUB_TEXT[lang];
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data: nodes } = await supabase.rpc("my_hub_nodes");
+  const list = (nodes ?? []) as { id: string; code: string; city: string }[];
+  const chosen = list.find((n) => n.id === one(sp.node)) ?? list[0];
+  const other = lang === "ur" ? "en" : "ur";
+
+  if (!chosen) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="rx-container rx-section">
+          <Banner tone="info">
+            {lang === "ur"
+              ? "یہ صفحہ صرف ہب کے عملے کے لیے ہے۔"
+              : "This page is for hub staff only."}
+          </Banner>
+        </main>
+        <SiteFooter />
+      </>
+    );
+  }
+  const { data } = await supabase.rpc("hub_board", { p_node: chosen.id });
+  const board = parseBoard(data);
+
+  return (
+    <>
+      <SiteHeader />
+      <main
+        className="rx-container rx-section"
+        style={{ paddingTop: 32 }}
+        lang={lang}
+        dir={lang === "ur" ? "rtl" : "ltr"}
+      >
+        <div className="rx-book__head">
+          <h1 className="rx-h2" style={{ margin: 0 }}>
+            {t.title}: <span className="rx-ltr">{chosen.code}</span> · {chosen.city}
+          </h1>
+          <Link
+            className="rx-langswitch"
+            lang={other}
+            href={`/hub?lang=${other}&node=${chosen.id}`}
+          >
+            {other === "ur" ? "اردو" : "English"}
+          </Link>
+        </div>
+        {list.length > 1 ? (
+          <nav className="rx-tabs rx-plist__tabs" aria-label={t.hub}>
+            {list.map((n) => (
+              <Link
+                key={n.id}
+                href={`/hub?lang=${lang}&node=${n.id}`}
+                className={`rx-tab${n.id === chosen.id ? " is-active" : ""}`}
+                aria-current={n.id === chosen.id ? "page" : undefined}
+              >
+                {n.code}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+        <HubDesk key={chosen.id} lang={lang} board={board} />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

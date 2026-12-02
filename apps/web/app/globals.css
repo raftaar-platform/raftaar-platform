@@ -2183,3 +2183,65 @@ textarea.rx-input {
   display: inline-flex;
   cursor: pointer;
 }
+
+/* ---------- Hub desk (T-111) ---------- */
+.rx-hub__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-hub__scan {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+.rx-hub__results,
+.rx-hub__ready {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rx-hub__results li,
+.rx-hub__ready li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f5fb;
+}
+.rx-hub__results li.is-ok {
+  background: #e9f7ee;
+}
+.rx-hub__results li.is-bad {
+  background: var(--rx-danger-bg);
+}
+.rx-hub__ready label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rx-hub__ready input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--rx-indigo);
+}
+.rx-hub__area {
+  flex: 1 1 160px;
+  color: var(--rx-ink-muted);
+  overflow-wrap: anywhere;
+}
+.rx-hub__dispatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+}
