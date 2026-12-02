@@ -59,6 +59,9 @@ export async function verifyCode(form: FormData): Promise<void> {
   if (error) back({ lang, step: "code", email, error: error.status === 429 ? "busy" : "wrong" });
   // Admin and finance staff finish with their authenticator app (T-051).
   if ((await staffMfaStatus(supabase)) === "required") redirect(`/staff/2fa?lang=${lang}`);
+  // Hub staff and counter agents go straight to their hub desk (T-111).
+  const { data: hubs } = await supabase.rpc("my_hub_nodes");
+  if (Array.isArray(hubs) && hubs.length > 0) redirect(`/hub?lang=${lang}`);
   redirect("/seller");
 }
 

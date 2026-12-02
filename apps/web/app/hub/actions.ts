@@ -1,0 +1,40 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { parseScanResults, type ScanResult, scannedAwbs } from "../../lib/hub";
+import { supabaseServer } from "../../lib/supabase/server";
+
+const UUID = /^[0-9a-f-]{36}$/;
+export type HubResult =
+  { readonly ok: true; readonly rows: readonly ScanResult[] } | { readonly ok: false };
+
+/** Receive scanned parcels at the hub (the database checks staff, states and hub). */
+export async function receiveParcels(node: string, text: string): Promise<HubResult> {
+  const { valid } = scannedAwbs(typeof text === "string" ? text.slice(0, 10_000) : "");
+  if (!UUID.test(node) || valid.length === 0 || valid.length > 200) return { ok: false };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("hub_receive", { p_node: node, p_awbs: valid });
+  if (error) return { ok: false };
+  revalidatePath("/hub");
+  return { ok: true, rows: parseScanResults(data) };
+}
+
+/** Hand chosen parcels to a rider for delivery. */
+export async function dispatchParcels(
+  node: string,
+  rider: string,
+  awbs: readonly string[],
+): Promise<HubResult> {
+  const list = Array.isArray(awbs) ? scannedAwbs(awbs.join("\n")).valid : [];
+  if (!UUID.test(node) || !UUID.test(rider) || list.length === 0 || list.length > 100)
+    return { ok: false };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("dispatch_for_delivery", {
+    p_node: node,
+    p_rider: rider,
+    p_awbs: list,
+  });
+  if (error) return { ok: false };
+  revalidatePath("/hub");
+  return { ok: true, rows: parseScanResults(data) };
+}
