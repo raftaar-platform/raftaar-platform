@@ -2315,6 +2315,8 @@ textarea.rx-input {
   letter-spacing: 0.4em;
   text-align: center;
   max-width: 260px;
+}
+
 /* T-056 buyer confirmation link */
 .rx-buyer {
   max-width: 560px;
