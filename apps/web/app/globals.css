@@ -2245,3 +2245,47 @@ textarea.rx-input {
   gap: 12px;
   margin-top: 16px;
 }
+
+/* T-056 buyer confirmation link */
+.rx-buyer {
+  max-width: 560px;
+}
+.rx-buyer__stack {
+  display: grid;
+  gap: 16px;
+}
+.rx-buyer__stage {
+  font-weight: 700;
+  color: var(--rx-indigo, #2e0970);
+  margin: 4px 0 12px;
+}
+.rx-buyer__facts {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.rx-buyer__facts dt {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.rx-buyer__facts dd {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.rx-buyer__done {
+  color: #0a7a3d;
+  font-weight: 700;
+}
+.rx-buyer__reasons {
+  display: grid;
+  gap: 8px;
+}
+.rx-buyer__warn {
+  color: #b00020;
+  font-weight: 700;
+}
+.rx-buyer__row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
