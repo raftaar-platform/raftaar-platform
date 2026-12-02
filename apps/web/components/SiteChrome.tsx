@@ -56,7 +56,7 @@ export function SiteHeader() {
           <Link href="/login" className="rx-btn rx-btn--secondary rx-header__login">
             Seller login
           </Link>
-          <Link href="/#book" className="rx-btn rx-btn--brand">
+          <Link href="/seller/book" className="rx-btn rx-btn--brand">
             Book a pickup
           </Link>
         </div>

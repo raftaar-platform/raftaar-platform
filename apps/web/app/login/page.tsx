@@ -1,3 +1,4 @@
+import { safeSellerNext } from "../../lib/login-next";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT, whatsapp } from "../../lib/contact";
@@ -25,6 +26,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const err = one(sp.error);
   const mode = one(sp.mode) === "signup" ? "signup" : "signin";
   const name = one(sp.name).slice(0, 120);
+  const next = safeSellerNext(one(sp.next));
   const other = lang === "ur" ? "en" : "ur";
 
   return (
@@ -77,6 +79,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             ) : null}
             <form action={sendCode} style={{ display: "grid", gap: 16, marginTop: 16 }}>
               <input type="hidden" name="lang" value={lang} />
+              {next ? <input type="hidden" name="next" value={next} /> : null}
               <input type="hidden" name="mode" value={mode} />
               {mode === "signup" ? (
                 <Field id="name" label={t.name}>
@@ -133,6 +136,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             ) : null}
             <form action={verifyCode} style={{ display: "grid", gap: 16, marginTop: 16 }}>
               <input type="hidden" name="lang" value={lang} />
+              {next ? <input type="hidden" name="next" value={next} /> : null}
               <input type="hidden" name="email" value={email} />
               <Field id="code" label={t.code}>
                 <input
@@ -155,6 +159,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <div className="rx-pills" style={{ marginTop: 16 }}>
               <form action={sendCode}>
                 <input type="hidden" name="lang" value={lang} />
+                {next ? <input type="hidden" name="next" value={next} /> : null}
                 <input type="hidden" name="email" value={email} />
                 <button type="submit" className="rx-btn rx-btn--ghost">
                   {t.resend}
