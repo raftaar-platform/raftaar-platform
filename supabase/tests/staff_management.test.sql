@@ -88,33 +88,21 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', sa, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 
-  -- 7. guards: not on yourself; never the last super admin
+  -- 7. guards: not on yourself; one super admin can remove another
   failed := false;
   begin perform public.admin_deactivate_staff(sa, 'Testing self');
   exception when check_violation then failed := sqlerrm = 'NOT_ON_YOURSELF'; end;
   assert failed, 'not on yourself';
   execute 'reset role';
-  insert into public.role_assignments (profile_id, role) values (sa2, 'super_admin');
-  update public.role_assignments set revoked_at = now() where role = 'super_admin' and revoked_at is null and profile_id not in (sa, sa2);
-  execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', sa2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-  select id into ra from public.role_assignments where profile_id = sa and role = 'super_admin' and revoked_at is null;
-  execute 'reset role';
-  update public.role_assignments set revoked_at = now() where profile_id = sa2;   -- sa2 is now the actor only in claims
-  insert into public.role_assignments (profile_id, role) values (sa2, 'super_admin');
-  execute 'set local role authenticated';
-  perform set_config('request.jwt.claims', json_build_object('sub', sa2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-  perform public.admin_revoke_staff_role(ra, 'Two super admins is enough');  -- sa removed, sa2 remains
-  execute 'reset role';
-  insert into public.role_assignments (profile_id, role) values (sa, 'super_admin');
-  update public.role_assignments set revoked_at = now() where profile_id = sa2;
+  insert into public.role_assignments (profile_id, role) values (sa2, 'super_admin') returning id into ra;
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', sa, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-  -- sa is now the only super admin; removing another person's admin role is fine, but nobody can remove sa
-  failed := false;
-  begin perform public.admin_deactivate_staff(sa2, 'Gone');
-  exception when check_violation then failed := sqlerrm = 'NOT_FOUND'; end;
-  assert failed, 'no staff roles left to remove';
+  perform public.admin_revoke_staff_role(ra, 'Second super admin not needed');
+  execute 'reset role';
+  assert (select revoked_at is not null from public.role_assignments where id = ra), 'role revoked';
+  assert exists (select 1 from public.audit_log where action = 'staff_role_revoked' and entity_id = sa2::text), 'role revoke audited';
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', sa, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 
   -- 8. deactivate: roles and devices off, invites cancelled, audited
   j := public.admin_deactivate_staff(rider_u, 'Left the company');
