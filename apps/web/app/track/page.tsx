@@ -78,6 +78,8 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
       >
         <p style={{ textAlign: "end", margin: 0 }}>
           <Link
+            className="rx-langswitch"
+            lang={lang === "ur" ? "en" : "ur"}
             href={`/track?${new URLSearchParams({ lang: lang === "ur" ? "en" : "ur", ...(raw ? { awb: raw } : {}) }).toString()}`}
           >
             {t.lang}

@@ -9,6 +9,11 @@ import {
   counterErrorFrom,
   isWalletProvider,
 } from "../../lib/counter-booking";
+import {
+  type DropoffReceiptRef,
+  type DropoffRow,
+  parseDropoffResult,
+} from "../../lib/counter-dropoff";
 import { supabaseServer } from "../../lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -68,4 +73,17 @@ export async function counterBook(_prev: CounterState, form: FormData): Promise<
   if (error) return { error: counterErrorFrom(error.message, error.code) };
   const awb = (data as { awb: string }).awb;
   redirect(`/counter/receipt/${awb}?lang=${lang}`);
+}
+
+export type DropoffActionResult =
+  | { readonly ok: true; readonly rows: DropoffRow[]; readonly receipts: DropoffReceiptRef[] }
+  | { readonly ok: false };
+
+/** Seller drop-off (T-061): the database checks the outlet and each parcel's state. */
+export async function counterDropoff(node: string, awbs: string[]): Promise<DropoffActionResult> {
+  if (!UUID.test(node) || awbs.length === 0 || awbs.length > 200) return { ok: false };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("counter_dropoff", { p_node: node, p_awbs: awbs });
+  if (error) return { ok: false };
+  return { ok: true, ...parseDropoffResult(data) };
 }
