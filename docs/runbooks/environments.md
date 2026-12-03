@@ -8,7 +8,7 @@
 | Staging     | Not yet: second Supabase project planned (T-103)                       | —                                                               | Rehearsals with fake data        |
 | Production  | Supabase project `uurgtecyndrotvfzczkv` (Postgres 17, ap-southeast-1)  | Cloudflare Worker `raftaar-web` from `main`                     | Real customers                   |
 
-Live web app: https://raftaar-web.yousuf-003.workers.dev (until `raftaarexpress.pk` points to it).
+Live web app: https://raftaarexpress.pk (and www). DNS on Cloudflare since 4 Dec 2026; the Worker `raftaar-web` serves both as custom domains. Fallback: https://raftaar-web.yousuf-003.workers.dev
 
 ## Local setup
 

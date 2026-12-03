@@ -28,8 +28,8 @@ and one status page — confirm the current limits on its pricing page when sign
 
 1. Sign up at https://betterstack.com/uptime with info@raftaarexpress.pk (no card).
 2. Create monitors (HTTP, expect status 200):
-   - `https://raftaar-web.yousuf-003.workers.dev/api/health` — name "Site + database"
-   - `https://raftaar-web.yousuf-003.workers.dev/track` — name "Tracking page"
+   - `https://raftaarexpress.pk/api/health` — name "Site + database"
+   - `https://raftaarexpress.pk/track` — name "Tracking page"
    - later, the same paths on `https://raftaarexpress.pk` once the domain points to the app.
 3. Alerts: email to info@raftaarexpress.pk and the founder; add the phone app if offered.
 4. Status page: create one, title "Raftaar Express status", show the two monitors.
