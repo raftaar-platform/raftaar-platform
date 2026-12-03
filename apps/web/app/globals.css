@@ -2461,6 +2461,16 @@ body:has(> .rx-footer) > .rx-footer {
 }
 
 /* T-059 counter app shell */
+/* T-062 rider outbox */
+.rx-outbox {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 12px;
+}
+.rx-outbox:empty {
+  display: none;
+}
 .rx-counter__grid {
   display: grid;
   gap: 16px;
@@ -2588,4 +2598,68 @@ body:has(> .rx-footer) > .rx-footer {
 .rx-receipt__note {
   font-size: 11px;
   margin: 8px 0 0;
+}
+
+/* T-117 seller UI polish at phone width */
+@media (max-width: 900px) {
+  /* Every section visible at once: wrap instead of a hidden sideways scroll. */
+  .rx-dash__nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .rx-dash__navitem {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 9px 12px;
+  }
+  .rx-dash__main {
+    padding-top: 20px;
+  }
+}
+@media (max-width: 640px) {
+  /* Card rows: label on one side, all values grouped on the other; empty cells hidden. */
+  .rx-table td {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .rx-table td::before {
+    margin-inline-end: auto;
+  }
+  .rx-table td:empty {
+    display: none;
+  }
+  .rx-table tr.is-picked {
+    background: #f6f2fd;
+  }
+  .rx-plist__tag {
+    margin-inline-start: 0;
+  }
+  .rx-plist__edit {
+    margin-inline-start: 0;
+    padding: 4px 12px;
+    border: 1px solid var(--rx-line);
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+}
+@media (max-width: 520px) {
+  /* Dashboard numbers: first two side by side, money full width. */
+  .rx-dash__main .rx-grid:has(> .rx-stat) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rx-dash__main .rx-grid:has(> .rx-stat) > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .rx-stat {
+    padding: 16px;
+  }
+  .rx-dash__head .rx-pills {
+    width: 100%;
+  }
+  .rx-dash__head .rx-pills .rx-btn--brand {
+    flex: 1 1 auto;
+  }
 }
