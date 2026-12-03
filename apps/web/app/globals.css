@@ -2444,6 +2444,31 @@ textarea.rx-input {
   gap: 16px;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 }
+/* T-070 background jobs */
+.rx-jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.rx-jobs__err {
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--rx-surface-muted);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rx-jobs__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-jobs__form .rx-input {
+  flex: 1 1 220px;
+}
 .rx-counter__nodes {
   display: flex;
   gap: 8px;
