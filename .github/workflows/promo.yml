@@ -53,6 +53,8 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE }}
           ONLY: ${{ inputs.only }}
+          # Free voice tiers allow only a few requests a minute.
+          VOICE_GAP_MS: "21000"
         run: node --experimental-strip-types scripts/promo.ts
 
       - name: Render and publish
