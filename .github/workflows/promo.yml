@@ -1,0 +1,81 @@
+name: Promo films
+
+# Promo films (Dec 2026): every script in tools/progress-video/content/promos becomes a vertical
+# film with Roman-Urdu captions and Urdu narration (teasers without a voice use music only).
+# Published as a GitHub release "promo-<slug>" for the team to copy to Drive and post.
+# Runs on the promo branch too, so the founder can watch the films before the PR is merged.
+# Keys stay in GitHub secrets.
+
+on:
+  push:
+    branches: [main, "T-120/**"]
+    paths:
+      - "tools/progress-video/content/promos/**"
+      - "tools/progress-video/src/Promo.tsx"
+      - "tools/progress-video/src/promo.ts"
+      - "tools/progress-video/scripts/promo.ts"
+      - ".github/workflows/promo.yml"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Slug of one film to render (empty = all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write # publish the finished films as releases
+
+concurrency:
+  group: promo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Narrate (Azure Urdu, then fallbacks)
+        working-directory: tools/progress-video
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE }}
+          ONLY: ${{ inputs.only }}
+        run: node --experimental-strip-types scripts/promo.ts
+
+      - name: Render and publish
+        working-directory: tools/progress-video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          chrome="$(command -v google-chrome)"
+          for s in $(cat out/promos.txt); do
+            npx remotion render src/index.ts Promo "out/promo-$s.mp4" \
+              --props="out/promo-$s.json" --crf=20 --browser-executable="$chrome"
+            npx remotion still src/index.ts Promo "out/cover-$s.png" \
+              --props="out/promo-$s.json" --frame=40 --browser-executable="$chrome"
+            title=$(jq -r .title "out/promo-$s.json")
+            voiced=$(jq '[.beats[] | select(.file != null)] | length' "out/promo-$s.json")
+            notes="Vertical promo film. Narrated beats: $voiced (AI-assisted Urdu voice). Built from ${GITHUB_SHA::7}."
+            files=("out/promo-$s.mp4" "out/cover-$s.png")
+            if gh release view "promo-$s" > /dev/null 2>&1; then
+              gh release upload "promo-$s" "${files[@]}" --clobber
+              gh release edit "promo-$s" --notes "$notes"
+            else
+              gh release create "promo-$s" "${files[@]}" --target "$GITHUB_SHA" \
+                --title "Promo: $title" --notes "$notes" --latest=false --prerelease
+            fi
+          done
