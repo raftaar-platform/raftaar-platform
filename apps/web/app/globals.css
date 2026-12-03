@@ -2392,6 +2392,28 @@ textarea.rx-input {
   font-size: 0.9rem;
 }
 
+/* T-118 mobile polish: footer at the bottom on short pages, bulk upload buttons */
+body:has(> .rx-footer) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+body:has(> .rx-footer) > * {
+  width: 100%;
+}
+body:has(> .rx-footer) > .rx-footer {
+  margin-top: auto;
+}
+@media (max-width: 520px) {
+  .rx-bulk__upload > .rx-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .rx-bulk__single {
+    margin-inline: auto;
+  }
+}
+
 /* T-053 staff management */
 .rx-staff {
   display: grid;
