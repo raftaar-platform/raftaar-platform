@@ -1,0 +1,57 @@
+name: Uptime check
+
+# Backup uptime check (T-150, docs/runbooks/uptime-and-alerts.md). The main monitor is an
+# external free service checking every 5 minutes; this hourly run is the safety net and keeps
+# a record inside GitHub. On failure it opens (or comments on) one "Site down" issue, which
+# emails repository watchers; on recovery it closes it. Hourly keeps us well inside the
+# free Actions minutes of a private repository (~720 short runs a month).
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SITE: https://raftaar-web.yousuf-003.workers.dev
+    steps:
+      - name: Probe pages and database
+        id: probe
+        run: |
+          fail=""
+          for path in /api/health / /track; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$SITE$path" || echo 000)
+            echo "$path -> $code"
+            if [ "$code" != "200" ]; then fail="$fail $path=$code"; fi
+          done
+          echo "fail=$fail" >> "$GITHUB_OUTPUT"
+      - name: Open or update the incident issue
+        if: steps.probe.outputs.fail != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAIL: ${{ steps.probe.outputs.fail }}
+        run: |
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label site-down --json number -q '.[0].number')
+          msg="$(date -u +%FT%TZ): failing —$FAIL"
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$msg"
+          else
+            gh label create site-down -R "$GITHUB_REPOSITORY" -c B60205 -d "Uptime check failing" 2>/dev/null || true
+            gh issue create -R "$GITHUB_REPOSITORY" -t "Site down: $SITE" -l site-down \
+              -b "$msg. See docs/runbooks/uptime-and-alerts.md for what to check first."
+          fi
+          exit 1
+      - name: Close the incident issue on recovery
+        if: steps.probe.outputs.fail == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list -R "$GITHUB_REPOSITORY" --state open --label site-down --json number -q '.[].number'); do
+            gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "Recovered at $(date -u +%FT%TZ)."
+          done
