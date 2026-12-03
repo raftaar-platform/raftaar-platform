@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CounterBooking } from "../../components/counter/CounterBooking";
+import { CounterDropoff } from "../../components/counter/CounterDropoff";
 import { CounterShell } from "../../components/counter/CounterShell";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
@@ -92,6 +93,7 @@ export default async function CounterPage({
               cities={cities}
               bookingKey={crypto.randomUUID()}
             />
+            <CounterDropoff lang={lang} node={node.id} />
           </>
         ) : (
           <Banner tone="warning">{t.noOutlet}</Banner>
