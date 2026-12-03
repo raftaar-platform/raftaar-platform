@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireStaffDevice } from "../../lib/staff-auth";
+import { OutboxSync } from "../../components/rider/OutboxSync";
 import { RiderRun } from "../../components/rider/RiderRun";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { parseRun } from "../../lib/rider";
@@ -43,6 +44,7 @@ export default async function RiderPage({
             {other === "ur" ? "اردو" : "English"}
           </Link>
         </div>
+        <OutboxSync lang={lang} />
         <RiderRun lang={lang} run={parseRun(data)} />
       </main>
       <SiteFooter />
