@@ -2439,6 +2439,16 @@ textarea.rx-input {
 }
 
 /* T-059 counter app shell */
+/* T-062 rider outbox */
+.rx-outbox {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 12px;
+}
+.rx-outbox:empty {
+  display: none;
+}
 .rx-counter__grid {
   display: grid;
   gap: 16px;
