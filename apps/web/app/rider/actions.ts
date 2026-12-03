@@ -2,6 +2,7 @@
 
 import { isValidAwb } from "@raftaar/domain";
 import { revalidatePath } from "next/cache";
+import { parseOutcomes, type SyncOutcome, validEvents } from "../../lib/outbox";
 import { type DeliverError, deliverErrorFrom, imageType, isFailReason } from "../../lib/rider";
 import { supabaseServer } from "../../lib/supabase/server";
 
@@ -84,4 +85,34 @@ export async function attemptFailed(
   if (error) return { ok: false, error: deliverErrorFrom(error.message) };
   revalidatePath("/rider");
   return { ok: true };
+}
+
+/**
+ * Offline outbox sync (T-062): store the phone's queued events once (submit_offline_events),
+ * then apply this rider's pending ones through the same rules as the online screens.
+ */
+export async function syncOutbox(
+  device: string,
+  raw: unknown,
+): Promise<{ readonly ok: boolean; readonly outcomes: SyncOutcome[] }> {
+  const events = validEvents(raw);
+  if (!events || !/^[A-Za-z0-9-]{6,100}$/.test(device)) return { ok: false, outcomes: [] };
+  const supabase = await supabaseServer();
+  const sub = await supabase.rpc("submit_offline_events", {
+    p_device_id: device,
+    p_events: events,
+  });
+  if (sub.error) return { ok: false, outcomes: [] };
+  const { data, error } = await supabase.rpc("apply_my_sync_events", { p_limit: 100 });
+  if (error) return { ok: false, outcomes: [] };
+  const applied = parseOutcomes(data);
+  // Events already processed earlier (a resend after a lost reply) come back from the store step.
+  const done = new Set(applied.map((o) => o.client_event_id));
+  const earlier = parseOutcomes(
+    (Array.isArray(sub.data) ? sub.data : []).filter(
+      (r: { client_event_id?: string }) => !done.has(String(r.client_event_id)),
+    ),
+  );
+  revalidatePath("/rider");
+  return { ok: true, outcomes: [...applied, ...earlier] };
 }

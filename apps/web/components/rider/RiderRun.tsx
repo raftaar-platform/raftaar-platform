@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { attemptFailed, deliver, type RiderResult, sendOtp } from "../../app/rider/actions";
+import { makeEvent, OUTBOX_TEXT } from "../../lib/outbox";
+import { enqueue } from "../../lib/outbox-store";
 import { FAIL_REASONS, type FailReason, gpsOk, mapsLink, type RunParcel } from "../../lib/rider";
 import { RIDER_TEXT } from "../../lib/rider-text";
 import { rs } from "../../lib/seller-dashboard";
@@ -107,7 +109,32 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
       } catch {
         g = null;
       }
-      show(await attemptFailed(p.awb, reason, gpsOk(g) ? g : null), t.failedSaved);
+      const gp = gpsOk(g) ? g : null;
+      // No signal: keep it on the phone; the outbox sends it with the same rules later (T-062).
+      const saveOffline = async () => {
+        await enqueue(
+          makeEvent(
+            "attempt_failed",
+            {
+              awb: p.awb,
+              reason,
+              lat: gp?.lat ?? null,
+              lng: gp?.lng ?? null,
+              accuracy_m: gp ? Math.round(gp.accuracy * 10) / 10 : null,
+            },
+            crypto.randomUUID(),
+            new Date(),
+          ),
+        );
+        setMsg({ tone: "info", text: OUTBOX_TEXT[lang].savedOffline });
+        setMode("idle");
+      };
+      if (!navigator.onLine) return saveOffline();
+      try {
+        show(await attemptFailed(p.awb, reason, gp), t.failedSaved);
+      } catch {
+        await saveOffline();
+      }
     });
 
   return (
