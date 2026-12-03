@@ -99,7 +99,15 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
       f.set("accuracy", String(gps?.accuracy));
       f.set("otp", otp);
       f.set("photo", new File([photo], "pod.jpg", { type: "image/jpeg" }));
-      show(await deliver(f), t.delivered(p.codMinor ? `${t.collect} ${rs(p.codMinor)}` : t.noCash));
+      // Signal lost mid-way: the server may or may not have saved it. Tapping again is safe —
+      // a repeat within 30 minutes returns the same result and changes nothing (T-119).
+      let r: RiderResult;
+      try {
+        r = await deliver(f);
+      } catch {
+        r = { ok: false, error: "failed" };
+      }
+      show(r, t.delivered(p.codMinor ? `${t.collect} ${rs(p.codMinor)}` : t.noCash));
     });
   const fail = () =>
     start(async () => {

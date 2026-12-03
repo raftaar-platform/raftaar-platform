@@ -1,0 +1,48 @@
+{
+  "slug": "coming-soon",
+  "title": "Raftaar Express — Coming soon",
+  "musicFile": "music/raftaar-theme.mp3",
+  "musicVolume": 0.85,
+  "beats": [
+    { "kind": "logo", "big": "RAFTAAR", "min": 66 },
+    { "kind": "search", "big": "Raftaar Express", "min": 78 },
+    {
+      "kind": "flash",
+      "tone": "dark",
+      "big": "SOMETHING BIG IS COMING",
+      "accent": "BIG",
+      "min": 48
+    },
+    {
+      "kind": "flash",
+      "tone": "light",
+      "big": "THIS IS JUST THE BEGINNING",
+      "accent": "BEGINNING",
+      "min": 48
+    },
+    { "kind": "screen", "big": "BOOK", "screen": "book", "min": 30 },
+    { "kind": "screen", "big": "TRACK", "screen": "home", "min": 30 },
+    { "kind": "screen", "big": "DELIVER", "screen": "rider", "min": 30 },
+    { "kind": "screen", "big": "GET PAID", "screen": "seller", "min": 30 },
+    { "kind": "flash", "tone": "dark", "big": "A NEW CHAPTER", "accent": "NEW", "min": 48 },
+    {
+      "kind": "cities",
+      "small": "PILOT",
+      "big": "7 CITIES",
+      "accent": "7",
+      "items": [
+        "Islamabad",
+        "Rawalpindi",
+        "Wah Cantt",
+        "Taxila",
+        "Peshawar",
+        "Multan",
+        "Rahim Yar Khan"
+      ],
+      "min": 84
+    },
+    { "kind": "flash", "tone": "light", "big": "ARE YOU READY?", "accent": "READY?", "min": 45 },
+    { "kind": "flash", "tone": "dark", "big": "کچھ بڑا آنے والا ہے", "min": 54 },
+    { "kind": "logo", "big": "COMING SOON", "sub": "raftaarexpress.pk", "min": 120 }
+  ]
+}

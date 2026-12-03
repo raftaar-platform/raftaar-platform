@@ -1,6 +1,8 @@
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { Composition, staticFile } from "remotion";
 import { HardQuestion } from "./HardQuestion";
+import { Promo } from "./Promo";
+import { type PromoProps, promoTiming } from "./promo";
 import { type ShortProps, shortSegments, shortTiming } from "./shorts";
 import { baseDuration, FPS, ProgressUpdate, VOICE_START } from "./ProgressUpdate";
 import { timeline } from "./timeline";
@@ -49,9 +51,61 @@ const sampleShort: ShortProps = {
   segments: shortSegments(sampleScript),
 };
 
+const samplePromo: PromoProps = {
+  slug: "sample",
+  title: "Sample promo",
+  musicFile: "music/raftaar-theme.mp3",
+  musicVolume: 0.3,
+  badge: "",
+  beats: [
+    {
+      kind: "title",
+      small: "EK NORMAL COURIER",
+      big: "SIRF PARCEL UTHATA HAI",
+      accent: "PARCEL",
+      file: null,
+      voiceFrames: 0,
+    },
+    {
+      kind: "screen",
+      small: "SELLER KE LIYE",
+      big: "DASHBOARD",
+      screen: "seller",
+      file: null,
+      voiceFrames: 0,
+    },
+    { kind: "end", big: "FOLLOW THE JOURNEY", accent: "FOLLOW", file: null, voiceFrames: 0 },
+  ],
+};
+
 export function Root() {
   return (
     <>
+      <Composition
+        id="Promo"
+        component={Promo}
+        durationInFrames={promoTiming(samplePromo.beats).total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={samplePromo}
+        calculateMetadata={async ({ props }) => {
+          // Measure each voice clip; a beat lasts as long as its own line (or its minimum).
+          const beats = await Promise.all(
+            props.beats.map(async (b) =>
+              b.file
+                ? {
+                    ...b,
+                    voiceFrames: Math.ceil(
+                      (await getAudioDurationInSeconds(staticFile(b.file))) * FPS,
+                    ),
+                  }
+                : b,
+            ),
+          );
+          return { durationInFrames: promoTiming(beats).total, props: { ...props, beats } };
+        }}
+      />
       <Composition
         id="HardQuestion"
         component={HardQuestion}

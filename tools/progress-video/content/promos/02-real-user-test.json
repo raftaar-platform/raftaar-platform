@@ -1,0 +1,102 @@
+{
+  "slug": "real-user-test",
+  "title": "Production ready? Real user testing",
+  "musicFile": "music/the-final-mile.mp3",
+  "musicVolume": 0.22,
+  "badge": "DAY 6 · REAL USER TESTING",
+  "beats": [
+    {
+      "kind": "terminal",
+      "small": "HUMARA SYSTEM",
+      "big": "PRODUCTION READY?",
+      "accent": "READY?",
+      "items": [
+        "$ pnpm test",
+        "✓ 300+ passed, 0 failed",
+        "System production ready. Safe to deploy."
+      ],
+      "mascot": "happy",
+      "voice": "سارے ٹیسٹ پاس، سسٹم پروڈکشن کے لیے تیار۔ کیا واقعی؟"
+    },
+    {
+      "kind": "title",
+      "small": "LEKIN ASLI USER",
+      "big": "DO BAAR DABATA HAI",
+      "accent": "DO",
+      "mascot": "worried",
+      "voice": "لیکن اصل صارف بٹن دو بار دباتا ہے۔"
+    },
+    {
+      "kind": "chips",
+      "small": "ASLI USER",
+      "big": "JO KARTA HAI",
+      "items": ["Double tap", "Slow net → retry", "Do staff, ek parcel"],
+      "voice": "سست نیٹ پر دوبارہ بھیجتا ہے، اور دو لوگ ایک ہی پارسل پر ایک ساتھ کام کرتے ہیں۔"
+    },
+    {
+      "kind": "compare",
+      "small": "MERE TEST MEIN",
+      "big": "SAB CHALTA HAI",
+      "items": ["1 user", "1 click", "1 payment ✓"],
+      "items2": ["Double tap?", "Retry?", "2 log ek saath?"],
+      "voice": "جو میں نے سوچا، وہ سب چلتا ہے۔ جو نہیں سوچا، اس کا پتا ہی نہیں ہوتا۔"
+    },
+    {
+      "kind": "title",
+      "small": "TO HUMNE RAFTAAR KO",
+      "big": "TOD KAR DEKHA",
+      "accent": "TOD",
+      "mascot": "proud",
+      "voice": "تو ہم نے رفتار کو خود توڑ کر دیکھا۔"
+    },
+    {
+      "kind": "checklist",
+      "small": "REAL USER TEST",
+      "big": "7 HAALAAT",
+      "accent": "7",
+      "items": [
+        "Book 2 baar → 1 hi parcel ✓",
+        "Delivered 2 baar → paisa 1 baar ✓",
+        "Counter cash 2 click → 1 entry ✓",
+        "2 rider, 1 parcel → doosra mana ✓",
+        "Cancel / pickup 2 baar → 1 hi ✓"
+      ],
+      "voice": "بکنگ، ڈیلیوری، کاؤنٹر کیش، ہر جگہ دو بار دبانے پر بھی پیسہ صرف ایک بار۔"
+    },
+    {
+      "kind": "title",
+      "small": "LEKIN 4 BUTTONS PAR",
+      "big": "GHALAT ERROR",
+      "accent": "ERROR",
+      "sub": "Pehla click kaam kar gaya, doosre par laal error",
+      "mascot": "worried",
+      "voice": "لیکن چار بٹنوں پر دوسری بار دبانے سے غلط ایرر آتا تھا۔"
+    },
+    {
+      "kind": "keyfix",
+      "small": "FIX",
+      "big": "HAR KAAM KI PEHCHAAN",
+      "accent": "PEHCHAAN",
+      "items": ["POST /deliver · key dlv-8f3a", "POST /deliver · key dlv-8f3a"],
+      "sub": "Doosri baar: wahi result, kuch dobara nahi",
+      "voice": "اب ہر کام کی ایک پہچان ہے۔ دوسری بار وہی نتیجہ، کچھ دوبارہ نہیں ہوتا۔"
+    },
+    {
+      "kind": "title",
+      "small": "PRODUCTION READY KA MATLAB",
+      "big": "ASLI USER KE SAATH CHALNA",
+      "accent": "ASLI",
+      "mascot": "proud",
+      "voice": "پروڈکشن ریڈی کا مطلب: اصل صارف کے ساتھ چلنا۔"
+    },
+    {
+      "kind": "end",
+      "small": "RAFTAAR EXPRESS",
+      "big": "FOLLOW THE JOURNEY",
+      "accent": "FOLLOW",
+      "sub": "Journey ka hissa bano · raftaarexpress.pk",
+      "items": ["Day 6 · Real user testing"],
+      "voice": "رفتار کے سفر کا حصہ بنیں، فالو کریں۔"
+    }
+  ]
+}
