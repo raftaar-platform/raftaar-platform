@@ -1,0 +1,108 @@
+{
+  "slug": "journey-day-5",
+  "title": "Day 5 — Building Raftaar Express",
+  "musicFile": "music/raftaar-theme.mp3",
+  "musicVolume": 0.28,
+  "badge": "DAY 5 · BUILDING RAFTAAR",
+  "beats": [
+    {
+      "kind": "title",
+      "small": "EK NORMAL COURIER",
+      "big": "SIRF PARCEL UTHATA HAI",
+      "accent": "PARCEL",
+      "voice": "ایک عام کورئیر صرف پارسل اٹھاتا ہے۔"
+    },
+    {
+      "kind": "chips",
+      "small": "PAKISTAN MEIN",
+      "big": "ASLI MASLA",
+      "accent": "ASLI",
+      "items": ["COD ka paisa late", "Parcel kahan hai?", "Rider ka pata nahi"],
+      "voice": "اصل مسئلہ یہ ہے: COD کا پیسہ دیر سے آتا ہے، اور پارسل کا پتا نہیں چلتا۔"
+    },
+    {
+      "kind": "screen",
+      "small": "HUMARA GOAL",
+      "big": "RAFTAAR EXPRESS",
+      "accent": "RAFTAAR",
+      "screen": "home",
+      "sub": "Har parcel live · har rupay ka hisaab",
+      "voice": "ہمارا مقصد: ہر پارسل لائیو، اور ہر روپے کا حساب۔"
+    },
+    {
+      "kind": "screen",
+      "small": "SELLER KE LIYE",
+      "big": "DASHBOARD",
+      "screen": "seller",
+      "sub": "COD aur payouts ek nazar mein",
+      "voice": "سیلر کے لیے ڈیش بورڈ، جہاں COD اور ادائیگیاں ایک نظر میں ہیں۔"
+    },
+    {
+      "kind": "chips",
+      "small": "EK FILE SE",
+      "big": "200 PARCELS",
+      "accent": "200",
+      "items": ["CSV upload", "Har line check", "Sab labels print"],
+      "voice": "ایک فائل سے دو سو پارسل ایک ساتھ بک کریں۔"
+    },
+    {
+      "kind": "screen",
+      "small": "RIDER APP",
+      "big": "SIGNAL NA HO TAB BHI",
+      "accent": "SIGNAL",
+      "screen": "rider",
+      "sub": "Offline save · net aate hi sync",
+      "voice": "رائیڈر ایپ سگنل کے بغیر بھی چلتی ہے، اور انٹرنیٹ آتے ہی سب بھیج دیتی ہے۔"
+    },
+    {
+      "kind": "screen",
+      "small": "COUNTER PAR",
+      "big": "WALK-IN BOOKING",
+      "accent": "WALK-IN",
+      "screen": "counter",
+      "sub": "Cash · JazzCash · Easypaisa · receipt",
+      "voice": "کاؤنٹر پر بغیر اکاؤنٹ کے بکنگ، کیش، جاز کیش یا ایزی پیسہ سے۔"
+    },
+    {
+      "kind": "screen",
+      "small": "HUB MEIN",
+      "big": "SCAN & DISPATCH",
+      "accent": "SCAN",
+      "screen": "hub",
+      "sub": "Har parcel scan ho kar rider tak",
+      "voice": "ہب میں ہر پارسل اسکین ہو کر رائیڈر تک جاتا ہے۔"
+    },
+    {
+      "kind": "title",
+      "small": "DEVELOPMENT AI KI HELP SE",
+      "big": "FAST",
+      "accent": "FAST",
+      "sub": "Lekin paison ka har hisaab hum khud check karte hain",
+      "voice": "ڈویلپمنٹ اے آئی کی مدد سے تیز ہے، لیکن پیسوں کا ہر حساب ہم خود چیک کرتے ہیں۔"
+    },
+    {
+      "kind": "terminal",
+      "small": "HAR RELEASE SE PEHLE",
+      "big": "300+ CHECKS",
+      "accent": "300+",
+      "items": ["$ pnpm check", "✓ 300+ tests passed, 0 failed", "✓ live database tests passed"],
+      "voice": "ہر ریلیز سے پہلے تین سو سے زیادہ خودکار ٹیسٹ چلتے ہیں۔"
+    },
+    {
+      "kind": "title",
+      "small": "DAY 6 MEIN DEKHENGE",
+      "big": "REAL USER TESTING",
+      "accent": "REAL",
+      "voice": "اگلی بار: اصل صارف کی طرح ٹیسٹنگ۔"
+    },
+    {
+      "kind": "end",
+      "small": "RAFTAAR EXPRESS",
+      "big": "FOLLOW THE JOURNEY",
+      "accent": "FOLLOW",
+      "sub": "Journey ka hissa bano · raftaarexpress.pk",
+      "items": ["Day 5 · Building in public"],
+      "voice": "رفتار کے اس سفر کا حصہ بنیں، فالو کریں۔"
+    }
+  ]
+}
