@@ -32,7 +32,7 @@ export const SOCIAL = [
   { name: "TikTok", href: "https://www.tiktok.com/@raftaar.express.o" },
 ] as const;
 
-export const WEBSITE = "https://raftaar-web.yousuf-003.workers.dev";
+export const WEBSITE = "https://raftaarexpress.pk";
 
 export interface TeamMember {
   readonly name: string;

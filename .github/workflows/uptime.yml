@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      SITE: https://raftaar-web.yousuf-003.workers.dev
+      SITE: https://raftaarexpress.pk
     steps:
       - name: Probe pages and database
         id: probe
