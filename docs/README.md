@@ -5,13 +5,14 @@ document is short and points to the code or test that proves it.
 
 ## 1. What the system is
 
-| Document                             | Answers                                                             |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| [`../README.md`](../README.md)       | What Raftaar Express is, repo layout, how to run it                 |
-| [`architecture.md`](architecture.md) | Layers, where each kind of code goes, request flow, conventions     |
-| [`adr/`](adr)                        | Every significant decision, with the reason and the alternatives    |
-| [`rpc-register.md`](rpc-register.md) | Every privileged database function: who may call it, what it checks |
-| [`pricing/`](pricing)                | How prices are set and approved                                     |
+| Document                             | Answers                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| [`../README.md`](../README.md)       | What Raftaar Express is, repo layout, how to run it                      |
+| [`architecture.md`](architecture.md) | Layers, where each kind of code goes, request flow, conventions          |
+| [`system-map/`](system-map)          | Every feature: screens, database functions, flow diagram, failures, KPIs |
+| [`adr/`](adr)                        | Every significant decision, with the reason and the alternatives         |
+| [`rpc-register.md`](rpc-register.md) | Every privileged database function: who may call it, what it checks      |
+| [`pricing/`](pricing)                | How prices are set and approved                                          |
 
 ## 2. How it is kept safe
 
