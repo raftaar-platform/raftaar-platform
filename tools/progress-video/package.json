@@ -13,11 +13,11 @@
     "render": "remotion render src/index.ts ProgressUpdate out/progress.mp4 --props=out/props.json"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.547",
-    "@remotion/media-utils": "4.0.547",
+    "@remotion/cli": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.547"
+    "remotion": "4.0.548"
   },
   "devDependencies": {
     "@types/react": "19.3.3"
