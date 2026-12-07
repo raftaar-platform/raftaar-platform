@@ -1,4 +1,5 @@
--- T-143 step 3 (ADR 0016): shortage recovery from commission, monthly statement (only what was
+-- T-143 step 3 (ADR 0016, 0018): no short close at a partner, old shortage recovered from commission,
+-- statement held while cash days are open, monthly statement (only what was
 -- earned up to the end of that month), three-person maker-checker payout.
 -- Always rolls back; success = ERROR: ALL_TESTS_PASSED.
 do $$
@@ -6,7 +7,7 @@ declare
   a1 uuid := gen_random_uuid(); f1 uuid := gen_random_uuid(); f2 uuid := gen_random_uuid(); f3 uuid := gen_random_uuid();
   shop uuid := gen_random_uuid(); isb uuid; mux uuid; rs uuid; app uuid; node uuid; jid bigint; cur char(3) := 'PKR';
   last_month date := (date_trunc('month', private.pk_now()) - interval '1 month')::date;
-  close jsonb; st jsonb; x jsonb; failed boolean; payout uuid;
+  close jsonb; st jsonb; x jsonb; failed boolean; payout uuid; old_close uuid;
 begin
   select id into isb from public.cities where name = 'Islamabad';
   select id into mux from public.cities where name = 'Multan';
@@ -39,17 +40,45 @@ begin
     jsonb_build_object('account', private.ledger_account('DELIVERY_REVENUE', cur), 'amount', -10000)));
   execute 'set local role authenticated';
 
-  -- A. the partner closes the day Rs 10 short; finance recovers it from commission (once)
+  -- A. ADR 0018: the partner cannot close the day short either. A shortage left from before the
+  --    rule (SHORT_PENDING) is still recovered from commission by finance, once.
   perform set_config('request.jwt.claims', json_build_object('sub', shop, 'role', 'authenticated', 'aal', 'aal1')::text, true);
-  close := public.close_cash_day(node, 9000, 'Gave wrong change to a customer');
   failed := false;
-  begin perform public.recover_cash_short((close ->> 'id')::uuid);
+  begin perform public.close_cash_day(node, 9000, 'Gave wrong change to a customer');
+  exception when check_violation then failed := sqlerrm = 'CASH_SHORT_DAY_STAYS_OPEN'; end;
+  assert failed, 'A: partner cannot close short';
+  execute 'reset role';
+  -- an old shortage (5 days ago) and cash taken 3 days ago with no close since
+  perform private.post_journal('cash_close_short', cur, jsonb_build_array(
+    jsonb_build_object('account', private.ledger_account('SUSPENSE', cur), 'amount', 1000),
+    jsonb_build_object('account', private.ledger_account('NODE_CASH', cur, p_node => node), 'amount', -1000)));
+  insert into public.cash_closes (node_id, business_date, expected_minor, counted_minor, currency, reason, status, closed_by)
+  values (node, private.pk_now()::date - 5, 1000, 0, cur, 'Old shortage before ADR 0018', 'SHORT_PENDING', shop) returning id into old_close;
+  insert into public.journals (kind, currency, reference, idempotency_key)
+  values ('counter_payment', cur, 'test', 'test:3-days:' || node::text) returning id into jid;
+  insert into public.ledger_entries (journal_id, account_id, amount_minor, created_at) values
+    (jid, private.ledger_account('NODE_CASH', cur, p_node => node), 5000, now() - interval '3 days'),
+    (jid, private.ledger_account('DELIVERY_REVENUE', cur), -5000, now() - interval '3 days');
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', shop, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  failed := false;
+  begin perform public.recover_cash_short(old_close);
   exception when insufficient_privilege then failed := true; end;
   assert failed, 'A: partner cannot recover their own shortage';
   perform set_config('request.jwt.claims', json_build_object('sub', f1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-  x := public.recover_cash_short((close ->> 'id')::uuid, 'Agreed with the partner');
+  x := public.recover_cash_short(old_close, 'Agreed with the partner');
   assert x ->> 'status' = 'SHORT_RECOVERED' and (x ->> 'amount_minor')::bigint = 1000, 'A: Rs 10 recovered';
-  assert (public.recover_cash_short((close ->> 'id')::uuid) ->> 'repeat')::boolean, 'A: double tap';
+  assert (public.recover_cash_short(old_close) ->> 'repeat')::boolean, 'A: double tap';
+
+  -- A2. payment held while the day with cash 3 days ago is not accounted for; closing today settles it
+  failed := false;
+  begin perform public.create_partner_statement(node, last_month);
+  exception when check_violation then failed := sqlerrm = 'OPEN_CASH_DAYS'; end;
+  assert failed, 'A2: statement held for open cash days';
+  perform set_config('request.jwt.claims', json_build_object('sub', shop, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  close := public.close_cash_day(node, 14000);
+  assert close ->> 'status' = 'BALANCED', 'A2: full cash closes ' || close::text;
+  perform set_config('request.jwt.claims', json_build_object('sub', f1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 
   -- B. statements: the current month is refused; last month = Rs 1,000 only (this month's Rs 300 and the Rs 10 are not in it)
   failed := false;

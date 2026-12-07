@@ -6,7 +6,11 @@ import { supabaseServer } from "../../lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/;
 export type HubResult =
-  { readonly ok: true; readonly rows: readonly ScanResult[] } | { readonly ok: false };
+  | { readonly ok: true; readonly rows: readonly ScanResult[] }
+  | { readonly ok: false; readonly reason?: string | undefined };
+
+/** Whole-run refusals that the hub screen explains (ADR 0018: rider cash must be settled first). */
+const RUN_BLOCKS = ["RIDER_COD_NOT_SETTLED", "RIDER_CASH_LIMIT", "RIDER_NOT_ACTIVE_HERE"] as const;
 
 /** Receive scanned parcels at the hub (the database checks staff, states and hub). */
 export async function receiveParcels(node: string, text: string): Promise<HubResult> {
@@ -34,7 +38,7 @@ export async function dispatchParcels(
     p_rider: rider,
     p_awbs: list,
   });
-  if (error) return { ok: false };
+  if (error) return { ok: false, reason: RUN_BLOCKS.find((c) => error.message.startsWith(c)) };
   revalidatePath("/hub");
   return { ok: true, rows: parseScanResults(data) };
 }
