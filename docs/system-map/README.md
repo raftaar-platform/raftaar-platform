@@ -60,7 +60,7 @@ flowchart LR
 | 04  | Seller sign-up and KYC                          | Seller, admin              | Live                          | to write                                               |
 | 05  | Seller booking (single, bulk, labels)           | Seller                     | Live                          | to write                                               |
 | 06  | Seller pickup requests                          | Seller, admin              | Live                          | to write                                               |
-| 07  | Counter walk-in booking and drop-off            | Counter agent              | Live                          | to write                                               |
+| 07  | Counter walk-in booking and drop-off            | Counter agent              | Live                          | [07-counter.md](./07-counter.md)                       |
 | 08  | Hub receive, dispatch, delivery runs            | Hub staff, rider           | Live                          | to write                                               |
 | 09  | Rider delivery, proof of delivery, offline sync | Rider                      | Live                          | to write                                               |
 | 10  | Tracking and buyer link                         | Buyer                      | Live                          | to write                                               |
