@@ -24,7 +24,8 @@
 
 | Event                                                                      | Debit                          | Credit               |
 | -------------------------------------------------------------------------- | ------------------------------ | -------------------- |
-| Day close, cash short                                                      | PARTNER_PAYABLE (that partner) | NODE_CASH            |
+| Day close, cash short (at close)                                           | SUSPENSE                       | NODE_CASH            |
+| Finance approves recovery of the shortage                                  | PARTNER_PAYABLE (that partner) | SUSPENSE             |
 | Day close, cash over                                                       | NODE_CASH                      | SUSPENSE (cash over) |
 | Daily bank deposit                                                         | COMPANY_BANK                   | NODE_CASH            |
 | Outlet commission (12% of fee before tax, per parcel booked at the outlet) | COMMISSION_EXPENSE             | PARTNER_PAYABLE      |
