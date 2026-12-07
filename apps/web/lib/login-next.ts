@@ -1,5 +1,8 @@
-/** Where a seller goes after signing in: only seller pages, never another site (T-116). */
+/**
+ * Where a person goes after signing in: only seller pages (T-116) or the customer
+ * home-pickup pages (T-122), never another site.
+ */
 export function safeSellerNext(v: unknown): string {
   const s = typeof v === "string" ? v : "";
-  return /^\/seller(\/[a-z0-9-]+)*$/.test(s) ? s : "";
+  return /^\/(seller|send)(\/[a-z0-9-]+)*$/.test(s) ? s : "";
 }

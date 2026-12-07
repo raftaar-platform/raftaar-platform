@@ -7,6 +7,7 @@ export const SITE_URL = "https://raftaarexpress.pk";
 export const PUBLIC_PAGES = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/track", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/send", priority: 0.9, changeFrequency: "monthly" },
   { path: "/investors", priority: 0.7, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
   { path: "/login", priority: 0.5, changeFrequency: "yearly" },
@@ -14,4 +15,12 @@ export const PUBLIC_PAGES = [
   { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
 ] as const;
 
-export const PRIVATE_PATHS = ["/seller", "/admin", "/staff", "/design", "/c/", "/api/"] as const;
+export const PRIVATE_PATHS = [
+  "/send/bookings",
+  "/seller",
+  "/admin",
+  "/staff",
+  "/design",
+  "/c/",
+  "/api/",
+] as const;
