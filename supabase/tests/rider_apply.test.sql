@@ -66,3 +66,4 @@ begin
 
   raise exception 'ALL_TESTS_PASSED';
 end $$;
+

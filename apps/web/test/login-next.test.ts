@@ -7,6 +7,7 @@ describe("login return address", () => {
     expect(safeSellerNext("/seller")).toBe("/seller");
     expect(safeSellerNext("/send")).toBe("/send");
     expect(safeSellerNext("/send/bookings")).toBe("/send/bookings");
+    expect(safeSellerNext("/apply/rider")).toBe("/apply/rider");
     expect(safeSellerNext("/sender")).toBe("");
     expect(safeSellerNext("/admin")).toBe("");
     expect(safeSellerNext("//evil.test")).toBe("");

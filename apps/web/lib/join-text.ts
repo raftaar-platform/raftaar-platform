@@ -13,6 +13,7 @@ export const JOIN_TEXT = {
   en: {
     title: "Work with Raftaar Express",
     lead: "Pick how you want to join. Each one has its own sign-up, its own screen and its own pay.",
+    applyOnline: "Apply online",
     apply: "Apply on WhatsApp",
     email: "Apply by email",
     soon: "Online application form is coming next. Until then apply on WhatsApp or email and we call you back.",
@@ -81,6 +82,7 @@ export const JOIN_TEXT = {
   ur: {
     title: "رفتار ایکسپریس کے ساتھ کام کریں",
     lead: "چنیں کہ آپ کس طرح ساتھ آنا چاہتے ہیں۔ ہر ایک کا اپنا سائن اپ، اپنی اسکرین اور اپنی کمائی ہے۔",
+    applyOnline: "آن لائن درخواست دیں",
     apply: "واٹس ایپ پر درخواست دیں",
     email: "ای میل سے درخواست دیں",
     soon: "آن لائن درخواست فارم اگلے مرحلے میں آ رہا ہے۔ تب تک واٹس ایپ یا ای میل پر درخواست دیں، ہم آپ کو کال کریں گے۔",
