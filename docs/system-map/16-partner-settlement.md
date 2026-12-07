@@ -1,15 +1,16 @@
 # 16 Partner settlement: daily cash close, bank deposit, commission
 
-- **Tasks / PRs:** T-143 (step 1 #113 cash close and deposit; step 2 commission accrual)
+- **Tasks / PRs:** T-143 (#113 cash close and deposit, #114 commission, #115 payouts), T-144 (company node cash rule)
 - **Decisions:** ADR 0016 (monthly payout, full cash to bank daily, shortage from commission,
-  onboarding fee over 12 months), ADR 0015 (rates)
+  onboarding fee over 12 months), ADR 0017 (company node cannot close short), ADR 0015 (rates)
 - **Who:** counter agent / hub staff (close and deposit), finance (shortage, payouts)
-- **Status:** step 1 live in the database (no screen yet); steps 2 to 5 planned
+- **Status:** steps 1 to 3 live in the database (no screens yet); onboarding fee and screens next
 
 ## What it does
 
 Every outlet and hub sends all the cash it collects to the company bank every day and closes the
-day by counting the cash. Any shortage is parked in a suspense account until finance recovers it
+day by counting the cash. A company-run node cannot close the day short: staff make up the cash
+first (ADR 0017). At a partner node a shortage is parked in suspense until finance recovers it
 from the partner's commission. Commission is earned per parcel and paid monthly.
 
 ## Screens
@@ -41,9 +42,12 @@ flowchart TD
   B --> E[End of day: staff counts cash<br/>node_cash_position shows what to expect]
   E --> F{Counted vs expected}
   F -- equal --> G[close_cash_day: BALANCED]
-  F -- short --> H[Reason required<br/>Dr SUSPENSE / Cr NODE_CASH<br/>SHORT_PENDING]
+  F -- short, company node --> X[Refused: CASH_SHORT_DAY_STAYS_OPEN<br/>staff make up the cash and count again]
+  X --> E
+  F -- short, partner node --> H[Reason required<br/>Dr SUSPENSE / Cr NODE_CASH<br/>SHORT_PENDING]
   F -- over --> I[Dr NODE_CASH / Cr SUSPENSE<br/>OVER, investigated]
   H --> J[Finance: recover_cash_short<br/>Dr PARTNER_PAYABLE / Cr SUSPENSE]
+  B -. day not closed .-> U[unclosed_cash_days: finance follows up next morning]
   K[Each parcel / COD handover / hub scan] --> L[Commission accrues automatically<br/>Dr COMMISSION_EXPENSE / Cr PARTNER_PAYABLE]
   L --> M[Month over: create_partner_statement (maker) -> approve (2nd person) -> mark paid with bank ref (3rd person) by the 5th]
 ```

@@ -67,3 +67,5 @@ DEFERRED_INCOME, PARTNER_FEE_INCOME. Every journal balances (existing trigger).
   twice. Three different finance people: the maker cannot approve and the approver cannot mark it
   paid. Shortages at company-run nodes are not recovered from anyone; they stay in suspense for an
   admin decision (no write-off rule yet).
+- Amended by ADR 0017 (7 Dec 2026): company-run nodes can no longer close a day short; only
+  partner nodes use the shortage-from-commission path.
