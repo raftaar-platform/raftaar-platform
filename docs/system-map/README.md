@@ -69,7 +69,7 @@ flowchart LR
 | 13  | Staff sign-in, two-step, devices                | Staff                      | Live                          | to write                                               |
 | 14  | Emails, outbox and jobs                         | System                     | Live                          | to write                                               |
 | 15  | Health, uptime, backups                         | System                     | Live                          | to write                                               |
-| 16  | Partner settlement (commission, cash close)     | Outlet, hub, finance       | Planned (T-143)               | to write                                               |
+| 16  | Partner settlement (commission, cash close)     | Outlet, hub, finance       | Step 1 live (T-143, ADR 0016) | [16-partner-settlement.md](./16-partner-settlement.md) |
 | 17  | Marketplace, shop software, stock sync          | Sellers, shops             | Planned (T-304, T-402, T-403) | to write                                               |
 
 Decisions behind the rules are in [`docs/adr`](../adr); every database function is in

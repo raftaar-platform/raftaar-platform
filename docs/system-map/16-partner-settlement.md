@@ -1,0 +1,73 @@
+# 16 Partner settlement: daily cash close, bank deposit, commission
+
+- **Tasks / PRs:** T-143 (step 1: this page's first section)
+- **Decisions:** ADR 0016 (monthly payout, full cash to bank daily, shortage from commission,
+  onboarding fee over 12 months), ADR 0015 (rates)
+- **Who:** counter agent / hub staff (close and deposit), finance (shortage, payouts)
+- **Status:** step 1 live in the database (no screen yet); steps 2 to 5 planned
+
+## What it does
+
+Every outlet and hub sends all the cash it collects to the company bank every day and closes the
+day by counting the cash. Any shortage is parked in a suspense account until finance recovers it
+from the partner's commission. Commission is earned per parcel and paid monthly.
+
+## Screens
+
+| Route                                        | File             | Who     |
+| -------------------------------------------- | ---------------- | ------- |
+| Counter / hub "Close day" and "Bank deposit" | planned (step 5) | Staff   |
+| Finance "Partner settlement"                 | planned (step 5) | Finance |
+
+## Database
+
+| Function / table                                                                                | Migration                                   | Notes                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------- |
+| Ledger types PARTNER_PAYABLE, COMMISSION_EXPENSE, SUSPENSE, DEFERRED_INCOME, PARTNER_FEE_INCOME | `20261207135009_settlement_accounts.sql`    | PARTNER_PAYABLE is per node               |
+| `cash_closes`, `bank_deposits` (append-only)                                                    | `20261207135013_cash_close_and_deposit.sql` | RLS: node staff or finance                |
+| `node_cash_position`                                                                            | same                                        | Expected cash, today's close and deposits |
+| `close_cash_day`                                                                                | same                                        | Once per node per day                     |
+| `record_bank_deposit`                                                                           | same                                        | Unique slip number                        |
+
+## Flow (one day at an outlet)
+
+```mermaid
+flowchart TD
+  A[Cash comes in: walk-in fees, home-pickup fees, rider COD deposits] --> B[(NODE_CASH for this node)]
+  B --> C[Next working day: staff deposits all cash at the bank]
+  C --> D[record_bank_deposit with slip number<br/>Dr COMPANY_BANK / Cr NODE_CASH]
+  B --> E[End of day: staff counts cash<br/>node_cash_position shows what to expect]
+  E --> F{Counted vs expected}
+  F -- equal --> G[close_cash_day: BALANCED]
+  F -- short --> H[Reason required<br/>Dr SUSPENSE / Cr NODE_CASH<br/>SHORT_PENDING]
+  F -- over --> I[Dr NODE_CASH / Cr SUSPENSE<br/>OVER, investigated]
+  H --> J[Finance: recover from partner commission<br/>Dr PARTNER_PAYABLE / Cr SUSPENSE (step 3)]
+  K[Each parcel / COD handover / hub scan] --> L[Commission accrues<br/>Dr COMMISSION_EXPENSE / Cr PARTNER_PAYABLE (step 2)]
+  L --> M[Month end statement -> finance maker-checker -> bank transfer by the 5th (step 3)]
+```
+
+## When things go wrong
+
+| Situation                                            | What happens                                                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Double tap on Close day                              | Same close returned; one close per node per day                                            |
+| Double tap on deposit                                | Same slip + node + amount returns the first deposit                                        |
+| Same slip used at another node or for another amount | `SLIP_ALREADY_USED`                                                                        |
+| Deposit more than the cash held                      | `MORE_THAN_CASH_HELD`                                                                      |
+| Back-dated deposit older than 7 days                 | `BAD_DATE`                                                                                 |
+| Cash short with no reason                            | `REASON_REQUIRED`                                                                          |
+| Someone from another node                            | `NOT_STAFF_AT_THIS_NODE`                                                                   |
+| No internet at the counter                           | Close and deposit wait until online; the cash stays in the drawer and is counted next time |
+
+## KPIs
+
+Days closed per node vs days open; nodes with cash not deposited for more than one working day;
+total in suspense; shortage per node per month; commission per node (step 2).
+
+## Tests
+
+`supabase/tests/cash_close.test.sql`.
+
+## Where to change what
+
+Rules → ADR 0016 first (founder decision), then `close_cash_day` / `record_bank_deposit`.
