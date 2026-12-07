@@ -1,5 +1,5 @@
 -- T-143 step 3 (ADR 0016, 0018): no short close at a partner, old shortage recovered from commission,
--- statement held while cash days are open, monthly statement (only what was
+-- statement held while cash days are open or the security deposit is due, monthly statement (only what was
 -- earned up to the end of that month), three-person maker-checker payout.
 -- Always rolls back; success = ERROR: ALL_TESTS_PASSED.
 do $$
@@ -79,6 +79,15 @@ begin
   close := public.close_cash_day(node, 14000);
   assert close ->> 'status' = 'BALANCED', 'A2: full cash closes ' || close::text;
   perform set_config('request.jwt.claims', json_build_object('sub', f1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+
+  -- A3. ADR 0019: no statement until the Rs 100,000 security deposit is held
+  failed := false;
+  begin perform public.create_partner_statement(node, last_month);
+  exception when check_violation then failed := sqlerrm = 'DEPOSIT_DUE'; end;
+  assert failed, 'A3: deposit due';
+  perform public.record_security_deposit(node, null, 10000000, 'IBFT-990011');
+  assert (select (e ->> 'deposit_due_minor')::bigint from jsonb_array_elements(public.partner_settlement_overview()) e
+          where e ->> 'code' = 'ISB-OUT-78') = 0, 'A3: deposit in full';
 
   -- B. statements: the current month is refused; last month = Rs 1,000 only (this month's Rs 300 and the Rs 10 are not in it)
   failed := false;

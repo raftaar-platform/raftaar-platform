@@ -83,3 +83,31 @@ describe("TypeScript ↔ SQL parity", () => {
     }
   });
 });
+
+describe("freelance levels: TypeScript ↔ SQL parity (ADR 0019)", () => {
+  it("seeds the same levels as FREELANCE_LEVELS", async () => {
+    const { FREELANCE_LEVELS } = await import("../src/freelance-limits.js");
+    const file = readdirSync(migrationsDir).find((f) =>
+      f.endsWith("_security_deposits_rider_limits.sql"),
+    );
+    if (!file) throw new Error("security_deposits_rider_limits migration not found");
+    const sql = readFileSync(join(migrationsDir, file), "utf8");
+    const block =
+      /-- parity:freelance-levels:start([\s\S]*?)-- parity:freelance-levels:end/.exec(sql)?.[1] ??
+      "";
+    const rows = [...block.matchAll(/\((\d+), (\d+), (\d+), (\d+|null)\)/g)].map((m) => ({
+      level: Number(m[1]),
+      minCodDeliveries: Number(m[2]),
+      cashLimitMinor: Number(m[3]),
+      parcelCap: m[4] === "null" ? null : Number(m[4]),
+    }));
+    expect(rows).toEqual(
+      FREELANCE_LEVELS.map((l) => ({
+        level: l.level,
+        minCodDeliveries: l.minCodDeliveries,
+        cashLimitMinor: l.cashLimit.amountMinor,
+        parcelCap: l.parcelCap,
+      })),
+    );
+  });
+});
