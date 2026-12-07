@@ -5,7 +5,11 @@ const config: NextConfig = {
   transpilePackages: ["@raftaar/domain", "@raftaar/tokens", "@raftaar/schemas"],
   poweredByHeader: false,
   // packages/domain uses NodeNext-style ".js" import paths for its .ts files.
-  experimental: { extensionAlias: { ".js": [".ts", ".tsx", ".js"] } },
+  // Phone photos for KYC and rider documents can be a few MB (files are checked again server-side).
+  experimental: {
+    extensionAlias: { ".js": [".ts", ".tsx", ".js"] },
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   async headers() {
     return [
       {

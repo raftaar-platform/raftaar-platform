@@ -21,6 +21,7 @@ export const PUBLIC_PAGES = [
 
 export const PRIVATE_PATHS = [
   "/send/bookings",
+  "/apply/",
   "/seller",
   "/admin",
   "/staff",

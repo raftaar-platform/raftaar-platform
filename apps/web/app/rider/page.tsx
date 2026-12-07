@@ -24,6 +24,9 @@ export default async function RiderPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // T-126: an applicant who is not yet verified goes to the application, not the run.
+  const { data: app } = await supabase.rpc("my_rider_application");
+  if (app && (app as { active?: boolean }).active !== true) redirect(`/apply/rider?lang=${lang}`);
   await requireStaffDevice(supabase, "/rider");
   const { data } = await supabase.rpc("rider_my_run");
   const other = lang === "ur" ? "en" : "ur";

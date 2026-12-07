@@ -4,5 +4,5 @@
  */
 export function safeSellerNext(v: unknown): string {
   const s = typeof v === "string" ? v : "";
-  return /^\/(seller|send)(\/[a-z0-9-]+)*$/.test(s) ? s : "";
+  return /^\/(seller|send|apply)(\/[a-z0-9-]+)*$/.test(s) ? s : "";
 }
