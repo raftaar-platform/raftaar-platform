@@ -26,6 +26,8 @@ export const HUB_TEXT = {
       RIDER_CASH_LIMIT:
         "This rider is holding Rs 30,000 or more. Take the cash first, then hand over parcels.",
       RIDER_NOT_ACTIVE_HERE: "This rider is not active at this hub.",
+      RIDER_COD_OVER_LIMIT: "Over this rider's COD limit: give to another rider",
+      RIDER_PARCEL_CAP: "New rider: 10 parcels at a time",
     } as Record<string, string>,
     other: "Could not save",
     ready: "Ready for delivery",
@@ -74,6 +76,8 @@ export const HUB_TEXT = {
         "اس رائیڈر کے پاس پچھلے دن کا کیش ہے۔ پہلے پورا کیش لیں، پھر پارسل دیں۔",
       RIDER_CASH_LIMIT: "اس رائیڈر کے پاس 30,000 روپے یا زیادہ ہیں۔ پہلے کیش لیں، پھر پارسل دیں۔",
       RIDER_NOT_ACTIVE_HERE: "یہ رائیڈر اس ہب پر فعال نہیں۔",
+      RIDER_COD_OVER_LIMIT: "اس رائیڈر کی COD حد سے زیادہ: کسی اور رائیڈر کو دیں",
+      RIDER_PARCEL_CAP: "نیا رائیڈر: ایک وقت میں 10 پارسل",
     } as Record<string, string>,
     other: "محفوظ نہیں ہو سکا",
     ready: "ڈیلیوری کے لیے تیار",

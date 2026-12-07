@@ -7,3 +7,4 @@ export * from "./rider-docs.js";
 export * from "./pricing.js";
 export * from "./payout.js";
 export * from "./partner-terms.js";
+export * from "./freelance-limits.js";

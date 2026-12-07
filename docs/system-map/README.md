@@ -52,25 +52,25 @@ flowchart LR
 
 ## Feature index
 
-| #   | Feature                                              | Who                        | Status                              | Map                                                              |
-| --- | ---------------------------------------------------- | -------------------------- | ----------------------------------- | ---------------------------------------------------------------- |
-| 01  | Send a parcel from home (no account)                 | Customer, counter, hub     | Live (T-122)                        | [01-customer-send.md](./01-customer-send.md)                     |
-| 02  | Rider joins and gets verified                        | Rider, admin / hub manager | Live (T-073, T-126)                 | [02-rider-onboarding.md](./02-rider-onboarding.md)               |
-| 03  | Outlet and hub partners join                         | Shop / space owner, admin  | Live (T-127, T-128)                 | [03-partner-onboarding.md](./03-partner-onboarding.md)           |
-| 04  | Seller sign-up and KYC                               | Seller, admin              | Live                                | to write                                                         |
-| 05  | Seller booking (single, bulk, labels)                | Seller                     | Live                                | to write                                                         |
-| 06  | Seller pickup requests                               | Seller, admin              | Live                                | to write                                                         |
-| 07  | Counter walk-in booking and drop-off                 | Counter agent              | Live                                | [07-counter.md](./07-counter.md)                                 |
-| 08  | Hub receive, dispatch, delivery runs                 | Hub staff, rider           | Live                                | to write                                                         |
-| 09  | Rider delivery, proof of delivery, offline sync      | Rider                      | Live                                | to write                                                         |
-| 10  | Tracking and buyer link                              | Buyer                      | Live                                | [10-tracking-and-buyer-link.md](./10-tracking-and-buyer-link.md) |
-| 11  | COD, ledger and payouts                              | Finance, seller            | Live                                | to write                                                         |
-| 12  | Complaints                                           | Seller, admin              | Live                                | to write                                                         |
-| 13  | Staff sign-in, two-step, devices                     | Staff                      | Live                                | to write                                                         |
-| 14  | Emails, outbox and jobs                              | System                     | Live                                | to write                                                         |
-| 15  | Health, uptime, backups                              | System                     | Live                                | to write                                                         |
-| 16  | Partner settlement (commission, cash close, payouts) | Outlet, hub, finance       | Steps 1 to 3 live (T-143, ADR 0016) | [16-partner-settlement.md](./16-partner-settlement.md)           |
-| 17  | Marketplace, shop software, stock sync               | Sellers, shops             | Planned (T-304, T-402, T-403)       | to write                                                         |
+| #   | Feature                                                        | Who                        | Status                                         | Map                                                              |
+| --- | -------------------------------------------------------------- | -------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
+| 01  | Send a parcel from home (no account)                           | Customer, counter, hub     | Live (T-122)                                   | [01-customer-send.md](./01-customer-send.md)                     |
+| 02  | Rider joins and gets verified                                  | Rider, admin / hub manager | Live (T-073, T-126)                            | [02-rider-onboarding.md](./02-rider-onboarding.md)               |
+| 03  | Outlet and hub partners join                                   | Shop / space owner, admin  | Live (T-127, T-128)                            | [03-partner-onboarding.md](./03-partner-onboarding.md)           |
+| 04  | Seller sign-up and KYC                                         | Seller, admin              | Live                                           | to write                                                         |
+| 05  | Seller booking (single, bulk, labels)                          | Seller                     | Live                                           | to write                                                         |
+| 06  | Seller pickup requests                                         | Seller, admin              | Live                                           | to write                                                         |
+| 07  | Counter walk-in booking and drop-off                           | Counter agent              | Live                                           | [07-counter.md](./07-counter.md)                                 |
+| 08  | Hub receive, dispatch, delivery runs                           | Hub staff, rider           | Live                                           | to write                                                         |
+| 09  | Rider delivery, proof of delivery, offline sync                | Rider                      | Live                                           | [09-rider-delivery.md](./09-rider-delivery.md)                   |
+| 10  | Tracking and buyer link                                        | Buyer                      | Live                                           | [10-tracking-and-buyer-link.md](./10-tracking-and-buyer-link.md) |
+| 11  | COD, ledger and payouts                                        | Finance, seller            | Live                                           | to write                                                         |
+| 12  | Complaints                                                     | Seller, admin              | Live                                           | to write                                                         |
+| 13  | Staff sign-in, two-step, devices                               | Staff                      | Live                                           | to write                                                         |
+| 14  | Emails, outbox and jobs                                        | System                     | Live                                           | to write                                                         |
+| 15  | Health, uptime, backups                                        | System                     | Live                                           | to write                                                         |
+| 16  | Partner settlement (commission, cash close, payouts, deposits) | Outlet, hub, finance       | Steps 1 to 3 live; deposits (ADR 0016 to 0019) | [16-partner-settlement.md](./16-partner-settlement.md)           |
+| 17  | Marketplace, shop software, stock sync                         | Sellers, shops             | Planned (T-304, T-402, T-403)                  | to write                                                         |
 
 Decisions behind the rules are in [`docs/adr`](../adr); every database function is in
 [`docs/rpc-register.md`](../rpc-register.md).
