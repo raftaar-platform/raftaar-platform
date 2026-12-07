@@ -1,6 +1,7 @@
 # ADR 0014: Home pickup for ordinary customers (no seller account)
 
-- Status: Accepted (founder decision, 7 Dec 2026)
+- Status: Accepted (founder decision, 7 Dec 2026; payment rule confirmed by the founder the same day:
+  ordinary customers pay at pickup, "receiver pays" only for verified seller accounts)
 - Context: "Book a pickup" sent everyone to seller sign-up. Ordinary people who just want to
   send a parcel from home should not need a seller account.
 

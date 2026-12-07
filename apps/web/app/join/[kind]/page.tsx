@@ -78,20 +78,13 @@ export default async function JoinKindPage({
           </ol>
         </section>
         <section className="rx-card" style={{ marginTop: 16 }}>
-          {kind === "rider" ? null : (
-            <p className="rx-field__hint" style={{ marginTop: 0 }}>
-              {t.soon}
-            </p>
-          )}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            {kind === "rider" ? (
-              <Link className="rx-btn rx-btn--primary" href={`/apply/rider?lang=${lang}`}>
-                {t.applyOnline}
-              </Link>
-            ) : null}
+            <Link className="rx-btn rx-btn--primary" href={`/apply/${kind}?lang=${lang}`}>
+              {t.applyOnline}
+            </Link>
             {CONTACT.phone ? (
               <a
-                className={`rx-btn ${kind === "rider" ? "rx-btn--secondary" : "rx-btn--primary"}`}
+                className="rx-btn rx-btn--secondary"
                 href={whatsapp(message)}
                 target="_blank"
                 rel="noopener noreferrer"
