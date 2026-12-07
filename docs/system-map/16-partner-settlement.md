@@ -1,6 +1,6 @@
 # 16 Partner settlement: daily cash close, bank deposit, commission
 
-- **Tasks / PRs:** T-143 (step 1: this page's first section)
+- **Tasks / PRs:** T-143 (step 1 #113 cash close and deposit; step 2 commission accrual)
 - **Decisions:** ADR 0016 (monthly payout, full cash to bank daily, shortage from commission,
   onboarding fee over 12 months), ADR 0015 (rates)
 - **Who:** counter agent / hub staff (close and deposit), finance (shortage, payouts)
@@ -21,13 +21,14 @@ from the partner's commission. Commission is earned per parcel and paid monthly.
 
 ## Database
 
-| Function / table                                                                                | Migration                                   | Notes                                     |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------- |
-| Ledger types PARTNER_PAYABLE, COMMISSION_EXPENSE, SUSPENSE, DEFERRED_INCOME, PARTNER_FEE_INCOME | `20261207135009_settlement_accounts.sql`    | PARTNER_PAYABLE is per node               |
-| `cash_closes`, `bank_deposits` (append-only)                                                    | `20261207135013_cash_close_and_deposit.sql` | RLS: node staff or finance                |
-| `node_cash_position`                                                                            | same                                        | Expected cash, today's close and deposits |
-| `close_cash_day`                                                                                | same                                        | Once per node per day                     |
-| `record_bank_deposit`                                                                           | same                                        | Unique slip number                        |
+| Function / table                                                                                | Migration                                       | Notes                                             |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------- |
+| Ledger types PARTNER_PAYABLE, COMMISSION_EXPENSE, SUSPENSE, DEFERRED_INCOME, PARTNER_FEE_INCOME | `20261207135009_settlement_accounts.sql`        | PARTNER_PAYABLE is per node                       |
+| `cash_closes`, `bank_deposits` (append-only)                                                    | `20261207135013_cash_close_and_deposit.sql`     | RLS: node staff or finance                        |
+| `node_cash_position`                                                                            | same                                            | Expected cash, today's close and deposits         |
+| `close_cash_day`                                                                                | same                                            | Once per node per day                             |
+| `record_bank_deposit`                                                                           | same                                            | Unique slip number                                |
+| `partner_rates`, `partner_commissions`, `partner_earnings`, accrual triggers                    | `20261207152329_partner_commission_accrual.sql` | Partner nodes only; once per node + parcel + kind |
 
 ## Flow (one day at an outlet)
 
@@ -42,7 +43,7 @@ flowchart TD
   F -- short --> H[Reason required<br/>Dr SUSPENSE / Cr NODE_CASH<br/>SHORT_PENDING]
   F -- over --> I[Dr NODE_CASH / Cr SUSPENSE<br/>OVER, investigated]
   H --> J[Finance: recover from partner commission<br/>Dr PARTNER_PAYABLE / Cr SUSPENSE (step 3)]
-  K[Each parcel / COD handover / hub scan] --> L[Commission accrues<br/>Dr COMMISSION_EXPENSE / Cr PARTNER_PAYABLE (step 2)]
+  K[Each parcel / COD handover / hub scan] --> L[Commission accrues automatically<br/>Dr COMMISSION_EXPENSE / Cr PARTNER_PAYABLE]
   L --> M[Month end statement -> finance maker-checker -> bank transfer by the 5th (step 3)]
 ```
 
@@ -66,7 +67,7 @@ total in suspense; shortage per node per month; commission per node (step 2).
 
 ## Tests
 
-`supabase/tests/cash_close.test.sql`.
+`supabase/tests/cash_close.test.sql`, `partner_commission.test.sql`.
 
 ## Where to change what
 

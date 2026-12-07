@@ -50,3 +50,14 @@ DEFERRED_INCOME, PARTNER_FEE_INCOME. Every journal balances (existing trigger).
 - Cash never sits with a partner for more than one working day; shortages are visible daily.
 - Commission is earned per event, so a partner's statement can be traced parcel by parcel.
 - Changing any rate or rule here needs a founder decision and an update to this ADR.
+
+## Implementation notes
+
+- Step 1 (#113): cash close + bank deposit.
+- Step 2: commission accrues automatically for nodes created by an approved partner application.
+  Outlet commission is taken on walk-in parcels when the counter payment is recorded at a partner
+  `franchise_outlet` (base = fee minus tax, rounded down). Hub handling is Rs 15 at the first
+  scan-in of a parcel at a partner `city_hub` (one amount per parcel covers receive and dispatch).
+  The Rs 20 COD handover rate is stored but accrues only when outlets hand COD parcels to buyers
+  (feature not built yet). Rates live in `partner_rates` and must equal ADR 0015 and
+  `packages/domain/src/partner-terms.ts`; a test checks the database values.
