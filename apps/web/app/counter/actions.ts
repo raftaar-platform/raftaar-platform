@@ -2,6 +2,7 @@
 
 import { pkMobile } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
+import { checkAwb } from "../../lib/awb-input";
 import { kgToGrams, rupeesToMinor } from "../../lib/booking";
 import {
   cleanWalletRef,
@@ -14,6 +15,7 @@ import {
   type DropoffRow,
   parseDropoffResult,
 } from "../../lib/counter-dropoff";
+import { type FeeError, feeErrorFrom } from "../../lib/customer-fee";
 import { supabaseServer } from "../../lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -86,4 +88,31 @@ export async function counterDropoff(node: string, awbs: string[]): Promise<Drop
   const { data, error } = await supabase.rpc("counter_dropoff", { p_node: node, p_awbs: awbs });
   if (error) return { ok: false };
   return { ok: true, ...parseDropoffResult(data) };
+}
+
+export interface FeeState {
+  readonly error: FeeError | null;
+}
+
+/** Home-pickup fee (T-122, ADR 0014): the database checks staff, parcel, amount and money. */
+export async function collectCustomerFee(_prev: FeeState, form: FormData): Promise<FeeState> {
+  const lang = form.get("lang") === "en" ? "en" : "ur";
+  const node = String(form.get("node") ?? "");
+  const awb = checkAwb(String(form.get("awb") ?? ""));
+  const method = form.get("method") === "wallet" ? "wallet" : "cash";
+  const provider = form.get("provider");
+  const ref = cleanWalletRef(form.get("ref"));
+  if (!UUID.test(node)) return { error: "not_staff" };
+  if (!awb.ok) return { error: "awb" };
+  if (method === "wallet" && (!isWalletProvider(provider) || !ref)) return { error: "wallet" };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("collect_customer_fee", {
+    p_node: node,
+    p_awb: awb.awb,
+    p_method: method,
+    p_wallet_provider: method === "wallet" ? provider : null,
+    p_wallet_ref: method === "wallet" ? ref : null,
+  });
+  if (error) return { error: feeErrorFrom(error.message, error.code) };
+  redirect(`/counter/receipt/${awb.awb}?lang=${lang}`);
 }
