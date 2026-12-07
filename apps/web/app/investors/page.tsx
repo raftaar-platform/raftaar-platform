@@ -29,33 +29,43 @@ const BUILT = [
   ["Daily backups", "The database is backed up every night automatically."],
 ] as const;
 
-const WAYS = [
+/** T-129: each partner type goes to its own page; email only where no page exists yet. */
+type Link2 = { readonly href: string; readonly label: string };
+const WAYS: readonly { title: string; body: string; subject: string; links: readonly Link2[] }[] = [
   {
     title: "Invest",
     body: "Back the network as it opens in its first cities. We share the business plan, the numbers and the build progress with serious investors.",
     subject: "Investment enquiry: Raftaar Express",
+    links: [] as readonly Link2[],
   },
   {
     title: "Run a hub or outlet",
     body: "Own a shop or space in your city? Become a pickup and drop point and earn on every parcel that passes through it.",
     subject: "Hub / outlet partnership: Raftaar Express",
+    links: [
+      { href: "/join/outlet", label: "Open an outlet →" },
+      { href: "/join/hub", label: "Become a hub partner →" },
+    ],
   },
   {
     title: "Fleet and riders",
     body: "Bring riders or vehicles (foot, cycle, bike, car or van). Every rider is verified before taking work, and paid on clear rates.",
     subject: "Fleet partnership: Raftaar Express",
+    links: [{ href: "/join/rider", label: "Ride with us: pay and apply →" }],
   },
   {
     title: "Transport partners",
     body: "Bus and cargo operators can carry sealed parcel crates between cities on fixed routes, with every hand-over confirmed.",
     subject: "Transport partnership: Raftaar Express",
+    links: [] as readonly Link2[],
   },
   {
     title: "Business shipping",
     body: "Brands and stores with regular volume get a dedicated account, pickups on schedule and a single monthly statement.",
     subject: "Business shipping: Raftaar Express",
+    links: [{ href: "/login?mode=signup", label: "Open a business account →" }],
   },
-] as const;
+];
 
 const PHASES = [
   [
@@ -141,9 +151,17 @@ export default function InvestorsPage() {
                 <article key={w.title} className="rx-card rx-inv-card">
                   <h3 className="rx-h3">{w.title}</h3>
                   <p>{w.body}</p>
-                  <a href={mailto(w.subject)} className="rx-inv-link">
-                    Talk to us about this →
-                  </a>
+                  {w.links.length > 0 ? (
+                    w.links.map((l) => (
+                      <Link key={l.href} href={l.href} className="rx-inv-link">
+                        {l.label}
+                      </Link>
+                    ))
+                  ) : (
+                    <a href={mailto(w.subject)} className="rx-inv-link">
+                      Email us about this →
+                    </a>
+                  )}
                 </article>
               ))}
             </div>

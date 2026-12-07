@@ -5,7 +5,7 @@ const NAV = [
   { href: "/track", label: "Track parcel" },
   { href: "/#sellers", label: "For sellers" },
   { href: "/#pricing", label: "Pricing" },
-  { href: "/#riders", label: "Ride with us" },
+  { href: "/join", label: "Work with us" },
   { href: "/investors", label: "Investors" },
 ] as const;
 
