@@ -15,7 +15,7 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
   const node = board.node?.id ?? "";
   const [text, setText] = useState("");
   const [results, setResults] = useState<readonly ScanResult[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [rider, setRider] = useState(board.riders[0]?.id ?? "");
   const [pending, start] = useTransition();
@@ -24,7 +24,7 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
   const scan = scannedAwbs(text);
 
   const done = (r: HubResult) => {
-    setFailed(!r.ok);
+    setFailed(r.ok ? null : (r.reason ?? ""));
     setResults(r.ok ? r.rows : null);
     if (r.ok) router.refresh();
   };
@@ -91,7 +91,7 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
         </button>
       </section>
 
-      {failed ? <Banner tone="danger">{t.other}</Banner> : null}
+      {failed !== null ? <Banner tone="danger">{t.errors[failed] ?? t.other}</Banner> : null}
       {results ? (
         <section className="rx-card" aria-live="polite" aria-labelledby="res-h">
           <h2 id="res-h" className="rx-h3" style={{ marginTop: 0 }}>

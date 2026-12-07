@@ -2,16 +2,16 @@
 
 - **Tasks / PRs:** T-143 (#113 cash close and deposit, #114 commission, #115 payouts), T-144 (company node cash rule)
 - **Decisions:** ADR 0016 (monthly payout, full cash to bank daily, shortage from commission,
-  onboarding fee over 12 months), ADR 0017 (company node cannot close short), ADR 0015 (rates)
+  onboarding fee over 12 months), ADR 0017 and ADR 0018 (no node closes short; old rider COD blocks a new run; open cash days hold partner pay), ADR 0015 (rates)
 - **Who:** counter agent / hub staff (close and deposit), finance (shortage, payouts)
 - **Status:** steps 1 to 3 live in the database (no screens yet); onboarding fee and screens next
 
 ## What it does
 
 Every outlet and hub sends all the cash it collects to the company bank every day and closes the
-day by counting the cash. A company-run node cannot close the day short: staff make up the cash
-first (ADR 0017). At a partner node a shortage is parked in suspense until finance recovers it
-from the partner's commission. Commission is earned per parcel and paid monthly.
+day by counting the cash. No outlet or hub, company-run or partner, can close the day short: the
+full cash must be in first (ADR 0017, 0018). A rider holding COD from an earlier day gets no new
+run, and a partner's monthly payment waits while any of its cash days is unsettled. Commission is earned per parcel and paid monthly.
 
 ## Screens
 
@@ -42,12 +42,16 @@ flowchart TD
   B --> E[End of day: staff counts cash<br/>node_cash_position shows what to expect]
   E --> F{Counted vs expected}
   F -- equal --> G[close_cash_day: BALANCED]
-  F -- short, company node --> X[Refused: CASH_SHORT_DAY_STAYS_OPEN<br/>staff make up the cash and count again]
+  F -- short --> X[Refused: CASH_SHORT_DAY_STAYS_OPEN<br/>full cash in first, count again]
   X --> E
-  F -- short, partner node --> H[Reason required<br/>Dr SUSPENSE / Cr NODE_CASH<br/>SHORT_PENDING]
+  H[Old SHORT_PENDING from before ADR 0018]
   F -- over --> I[Dr NODE_CASH / Cr SUSPENSE<br/>OVER, investigated]
   H --> J[Finance: recover_cash_short<br/>Dr PARTNER_PAYABLE / Cr SUSPENSE]
   B -. day not closed .-> U[unclosed_cash_days: finance follows up next morning]
+  R[Rider returns with COD] --> S{Old COD or over Rs 30,000?}
+  S -- yes --> T[dispatch_for_delivery refused<br/>record_cash_deposit first]
+  S -- no --> V[New run allowed]
+  T --> A
   K[Each parcel / COD handover / hub scan] --> L[Commission accrues automatically<br/>Dr COMMISSION_EXPENSE / Cr PARTNER_PAYABLE]
   L --> M[Month over: create_partner_statement (maker) -> approve (2nd person) -> mark paid with bank ref (3rd person) by the 5th]
 ```
@@ -61,7 +65,6 @@ flowchart TD
 | Same slip used at another node or for another amount | `SLIP_ALREADY_USED`                                                                        |
 | Deposit more than the cash held                      | `MORE_THAN_CASH_HELD`                                                                      |
 | Back-dated deposit older than 7 days                 | `BAD_DATE`                                                                                 |
-| Cash short with no reason                            | `REASON_REQUIRED`                                                                          |
 | Someone from another node                            | `NOT_STAFF_AT_THIS_NODE`                                                                   |
 | No internet at the counter                           | Close and deposit wait until online; the cash stays in the drawer and is counted next time |
 
@@ -72,7 +75,7 @@ total in suspense; shortage per node per month; commission per node (step 2).
 
 ## Tests
 
-`supabase/tests/cash_close.test.sql`, `partner_commission.test.sql`, `partner_payouts.test.sql`.
+`supabase/tests/cash_close.test.sql`, `partner_commission.test.sql`, `partner_payouts.test.sql`, `courier_cash_standards.test.sql`.
 
 ## Where to change what
 

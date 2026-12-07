@@ -27,3 +27,4 @@
   supervisor; the staff member makes up the cash first and any refund is a separate HR decision.
 - Not done yet: blocking new cash at a node whose previous day is still open. If open days
   become common, that is the next control.
+- Extended by ADR 0018: the same rule now applies to partner nodes, and riders with old COD get no new run.

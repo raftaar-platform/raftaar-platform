@@ -21,6 +21,11 @@ export const HUB_TEXT = {
       NOT_AT_THIS_HUB: "Not at this hub for delivery",
       NOT_READY: "Not ready to go out",
       MAX_ATTEMPTS: "3 attempts made: hold or return",
+      RIDER_COD_NOT_SETTLED:
+        "This rider still holds cash from an earlier day. Take the full cash first, then hand over parcels.",
+      RIDER_CASH_LIMIT:
+        "This rider is holding Rs 30,000 or more. Take the cash first, then hand over parcels.",
+      RIDER_NOT_ACTIVE_HERE: "This rider is not active at this hub.",
     } as Record<string, string>,
     other: "Could not save",
     ready: "Ready for delivery",
@@ -65,6 +70,10 @@ export const HUB_TEXT = {
       NOT_AT_THIS_HUB: "اس ہب پر ڈیلیوری کے لیے نہیں",
       NOT_READY: "ابھی روانگی کے لیے تیار نہیں",
       MAX_ATTEMPTS: "3 کوششیں ہو چکیں: روکیں یا واپس کریں",
+      RIDER_COD_NOT_SETTLED:
+        "اس رائیڈر کے پاس پچھلے دن کا کیش ہے۔ پہلے پورا کیش لیں، پھر پارسل دیں۔",
+      RIDER_CASH_LIMIT: "اس رائیڈر کے پاس 30,000 روپے یا زیادہ ہیں۔ پہلے کیش لیں، پھر پارسل دیں۔",
+      RIDER_NOT_ACTIVE_HERE: "یہ رائیڈر اس ہب پر فعال نہیں۔",
     } as Record<string, string>,
     other: "محفوظ نہیں ہو سکا",
     ready: "ڈیلیوری کے لیے تیار",
