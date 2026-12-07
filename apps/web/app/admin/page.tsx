@@ -175,6 +175,9 @@ export default async function AdminHome({
           <Link href="/admin/staff" className="rx-btn rx-btn--secondary">
             Staff and devices
           </Link>
+          <Link href="/admin/partners" className="rx-btn rx-btn--secondary">
+            Partner applications
+          </Link>
           <Link href="/admin/riders" className="rx-btn rx-btn--secondary">
             Rider applications
           </Link>

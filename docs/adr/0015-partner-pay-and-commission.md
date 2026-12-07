@@ -27,6 +27,9 @@
 
 ## Consequences
 
-- Join pages show these terms. Ledger posting of partner earnings comes with settlement
+- Join pages show these terms. Outlet and hub partners apply online (T-127/T-128); approval only
+  creates the node and the staff login. The onboarding fee is collected offline for now and is not
+  posted to the ledger until settlement (T-143).
+- Ledger posting of partner earnings comes with settlement
   (T-143) and must follow the existing double-entry rules.
 - Verify against a real franchise agreement when one is available; update this ADR if changed.
