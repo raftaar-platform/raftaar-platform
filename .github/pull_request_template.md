@@ -8,6 +8,7 @@ T-0xx — <title> (link the task-sheet row and the FL flow)
 
 - [ ] `pnpm check` passes locally
 - [ ] New business rules have unit tests
+- [ ] The feature's page in `docs/system-map/` is updated (screens, functions, flow, failures, KPIs)
 
 ## Security checklist
 
