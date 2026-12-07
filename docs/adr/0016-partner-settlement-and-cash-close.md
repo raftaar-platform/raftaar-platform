@@ -61,3 +61,9 @@ DEFERRED_INCOME, PARTNER_FEE_INCOME. Every journal balances (existing trigger).
   The Rs 20 COD handover rate is stored but accrues only when outlets hand COD parcels to buyers
   (feature not built yet). Rates live in `partner_rates` and must equal ADR 0015 and
   `packages/domain/src/partner-terms.ts`; a test checks the database values.
+- Step 3: finance recovers a pending shortage from the partner (Dr PARTNER_PAYABLE / Cr SUSPENSE).
+  A monthly statement is allowed only after the month ends and pays exactly what was earned up to
+  that month's end minus earlier statements, so this month's earnings are never paid early or
+  twice. Three different finance people: the maker cannot approve and the approver cannot mark it
+  paid. Shortages at company-run nodes are not recovered from anyone; they stay in suspense for an
+  admin decision (no write-off rule yet).
