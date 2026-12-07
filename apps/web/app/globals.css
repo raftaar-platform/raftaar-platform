@@ -1014,6 +1014,8 @@ a.rx-dash__navitem:hover:not(.is-active) {
   margin: 0 0 16px;
 }
 .rx-inv-link {
+  display: block;
+  margin-top: 6px;
   font-weight: 600;
   color: var(--rx-indigo);
   text-decoration: none;
