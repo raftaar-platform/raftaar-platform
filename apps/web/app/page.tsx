@@ -146,6 +146,17 @@ export default function Home() {
               Pick who you are. Each of you gets a screen made for what you need to do.
             </p>
             <div className="rx-grid" style={{ ["--rx-min" as string]: "280px" }}>
+              <Link id="send" href="/send" className="rx-audience__card">
+                <span className="rx-audience__icon" style={{ background: "#EC0702" }}>
+                  <Icon d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10" color="#fff" />
+                </span>
+                <h3>I want to send a parcel</h3>
+                <p>
+                  No account needed. We pick it up from your door, you see the price first and pay
+                  the rider at pickup.
+                </p>
+                <span className="rx-audience__cta">Book a pickup →</span>
+              </Link>
               <Link id="sellers" href="/login?mode=signup" className="rx-audience__card">
                 <span className="rx-audience__icon" style={{ background: "#2E0970" }}>
                   <Icon d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6" color="#fff" />
@@ -168,7 +179,7 @@ export default function Home() {
                 </p>
                 <span className="rx-audience__cta">Track a parcel →</span>
               </Link>
-              <Link id="riders" href="/login" className="rx-audience__card">
+              <Link id="riders" href="/join/rider" className="rx-audience__card">
                 <span className="rx-audience__icon" style={{ background: "#EC0702" }}>
                   <Icon
                     d="M6 20a3 3 0 100-6 3 3 0 000 6zM18 20a3 3 0 100-6 3 3 0 000 6zM6 17l4-8h5l3 8"
@@ -182,6 +193,28 @@ export default function Home() {
                 </p>
                 <span className="rx-audience__cta">Become a rider →</span>
               </Link>
+              <Link id="outlets" href="/join/outlet" className="rx-audience__card">
+                <span className="rx-audience__icon" style={{ background: "#2E0970" }}>
+                  <Icon d="M3 10l2-6h14l2 6M4 10v10h16V10M9 20v-6h6v6" color="#fff" />
+                </span>
+                <h3>I have a shop</h3>
+                <p>
+                  Open a Raftaar outlet at your counter. Book walk-in parcels and earn a commission
+                  on each one.
+                </p>
+                <span className="rx-audience__cta">Open an outlet →</span>
+              </Link>
+              <Link id="hubs" href="/join/hub" className="rx-audience__card">
+                <span className="rx-audience__icon" style={{ background: "#FF7705" }}>
+                  <Icon d="M3 21V9l9-6 9 6v12M7 21v-8h10v8" color="#fff" />
+                </span>
+                <h3>I have space and staff</h3>
+                <p>
+                  Become a hub partner for your city. Receive, sort and send parcels and earn on
+                  each one.
+                </p>
+                <span className="rx-audience__cta">Become a hub partner →</span>
+              </Link>
             </div>
           </div>
         </section>
@@ -193,7 +226,7 @@ export default function Home() {
               <p className="rx-lead" style={{ marginBottom: 24 }}>
                 The price you see at booking is the price you pay. Tax shown separately.
               </p>
-              <Link id="book" href="/login" className="rx-btn rx-btn--primary rx-btn--lg">
+              <Link id="book" href="/send" className="rx-btn rx-btn--primary rx-btn--lg">
                 Get a quote
               </Link>
             </div>

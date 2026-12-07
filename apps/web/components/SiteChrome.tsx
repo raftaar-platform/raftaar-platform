@@ -72,6 +72,7 @@ export function SiteFooter() {
         <span>© {new Date().getFullYear()} Raftaar Express</span>
         <nav aria-label="Footer" className="rx-footer__links">
           <Link href="/contact">Contact</Link>
+          <Link href="/join">Work with us</Link>
           <Link href="/investors">Investors</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
