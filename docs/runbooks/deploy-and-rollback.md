@@ -28,9 +28,12 @@ Workflows: `.github/workflows/ci.yml`, `db-fresh.yml`, `db-tests.yml`, `deploy-w
 ## Database migrations
 
 - Each migration is one SQL file in `supabase/migrations/<version>_<name>.sql`, forward only.
-- Today the lead developer applies it to production through the Supabase migration API when
-  the PR opens (so the SQL tests can run against it), and commits the identical file. Planned
-  change (T-103): staging project first, then apply on merge from CI.
+- From 8 Dec 2026 (T-103, ADR 0021): name the file with a UTC timestamp
+  (`date -u +%Y%m%d%H%M%S`). The pull request proves it on a brand-new database
+  ("Database from scratch") and shows a dry run against production. After merge, the
+  "Database migrations" workflow applies it to production, then the live SQL tests run.
+  Nobody applies schema changes by hand or through the API, except a written emergency fix
+  that is committed as a migration the same day.
 - **Never edit an applied migration.** Fix forward with a new migration.
 - Destructive changes (drop, rename, type change) need two steps: add the new shape and move
   the app to it; remove the old shape in a later release.

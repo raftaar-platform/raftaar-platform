@@ -13,7 +13,7 @@ has to decide before Phase 2 (finance settlement page, deposit refunds) starts.
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phase 1 tasks                 | 57                                                                                                                                                             |
 | Done (merged to `main`)       | 55 (T-065 and T-067 code merged; T-067 waits on the rider test below)                                                                                          |
-| Needs the founder             | T-103 (GitHub Team plan, staging Supabase project), T-067 rider test                                                                                           |
+| Needs the founder             | T-067 rider test (T-103 done on the free plan, ADR 0021)                                                                                                       |
 | This pack                     | T-071                                                                                                                                                          |
 | Open pull requests            | Only this pack                                                                                                                                                 |
 | Decisions recorded this phase | ADR 0009 – 0020 (KYC, 2FA, counter payments, events, home pickup, partner pay, cash close, courier cash, deposits and freelance limits, offline delivery code) |
@@ -70,7 +70,7 @@ Supabase security advisor, run 8 Dec 2026:
 | Tables with row security but no policies | 16    | All in schema `legacy` (old data, not reachable by the app). Accepted; drop in Phase 2 clean-up.                      |
 | Functions callable without sign-in       | 5     | Intended public ones only: tracking (rate limited), buyer confirm/cancel/view link (secret link token), health check. |
 | Functions callable by signed-in users    | 109   | By design: every one is SECURITY DEFINER with `search_path=''` and checks the caller's role inside (rpc-register.md). |
-| `pg_net` extension in `public`           | 1     | Known (outgoing email). Move to its own schema with T-103 staging.                                                    |
+| `pg_net` extension in `public`           | 1     | Known (outgoing email). Move to its own schema in the Phase 2 clean-up.                                               |
 | Leaked-password protection off           | 1     | Not used: sign-in is by email code, no passwords.                                                                     |
 | Internal tables with `reg*` columns      | 4     | Event queue internals; no upgrade blocker today. Re-check before a Postgres major upgrade.                            |
 
@@ -82,7 +82,6 @@ device binding for riders and counters, photos in private buckets, threat model 
 
 | Item                                                                                         | Owner                             |
 | -------------------------------------------------------------------------------------------- | --------------------------------- |
-| T-103: GitHub Team plan (branch protection), staging Supabase project                        | Founder                           |
 | T-067: usability test with 3 riders on their own phones (also covers the T-066 device check) | Founder arranges, Claude supports |
 | Product Specification Pack BR-01 update for offline delivery (ADR 0020)                      | Founder approves wording          |
 | Airplane-mode run (§3.2)                                                                     | Founder / ops                     |

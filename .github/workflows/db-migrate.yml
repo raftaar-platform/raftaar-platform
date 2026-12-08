@@ -1,0 +1,49 @@
+name: Database migrations
+
+# T-103 (free plan): migrations reach production only from CI, only after merge to main, and
+# only after they have passed on a brand-new database ("Database from scratch" = our free
+# staging). On pull requests this lists what would be applied (dry run) and changes nothing.
+
+on:
+  pull_request:
+    paths: ["supabase/migrations/**", ".github/workflows/db-migrate.yml"]
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Skip when not configured
+        if: env.SUPABASE_DB_URL == ''
+        run: echo "::warning::SUPABASE_DB_URL secret is not set — migrations not applied."
+      - uses: supabase/setup-cli@v3
+        if: env.SUPABASE_DB_URL != ''
+        with:
+          version: 2.122.0
+      - name: Pending migrations (dry run)
+        if: env.SUPABASE_DB_URL != ''
+        run: supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+      - name: Wait for the fresh-database run to pass
+        if: env.SUPABASE_DB_URL != '' && github.event_name != 'pull_request'
+        run: scripts/ci/wait-for-check.sh fresh-db 30
+      - name: Apply to production
+        if: env.SUPABASE_DB_URL != '' && github.event_name != 'pull_request'
+        run: supabase db push --db-url "$SUPABASE_DB_URL"

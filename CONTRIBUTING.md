@@ -36,7 +36,11 @@ See [`docs/architecture.md`](docs/architecture.md). In short:
 - Apps depend on packages; packages never depend on apps.
 - Shared input shapes live in `packages/schemas` (Zod).
 - Database changes are SQL migrations under `supabase/migrations`, never manual edits in the
-  dashboard. Never edit an applied migration; fix forward.
+  dashboard. Never edit an applied migration; fix forward. They reach production only from CI
+  after merge (ADR 0021).
+- `main` takes changes only through merged pull requests. GitHub Free cannot enforce this on
+  a private repo, so "Main guard" flags any direct push and opens an issue; production deploys
+  and migrations wait for their checks to pass (ADR 0021).
 
 ## Style
 

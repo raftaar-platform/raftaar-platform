@@ -1,12 +1,12 @@
 # Environments
 
-| Environment | Database                                                               | Web app                                                         | Used for                         |
-| ----------- | ---------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------- |
-| Local       | Supabase CLI in Docker (`supabase start`)                              | `pnpm dev` (port 3000)                                          | Building and testing on a laptop |
-| CI          | Fresh local Supabase per PR ("Database from scratch") + live SQL tests | Production build only                                           | Every pull request               |
-| Preview     | Production database, test accounts only                                | Cloudflare preview version per PR (after the first main deploy) | Founder review of screens        |
-| Staging     | Not yet: second Supabase project planned (T-103)                       | —                                                               | Rehearsals with fake data        |
-| Production  | Supabase project `uurgtecyndrotvfzczkv` (Postgres 17, ap-southeast-1)  | Cloudflare Worker `raftaar-web` from `main`                     | Real customers                   |
+| Environment | Database                                                                                                                                                         | Web app                                                         | Used for                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------- |
+| Local       | Supabase CLI in Docker (`supabase start`)                                                                                                                        | `pnpm dev` (port 3000)                                          | Building and testing on a laptop          |
+| CI          | Fresh local Supabase per PR ("Database from scratch") + live SQL tests                                                                                           | Production build only                                           | Every pull request                        |
+| Preview     | Production database, test accounts only                                                                                                                          | Cloudflare preview version per PR (after the first main deploy) | Founder review of screens                 |
+| Staging     | Free: the fresh local Supabase built from every migration in CI ("Database from scratch"); a migration must pass there before it may reach production (ADR 0021) | —                                                               | Proving every migration before production |
+| Production  | Supabase project `uurgtecyndrotvfzczkv` (Postgres 17, ap-southeast-1)                                                                                            | Cloudflare Worker `raftaar-web` from `main`                     | Real customers                            |
 
 Live web app: https://raftaarexpress.pk (and www). DNS on Cloudflare since 4 Dec 2026; the Worker `raftaar-web` serves both as custom domains. Fallback: https://raftaar-web.yousuf-003.workers.dev
 
