@@ -52,6 +52,7 @@ create unique index job_app_one_open on public.job_applications (applicant_id, o
 alter table public.job_applications enable row level security;
 create policy job_app_read on public.job_applications for select to authenticated using (
   applicant_id = (select auth.uid()) or (select private.is_admin()));
+grant select on public.job_applications to authenticated;
 
 -- CVs: private; applicants upload only into their own folder; admin reads.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
