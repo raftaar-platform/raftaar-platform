@@ -15,10 +15,10 @@ run, and a partner's monthly payment waits while any of its cash days is unsettl
 
 ## Screens
 
-| Route                                        | File             | Who     |
-| -------------------------------------------- | ---------------- | ------- |
-| Counter / hub "Close day" and "Bank deposit" | planned (step 5) | Staff   |
-| Finance "Partner settlement"                 | planned (step 5) | Finance |
+| Route                                                                   | File                                                                             | Who                                  |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------ |
+| `/cash`: close day and bank deposit (linked from `/counter` and `/hub`) | `apps/web/app/cash/page.tsx`, `components/cash/CashDesk.tsx`, `lib/cash-desk.ts` | Counter and hub staff, own node only |
+| Finance "Partner settlement"                                            | planned (step 5b)                                                                | Finance                              |
 
 ## Database
 
