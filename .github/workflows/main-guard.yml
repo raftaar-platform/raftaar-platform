@@ -1,0 +1,33 @@
+name: Main guard
+
+# T-103 (free plan, founder decision 8 Dec 2026): GitHub Free cannot block direct pushes to
+# main in a private repository. This catches them instead: every commit on main must come
+# from a merged pull request. If not, the run fails and an issue is opened for the founder.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Commit must come from a merged pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          n=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main")] | length')
+          if [ "$n" -gt 0 ]; then echo "OK: commit came from a merged pull request."; exit 0; fi
+          gh issue create --repo "$REPO" --title "Direct push to main: ${SHA:0:7}" \
+            --body "Commit $SHA reached main without a pull request (CONTRIBUTING.md). Review it and revert if it should not be there." || true
+          echo "::error::Commit $SHA reached main without a pull request."
+          exit 1
