@@ -194,3 +194,5 @@ and KYC approved) for the booking RPC; `private.identity_hash(kind, number)` com
 `private.owned_seller()` and `private.my_owned_seller_ids()` find the caller's own seller.
 
 Private helpers added in T-064 (ADR 0020): `private.issue_delivery_code(parcel)` emails the buyer a delivery code at dispatch (valid until 12 noon next day, hash only, skipped if a valid code exists); `private.deliver_offline(awb, photo_path, lat, lng, accuracy_m, otp, at)` is called only by `apply_my_sync_events` for `deliver` events and applies the `rider_deliver` proof rules with the code checked at the time of delivery. `hub_board` now returns `needs_call`.
+
+Careers and newsroom (T-160, founder request 8 Dec 2026): `apply_for_job` (signed-in applicant, careers-form openings only, CV must be in their own `job-cvs` folder, one open application per opening, 5 a day), `my_job_applications`, `job_application_queue` / `review_job_application` / `save_job_opening` / `save_news_post` (admin only). Tables `job_openings` and `news_posts` are readable by anyone when open / published.
