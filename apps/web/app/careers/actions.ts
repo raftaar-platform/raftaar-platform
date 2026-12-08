@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { type CareerError, careerErrorFrom } from "../../lib/careers";
 import { sniffDoc } from "../../lib/rider-apply";
 import { supabaseServer } from "../../lib/supabase/server";
+import { pickedFile } from "../../components/ui/PhotoPick";
 
 const UUID = /^[0-9a-f-]{36}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -20,14 +21,14 @@ export async function applyForJob(_prev: CareerState, form: FormData): Promise<C
   const opening = s("opening");
   const phone = pkMobile.safeParse(s("phone"));
   const years = Number(s("experience"));
-  const cv = form.get("cv");
+  const cv = pickedFile(form, "cv");
   if (!UUID.test(opening)) return { error: "failed" };
   if (s("name").length < 2) return { error: "name" };
   if (!phone.success) return { error: "phone" };
   if (!UUID.test(s("city"))) return { error: "city" };
   if (s("education").length < 2 || !Number.isInteger(years) || years < 0 || years > 50)
     return { error: "details" };
-  if (!(cv instanceof File) || cv.size < 1 || cv.size > MAX_BYTES) return { error: "cv" };
+  if (!cv || cv.size > MAX_BYTES) return { error: "cv" };
   const bytes = new Uint8Array(await cv.arrayBuffer());
   const type = sniffDoc(bytes);
   if (!type) return { error: "cv" };

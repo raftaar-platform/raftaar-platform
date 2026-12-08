@@ -17,6 +17,7 @@ import { RIDER_TEXT } from "../../lib/rider-text";
 import { rs } from "../../lib/seller-dashboard";
 import { speak } from "../../lib/voice";
 import { Banner } from "../ui/Feedback";
+import { PhotoPick } from "../ui/PhotoPick";
 
 type Gps = { lat: number; lng: number; accuracy: number };
 
@@ -257,18 +258,12 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
 
       {mode === "deliver" ? (
         <div className="rx-run__flow">
-          <label
-            className={`rx-btn ${photo ? "rx-btn--secondary" : "rx-btn--primary"} rx-run__photo`}
-          >
-            📷 {photo ? t.photoDone : t.photo}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="rx-sr-only"
-              onChange={(e) => takePhoto(e.target.files?.[0])}
-            />
-          </label>
+          <div className="rx-run__photo">
+            <p className="rx-field__hint" style={{ margin: 0 }}>
+              {photo ? `✓ ${t.photoDone}` : t.photo}
+            </p>
+            <PhotoPick lang={lang} accept="image/*" onPick={takePhoto} primary={!photo} />
+          </div>
           <button
             type="button"
             className={`rx-btn ${gpsOk(gps) ? "rx-btn--secondary" : "rx-btn--primary"}`}

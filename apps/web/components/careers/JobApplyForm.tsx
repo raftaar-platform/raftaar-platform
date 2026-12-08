@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { applyForJob, type CareerState } from "../../app/careers/actions";
 import { CAREERS_TEXT, type Lang } from "../../lib/careers";
 import { Banner } from "../ui/Feedback";
+import { PhotoPick } from "../ui/PhotoPick";
 
 /** Careers form (office and hub staff openings). The server checks everything again. */
 export function JobApplyForm({
@@ -91,16 +92,15 @@ export function JobApplyForm({
           required
         />
       </label>
-      <label className="rx-field">
+      <div className="rx-field">
         <span>{t.cv}</span>
-        <input
+        <PhotoPick
+          lang={lang}
           name="cv"
-          type="file"
           accept="application/pdf,image/jpeg,image/png"
-          className="rx-input"
-          required
+          primary={false}
         />
-      </label>
+      </div>
       <label className="rx-field">
         <span>{t.note}</span>
         <textarea name="note" className="rx-input" dir="auto" rows={3} maxLength={1000} />

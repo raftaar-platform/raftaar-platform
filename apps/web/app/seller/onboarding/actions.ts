@@ -1,5 +1,6 @@
 "use server";
 
+import { pickedFile } from "../../../components/ui/PhotoPick";
 import { cnicInput, kycFileInput, payoutAccountInput, sellerProfileInput } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
 import { checkCnicPhoto } from "../../../lib/cnic-photo";
@@ -62,8 +63,8 @@ export async function saveCnic(form: FormData): Promise<void> {
 /** Uploads into the private bucket under <seller id>/<kind>/, then records it. */
 export async function uploadDocument(form: FormData): Promise<void> {
   const kind = String(form.get("kind")) as DocKind;
-  const file = form.get("file");
-  if (!DOC_KINDS.includes(kind) || !(file instanceof File)) back(form, { error: "file" });
+  const file = pickedFile(form, "file");
+  if (!DOC_KINDS.includes(kind) || !file) back(form, { error: "file" });
   const checked = kycFileInput.safeParse({ type: file.type, size: file.size });
   if (!checked.success) back(form, { error: "file" });
   // Look at the real bytes: card-shaped JPEG or PNG only (T-100).
