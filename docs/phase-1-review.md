@@ -94,9 +94,11 @@ until this gate is signed.
 
 ## 6. Sign-off
 
-| Check                   | Result                         | By      | Date       |
-| ----------------------- | ------------------------------ | ------- | ---------- |
-| 50-parcel internal test | Passed (automated)             | Claude  | 2026-12-08 |
-| Airplane-mode test      |                                |         |            |
-| Security checks         | Passed, items in §3.3 accepted |         |            |
-| **Phase 1 gate**        |                                | Founder |            |
+| Check                   | Result                                                                                                              | By                | Date       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- |
+| 50-parcel internal test | Passed (automated)                                                                                                  | Claude            | 2026-12-08 |
+| Airplane-mode test      |                                                                                                                     |                   |            |
+| Security checks         | Passed, items in §3.3 accepted                                                                                      |                   |            |
+| **Phase 1 gate**        | Approved to move to Phase 2, with one condition: the airplane-mode phone test (§3.2) must pass before public launch | Founder (in chat) | 2026-12-08 |
+
+Founder feedback from his own phone check (8 Dec): photo buttons opened only the gallery (fixed in T-162: camera or gallery on every photo field); some Urdu text sits uneven (being fixed). Phase 2 follows the task sheet order, step by step.
