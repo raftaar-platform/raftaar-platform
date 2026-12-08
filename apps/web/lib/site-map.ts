@@ -8,6 +8,8 @@ export const PUBLIC_PAGES = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/track", priority: 0.9, changeFrequency: "monthly" },
   { path: "/send", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/careers", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/newsroom", priority: 0.7, changeFrequency: "weekly" },
   { path: "/join", priority: 0.7, changeFrequency: "monthly" },
   { path: "/join/rider", priority: 0.7, changeFrequency: "monthly" },
   { path: "/join/outlet", priority: 0.7, changeFrequency: "monthly" },
