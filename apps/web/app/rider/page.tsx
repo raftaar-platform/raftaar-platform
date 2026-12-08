@@ -5,15 +5,17 @@ import { requireStaffDevice } from "../../lib/staff-auth";
 import { OutboxSync } from "../../components/rider/OutboxSync";
 import { RiderPickups } from "../../components/rider/RiderPickups";
 import { RiderRun } from "../../components/rider/RiderRun";
+import { RiderWallet } from "../../components/rider/RiderWallet";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { parseRun } from "../../lib/rider";
 import { parsePickups } from "../../lib/rider-pickup";
+import { parseWallet } from "../../lib/rider-wallet";
 import { RIDER_TEXT } from "../../lib/rider-text";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Rider", robots: { index: false } };
 
-/** Rider app (T-112, T-063): today's seller pickups and delivery run. Works in the phone browser; can be added to the home screen. */
+/** Rider app (T-112, T-063, T-066): wallet, today's seller pickups and delivery run. Works in the phone browser; can be added to the home screen. */
 export default async function RiderPage({
   searchParams,
 }: {
@@ -30,9 +32,10 @@ export default async function RiderPage({
   const { data: app } = await supabase.rpc("my_rider_application");
   if (app && (app as { active?: boolean }).active !== true) redirect(`/apply/rider?lang=${lang}`);
   await requireStaffDevice(supabase, "/rider");
-  const [{ data }, { data: pickupData }] = await Promise.all([
+  const [{ data }, { data: pickupData }, { data: walletData }] = await Promise.all([
     supabase.rpc("rider_my_run"),
     supabase.rpc("rider_my_pickups"),
+    supabase.rpc("rider_cash_limits"),
   ]);
   const other = lang === "ur" ? "en" : "ur";
   return (
@@ -53,6 +56,7 @@ export default async function RiderPage({
           </Link>
         </div>
         <OutboxSync lang={lang} />
+        <RiderWallet lang={lang} wallet={parseWallet(walletData)} />
         <RiderPickups lang={lang} pickups={parsePickups(pickupData)} />
         <RiderRun lang={lang} run={parseRun(data)} />
       </main>
