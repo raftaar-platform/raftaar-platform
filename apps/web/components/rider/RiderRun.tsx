@@ -120,6 +120,7 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
               parcel: p.parcelId,
               otp,
               photo_key: id,
+              cod_minor: p.codMinor,
               lat: gps?.lat ?? null,
               lng: gps?.lng ?? null,
               accuracy_m: gps ? Math.round(gps.accuracy * 10) / 10 : null,
