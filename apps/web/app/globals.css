@@ -2287,7 +2287,25 @@ textarea.rx-input {
 }
 .rx-run__quick .rx-btn,
 .rx-run__actions .rx-btn {
-  min-height: 48px;
+  min-height: 56px; /* T-067: thumb-sized */
+  font-size: 1.05rem;
+}
+/* T-067 one-handed: on phones the confirm buttons stay at the bottom, within thumb reach */
+@media (max-width: 640px) {
+  .rx-run__flow .rx-run__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    background: var(--rx-surface, #fff);
+    box-shadow: 0 -6px 12px rgb(0 0 0 / 0.06);
+  }
+  .rx-run__actions .rx-btn {
+    flex: 1 1 100%;
+  }
+}
+.rx-voice {
+  min-height: 44px;
 }
 .rx-run__flow {
   display: grid;

@@ -30,6 +30,7 @@ async function withPhoto(e: OutboxEvent): Promise<OutboxEvent> {
   await removePhoto(key);
   return next;
 }
+import { speak } from "../../lib/voice";
 import { Banner } from "../ui/Feedback";
 
 /** Rider PWA shell (T-062): installs the service worker, shows online state and sends queued work. */
@@ -110,6 +111,10 @@ export function OutboxSync({ lang }: { readonly lang: "en" | "ur" }) {
       if (timer.current) clearTimeout(timer.current);
     };
   }, [flush, refreshCount]);
+
+  useEffect(() => {
+    if (note) speak(note, lang);
+  }, [note, lang]);
 
   return (
     <div className="rx-outbox" aria-live="polite">
