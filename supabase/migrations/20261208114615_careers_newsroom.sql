@@ -23,7 +23,8 @@ create table public.job_openings (
   updated_at     timestamptz not null default now()
 );
 alter table public.job_openings enable row level security;
-create policy job_openings_read on public.job_openings for select to anon, authenticated
+create policy job_openings_read_public on public.job_openings for select to anon using (active);
+create policy job_openings_read on public.job_openings for select to authenticated
   using (active or (select private.is_admin()));
 grant select on public.job_openings to anon, authenticated;
 
@@ -77,7 +78,8 @@ create table public.news_posts (
   constraint published_has_date check (status <> 'PUBLISHED' or published_at is not null)
 );
 alter table public.news_posts enable row level security;
-create policy news_read on public.news_posts for select to anon, authenticated
+create policy news_read_public on public.news_posts for select to anon using (status = 'PUBLISHED');
+create policy news_read on public.news_posts for select to authenticated
   using (status = 'PUBLISHED' or (select private.is_admin()));
 grant select on public.news_posts to anon, authenticated;
 
