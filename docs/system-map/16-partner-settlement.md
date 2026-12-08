@@ -4,7 +4,7 @@
 - **Decisions:** ADR 0016 (monthly payout, full cash to bank daily, shortage from commission,
   onboarding fee over 12 months), ADR 0017, ADR 0018 and ADR 0019 (Rs 100,000 partner deposit; freelance rider limit by level; no node closes short; old rider COD blocks a new run; open cash days hold partner pay), ADR 0015 (rates)
 - **Who:** counter agent / hub staff (close and deposit), finance (shortage, payouts)
-- **Status:** steps 1 to 4 live in the database (no screens yet); screens next
+- **Status:** steps 1 to 4 live in the database; step 5 screens: `/cash` (close day, bank deposit) live; finance settlement page next
 
 ## What it does
 

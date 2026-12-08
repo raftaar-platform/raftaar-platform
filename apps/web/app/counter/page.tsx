@@ -7,6 +7,7 @@ import { CounterFee } from "../../components/counter/CounterFee";
 import { CounterShell } from "../../components/counter/CounterShell";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
+import { CASH_TEXT } from "../../lib/cash-desk";
 import { COUNTER_TEXT } from "../../lib/counter-text";
 import { requireStaffDevice } from "../../lib/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
@@ -84,7 +85,8 @@ export default async function CounterPage({
               <strong className="rx-ltr" dir="ltr">
                 {node.code}
               </strong>{" "}
-              · {node.city}
+              · {node.city} ·{" "}
+              <Link href={`/cash?lang=${lang}&node=${node.id}`}>{CASH_TEXT[lang].title}</Link>
             </p>
             <CounterShell lang={lang} />
             <CounterBooking

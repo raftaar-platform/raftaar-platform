@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireStaffDevice } from "../../lib/staff-auth";
 import { HubDesk } from "../../components/hub/HubDesk";
+import { CASH_TEXT } from "../../lib/cash-desk";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { parseBoard } from "../../lib/hub";
@@ -83,6 +84,9 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
             ))}
           </nav>
         ) : null}
+        <p>
+          <Link href={`/cash?lang=${lang}&node=${chosen.id}`}>{CASH_TEXT[lang].title}</Link>
+        </p>
         <HubDesk key={chosen.id} lang={lang} board={board} />
       </main>
       <SiteFooter />

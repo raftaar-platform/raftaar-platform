@@ -30,6 +30,7 @@ describe("staff device binding", () => {
   it("returns only to staff pages and reads statuses strictly", () => {
     expect(safeDeviceNext("/rider")).toBe("/rider");
     expect(safeDeviceNext("/admin/staff")).toBe("/admin/staff");
+    expect(safeDeviceNext("/cash")).toBe("/cash");
     expect(safeDeviceNext("https://evil.test")).toBe("/admin");
     expect(safeDeviceNext("//evil.test")).toBe("/admin");
     expect(parseDeviceStatus("limit")).toBe("limit");
