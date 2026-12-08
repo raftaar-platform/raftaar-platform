@@ -3,7 +3,7 @@
 - **Tasks / PRs:** T-072 (pickup dispatch engine), T-105 (pickup requests), T-108 (pickup details)
 - **Decisions:** BR on pickup cut-off (same-day pickup requested before 12:00 PKT), BR-02 (rider cash lock blocks new offers)
 - **Who:** seller (requests), admin (schedules), rider (accepts or counter-offers), customer (accepts a counter-offer)
-- **Status:** Seller requests and admin scheduling are live; rider pickup runs on the phone are T-063 (Phase 1, next)
+- **Status:** Seller requests, scheduling and the rider pickup run (database, T-063) are live; the rider phone screen follows
 
 ## What it does
 
@@ -33,6 +33,11 @@ counter within a floor and a cap.
 | `rider_heartbeat`       | Rider online/offline and location, own row only                                           |
 | `accept_pickup_job`     | Live offer; one conditional update so only the first accept wins                          |
 | `counter_pickup_job`    | Customer-offer mode; price within floor and cap; one counter per rider                    |
+| `assign_pickup_rider`   | Admin or hub staff at the rider's hub → SCHEDULED with that rider                         |
+| `rider_my_pickups`      | The rider's pickups up to tomorrow, with parcels                                          |
+| `rider_pickup_scan`     | Each parcel → PICKED with GPS; double scan safe                                           |
+| `rider_complete_pickup` | Seller signature; unscanned → PICKUP_FAILED; pickup COLLECTED                             |
+| `rider_pickup_failed`   | Seller closed / not ready …: all → PICKUP_FAILED; pickup FAILED; seller can ask again     |
 | `accept_counter_offer`  | Requester accepts a COUNTERED offer before it expires                                     |
 
 ## Flow
@@ -45,7 +50,12 @@ flowchart TD
   C -- yes --> E[REQUESTED]
   D --> E
   E --> F[Admin: set_pickup_status SCHEDULED]
-  F --> G[Rider collects: COLLECTED<br/>parcels to hub]
+  F --> R[assign_pickup_rider]
+  R --> S[Rider scans each parcel: PICKED]
+  S --> T[Seller signs: COLLECTED<br/>unscanned → PICKUP_FAILED]
+  R --> U[Seller closed / not ready: FAILED<br/>all → PICKUP_FAILED]
+  U --> B
+  T --> G[Parcels to hub]
   E -. seller changes mind .-> X[cancel_pickup]
   H[On-demand job] --> I[Offer to online riders<br/>rider_heartbeat]
   I --> J{Rider}
@@ -57,14 +67,16 @@ flowchart TD
 
 ## When things go wrong
 
-| Situation                        | What happens                                            |
-| -------------------------------- | ------------------------------------------------------- |
-| Two riders accept at once        | Only the first wins; the other sees the job is gone     |
-| Parcel already in another pickup | Request refused for that parcel                         |
-| Same-day request after 12:00     | Refused; pick tomorrow                                  |
-| Seller changes pickup phone      | Flagged for the team to check                           |
-| Rider over the cash limit        | No new offers until cash is handed in (BR-02, ADR 0018) |
-| No internet on the rider phone   | Pickup runs offline are part of T-063 (next)            |
+| Situation                           | What happens                                            |
+| ----------------------------------- | ------------------------------------------------------- |
+| Two riders accept at once           | Only the first wins; the other sees the job is gone     |
+| Parcel already in another pickup    | Request refused for that parcel                         |
+| Same-day request after 12:00        | Refused; pick tomorrow                                  |
+| Seller changes pickup phone         | Flagged for the team to check                           |
+| Rider over the cash limit           | No new offers until cash is handed in (BR-02, ADR 0018) |
+| Seller hands over only some parcels | The rest go to PICKUP_FAILED; seller can ask again      |
+| Seller closed or not ready          | Pickup FAILED with the reason; seller can ask again     |
+| No internet on the rider phone      | Offline queue in the rider screen (T-063 part 2)        |
 
 ## KPIs
 
@@ -73,7 +85,7 @@ offers accepted within 2 minutes; counter-offers accepted.
 
 ## Tests
 
-`pickup_dispatch.test.sql`, `pickup_jobs.test.sql`, `seller_pickups.test.sql`.
+`pickup_dispatch.test.sql`, `pickup_jobs.test.sql`, `seller_pickups.test.sql`, `rider_pickup_runs.test.sql`.
 
 ## Where to change what
 
