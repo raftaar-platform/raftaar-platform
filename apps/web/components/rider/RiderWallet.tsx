@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { OUTBOX_CHANGED, pending } from "../../lib/outbox-store";
 import { type Wallet, WALLET_TEXT, walletView } from "../../lib/rider-wallet";
+import { speak } from "../../lib/voice";
 import { Banner } from "../ui/Feedback";
 
 const KEY = "rx-rider-wallet";
@@ -64,8 +65,19 @@ export function RiderWallet({
     };
   }, [wallet]);
 
-  if (!w) return null;
-  const v = walletView(w, offlineCod);
+  const v = w ? walletView(w, offlineCod) : null;
+  const alarm = !v
+    ? null
+    : v.cash === "LOCKED" || v.atLimit
+      ? t.locked
+      : v.cash === "WARN"
+        ? t.warn
+        : null;
+  // T-067: say the cash warning once when it appears (voice on only).
+  useEffect(() => {
+    if (alarm) speak(alarm, lang);
+  }, [alarm, lang]);
+  if (!w || !v) return null;
   const inHand = w.cashInHandMinor + offlineCod;
   const tone =
     v.cash === "LOCKED" || v.atLimit ? "danger" : v.cash === "WARN" ? "warning" : "success";

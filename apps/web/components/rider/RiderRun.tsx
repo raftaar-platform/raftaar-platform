@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { attemptFailed, deliver, type RiderResult, sendOtp } from "../../app/rider/actions";
 import { makeEvent, OUTBOX_TEXT } from "../../lib/outbox";
 import { enqueue, savePhoto } from "../../lib/outbox-store";
@@ -15,6 +15,7 @@ import {
 } from "../../lib/rider";
 import { RIDER_TEXT } from "../../lib/rider-text";
 import { rs } from "../../lib/seller-dashboard";
+import { speak } from "../../lib/voice";
 import { Banner } from "../ui/Feedback";
 
 type Gps = { lat: number; lng: number; accuracy: number };
@@ -63,6 +64,10 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
   const [msg, setMsg] = useState<{ tone: "success" | "danger" | "info"; text: string } | null>(
     null,
   );
+  // T-067: read every result aloud when the rider has voice on.
+  useEffect(() => {
+    if (msg) speak(msg.text, lang);
+  }, [msg, lang]);
   const [pending, start] = useTransition();
 
   const show = (r: RiderResult, okText: string) => {

@@ -6,6 +6,7 @@ import { OutboxSync } from "../../components/rider/OutboxSync";
 import { RiderPickups } from "../../components/rider/RiderPickups";
 import { RiderRun } from "../../components/rider/RiderRun";
 import { RiderWallet } from "../../components/rider/RiderWallet";
+import { VoiceToggle } from "../../components/rider/VoiceToggle";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { parseRun } from "../../lib/rider";
 import { parsePickups } from "../../lib/rider-pickup";
@@ -51,6 +52,7 @@ export default async function RiderPage({
           <h1 className="rx-h2" style={{ margin: 0 }}>
             {RIDER_TEXT[lang].title}
           </h1>
+          <VoiceToggle lang={lang} />
           <Link className="rx-langswitch" lang={other} href={`/rider?lang=${other}`}>
             {other === "ur" ? "اردو" : "English"}
           </Link>
