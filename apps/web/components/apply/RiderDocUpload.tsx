@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { type ApplyState, uploadRiderDoc } from "../../app/apply/rider/actions";
 import { APPLY_TEXT, needsExpiry, type RiderDocKind } from "../../lib/rider-apply";
 import { Banner } from "../ui/Feedback";
+import { PhotoPick, pickedFile } from "../ui/PhotoPick";
 
 /** Shrinks a phone photo to at most 1600 px JPEG so it fits the upload limit on mobile data. */
 async function shrink(file: File): Promise<Blob> {
@@ -32,10 +33,12 @@ export function RiderDocUpload({
     error: null,
   });
   const [busy, setBusy] = useState(false);
+  const [chosen, setChosen] = useState("");
 
   async function submit(form: FormData) {
-    const f = form.get("file");
-    if (f instanceof File && f.size > 0) {
+    const f = pickedFile(form, "file");
+    if (f) {
+      form.set("file", f);
       setBusy(true);
       try {
         const small = await shrink(f);
@@ -58,14 +61,15 @@ export function RiderDocUpload({
     <form action={submit} className="rx-kyc__form" style={{ marginTop: 8 }}>
       {state.error ? <Banner tone="danger">{t.errors[state.error]}</Banner> : null}
       <input type="hidden" name="kind" value={kind} />
-      <input
+      <PhotoPick
+        lang={lang}
         name="file"
-        type="file"
         accept="image/jpeg,image/png,application/pdf"
-        capture={kind === "selfie" ? "user" : "environment"}
-        aria-label={t.photo}
-        required
+        facing={kind === "selfie" ? "user" : "environment"}
+        onPick={(f) => setChosen(f?.name ?? "")}
+        primary={false}
       />
+      {chosen ? <p className="rx-field__hint">✓ {chosen}</p> : null}
       {needsExpiry(kind) ? (
         <label className="rx-field__label">
           {t.expiry}

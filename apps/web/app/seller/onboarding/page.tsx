@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoPick } from "../../../components/ui/PhotoPick";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -208,20 +209,19 @@ export default async function OnboardingPage({ searchParams }: Props) {
                 {hidden}
                 <input type="hidden" name="kind" value={kind} />
                 <fieldset disabled={locked || !p1} className="rx-kyc__fields">
-                  <label htmlFor={`file-${kind}`} className="rx-field__label">
+                  <span className="rx-field__label">
                     {kind === "cnic_front" ? t.cnic.front : t.cnic.back}{" "}
                     {s.docs[kind] ? (
                       <span className="rx-tag rx-tag--done">{t.cnic.uploaded}</span>
                     ) : null}
-                  </label>
+                  </span>
                   <p className="rx-field__hint">{t.cnic.fileHint}</p>
                   <div className="rx-kyc__file">
-                    <input
-                      id={`file-${kind}`}
+                    <PhotoPick
+                      lang={lang}
                       name="file"
-                      type="file"
                       accept="image/jpeg,image/png"
-                      required
+                      primary={false}
                     />
                     <button type="submit" className="rx-btn rx-btn--secondary">
                       {t.cnic.upload}
