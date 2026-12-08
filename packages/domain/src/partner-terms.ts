@@ -61,3 +61,28 @@ export function permanentRiderGross(province: string, parcels: number): Money {
     throw new Error("parcels must be a whole number >= 0");
   return { amountMinor: basic.amountMinor + parcels * t.perParcel.amountMinor, currency: "PKR" };
 }
+
+/**
+ * Onboarding fee recognised straight-line over 12 months (IFRS 15, ADR 0016): eleven equal
+ * whole-paisa parts and a last part that takes the remainder, so the parts always add up.
+ * Month 1 is the month the fee is received.
+ */
+export function onboardingFeeSchedule(fee: Money, months = 12): readonly Money[] {
+  if (!Number.isInteger(fee.amountMinor) || fee.amountMinor <= 0)
+    throw new Error("fee must be a positive whole amount");
+  if (!Number.isInteger(months) || months < 1) throw new Error("months must be >= 1");
+  const part = Math.floor(fee.amountMinor / months);
+  return Array.from({ length: months }, (_, i) => ({
+    amountMinor: i === months - 1 ? fee.amountMinor - part * (months - 1) : part,
+    currency: fee.currency,
+  }));
+}
+
+/** The onboarding fees an outlet partner may pay (ADR 0015). */
+export function isValidOnboardingFee(fee: Money): boolean {
+  const f = PARTNER_TERMS.outlet.onboardingFee;
+  return (
+    fee.currency === "PKR" &&
+    (fee.amountMinor === f.majorCity.amountMinor || fee.amountMinor === f.smallerCity.amountMinor)
+  );
+}

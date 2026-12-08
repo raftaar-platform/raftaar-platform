@@ -71,3 +71,8 @@ DEFERRED_INCOME, PARTNER_FEE_INCOME. Every journal balances (existing trigger).
   partner nodes use the shortage-from-commission path.
 - Amended again by ADR 0018 (7 Dec 2026): partner nodes also cannot close a day short; a partner's
   payment is held while it has an unsettled cash day.
+- Step 4 (onboarding fee): finance records the fee with `record_onboarding_fee` (Rs 50,000 or
+  25,000, outlet partners only). A job on the 1st of each month moves one twelfth of each fee
+  from DEFERRED_INCOME to PARTNER_FEE_INCOME for every month that has ended. Month 1 is the
+  month of receipt; eleven equal parts, and the last part takes the rounding remainder. The same
+  rule is in `packages/domain` (`onboardingFeeSchedule`).

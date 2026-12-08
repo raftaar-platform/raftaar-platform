@@ -4,7 +4,7 @@
 - **Decisions:** ADR 0016 (monthly payout, full cash to bank daily, shortage from commission,
   onboarding fee over 12 months), ADR 0017, ADR 0018 and ADR 0019 (Rs 100,000 partner deposit; freelance rider limit by level; no node closes short; old rider COD blocks a new run; open cash days hold partner pay), ADR 0015 (rates)
 - **Who:** counter agent / hub staff (close and deposit), finance (shortage, payouts)
-- **Status:** steps 1 to 3 live in the database (no screens yet); onboarding fee and screens next
+- **Status:** steps 1 to 4 live in the database (no screens yet); screens next
 
 ## What it does
 
@@ -48,6 +48,8 @@ flowchart TD
   F -- over --> I[Dr NODE_CASH / Cr SUSPENSE<br/>OVER, investigated]
   H --> J[Finance: recover_cash_short<br/>Dr PARTNER_PAYABLE / Cr SUSPENSE]
   B -. day not closed .-> U[unclosed_cash_days: finance follows up next morning]
+  OF[Outlet pays onboarding fee Rs 50k / 25k] --> OD[record_onboarding_fee<br/>Dr COMPANY_BANK / Cr DEFERRED_INCOME]
+  OD --> OR[1st of each month: 1/12 to PARTNER_FEE_INCOME<br/>release_onboarding_fees]
   W[Partner pays Rs 100,000 security deposit] --> Y[record_security_deposit<br/>Dr COMPANY_BANK / Cr SECURITY_DEPOSIT]
   Y --> L
   R[Rider returns with COD] --> S{Old COD or over Rs 30,000?}
@@ -77,7 +79,7 @@ total in suspense; shortage per node per month; commission per node (step 2).
 
 ## Tests
 
-`supabase/tests/cash_close.test.sql`, `partner_commission.test.sql`, `partner_payouts.test.sql`, `courier_cash_standards.test.sql`, `security_deposits.test.sql`; domain `freelance-limits.test.ts`.
+`supabase/tests/cash_close.test.sql`, `partner_commission.test.sql`, `partner_payouts.test.sql`, `courier_cash_standards.test.sql`, `security_deposits.test.sql`, `onboarding_fee.test.sql`; domain `freelance-limits.test.ts`.
 
 ## Where to change what
 

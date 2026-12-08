@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   freelanceStopPay,
+  isValidOnboardingFee,
+  onboardingFeeSchedule,
   outletCommission,
   PARTNER_TERMS,
   permanentRiderGross,
@@ -31,5 +33,28 @@ describe("partner terms (ADR 0015)", () => {
     expect(PARTNER_TERMS.outlet.commissionBps).toBe(1_200);
     expect(PARTNER_TERMS.permanentRider.probationMonths).toBe(3);
     expect(PARTNER_TERMS.hub.perParcelHandled.amountMinor).toBe(1_500);
+  });
+});
+
+describe("onboarding fee schedule (ADR 0016, IFRS 15)", () => {
+  it("splits Rs 50,000 into 12 parts that add up exactly", () => {
+    const s = onboardingFeeSchedule({ amountMinor: 5_000_000, currency: "PKR" });
+    expect(s).toHaveLength(12);
+    expect(s[0]?.amountMinor).toBe(416_666);
+    expect(s[11]?.amountMinor).toBe(416_674);
+    expect(s.reduce((t, m) => t + m.amountMinor, 0)).toBe(5_000_000);
+  });
+  it("splits Rs 25,000 evenly enough", () => {
+    const s = onboardingFeeSchedule({ amountMinor: 2_500_000, currency: "PKR" });
+    expect(s.reduce((t, m) => t + m.amountMinor, 0)).toBe(2_500_000);
+  });
+  it("accepts only the two outlet fees", () => {
+    expect(isValidOnboardingFee({ amountMinor: 5_000_000, currency: "PKR" })).toBe(true);
+    expect(isValidOnboardingFee({ amountMinor: 2_500_000, currency: "PKR" })).toBe(true);
+    expect(isValidOnboardingFee({ amountMinor: 3_000_000, currency: "PKR" })).toBe(false);
+  });
+  it("rejects bad input", () => {
+    expect(() => onboardingFeeSchedule({ amountMinor: 0, currency: "PKR" })).toThrow();
+    expect(() => onboardingFeeSchedule({ amountMinor: 100, currency: "PKR" }, 0)).toThrow();
   });
 });
