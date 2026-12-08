@@ -3,13 +3,15 @@ import type { OutboxEvent } from "./outbox";
 
 const DB = "raftaar-outbox";
 const STORE = "events";
+const PHOTOS = "photos";
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 1);
+    const req = indexedDB.open(DB, 2);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE))
         req.result.createObjectStore(STORE, { keyPath: "client_event_id" });
+      if (!req.result.objectStoreNames.contains(PHOTOS)) req.result.createObjectStore(PHOTOS);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -19,12 +21,13 @@ function open(): Promise<IDBDatabase> {
 async function tx<T>(
   mode: IDBTransactionMode,
   run: (s: IDBObjectStore) => IDBRequest<T>,
+  store: string = STORE,
 ): Promise<T> {
   const db = await open();
   try {
     return await new Promise<T>((resolve, reject) => {
-      const t = db.transaction(STORE, mode);
-      const req = run(t.objectStore(STORE));
+      const t = db.transaction(store, mode);
+      const req = run(t.objectStore(store));
       t.oncomplete = () => resolve(req.result);
       t.onerror = () => reject(t.error);
       t.onabort = () => reject(t.error);
@@ -60,6 +63,23 @@ export async function remove(ids: readonly string[]): Promise<void> {
     db.close();
   }
   window.dispatchEvent(new Event(OUTBOX_CHANGED));
+}
+
+/** ADR 0020: the door photo of an offline delivery, kept until it is uploaded. */
+export async function savePhoto(key: string, photo: Blob): Promise<void> {
+  await tx("readwrite", (s) => s.put(photo, key), PHOTOS);
+}
+
+export async function getPhoto(key: string): Promise<Blob | undefined> {
+  return tx<Blob | undefined>(
+    "readonly",
+    (s) => s.get(key) as IDBRequest<Blob | undefined>,
+    PHOTOS,
+  );
+}
+
+export async function removePhoto(key: string): Promise<void> {
+  await tx("readwrite", (s) => s.delete(key), PHOTOS);
 }
 
 /** Stable random id for this phone's outbox (not a secret; device binding is separate, T-053). */

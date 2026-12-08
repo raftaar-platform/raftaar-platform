@@ -55,6 +55,8 @@ export interface HubBoard {
     readonly codMinor: number;
     readonly retryOn: string | null;
   }[];
+  /** ADR 0020: a code typed offline was wrong: call the buyer, then the rider finishes. */
+  readonly needsCall: readonly { readonly awb: string; readonly rider: string }[];
   readonly outbound: number;
   readonly outForDelivery: number;
   readonly riders: readonly {
@@ -80,6 +82,10 @@ export function parseBoard(v: unknown): HubBoard {
       area: String(r.area ?? ""),
       codMinor: Number(r.cod_minor) || 0,
       retryOn: typeof r.retry_on === "string" ? r.retry_on : null,
+    })),
+    needsCall: arr(o.needs_call).map((r) => ({
+      awb: String(r.awb ?? ""),
+      rider: String(r.rider ?? ""),
     })),
     outbound: Number(o.outbound) || 0,
     outForDelivery: Number(o.out_for_delivery) || 0,

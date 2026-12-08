@@ -123,6 +123,21 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
           {t.call}
         </h2>
         <p className="rx-field__hint">{t.callHint}</p>
+        {board.needsCall.length > 0 ? (
+          <Banner tone="warning">
+            <strong>{t.needsCall}</strong>
+            <ul className="rx-plist">
+              {board.needsCall.map((p) => (
+                <li key={p.awb}>
+                  <span className="rx-ltr" dir="ltr">
+                    {p.awb}
+                  </span>{" "}
+                  · {p.rider}
+                </li>
+              ))}
+            </ul>
+          </Banner>
+        ) : null}
         <form action={call} className="rx-kyc__form">
           <input
             name="awb"

@@ -1,6 +1,11 @@
 /** Rider offline outbox (T-062, ADR 0006). Pure helpers here; IndexedDB access in outbox-store.ts. */
 
-export const OUTBOX_EVENT_TYPES = ["attempt_failed", "pickup_scan", "pickup_failed"] as const;
+export const OUTBOX_EVENT_TYPES = [
+  "attempt_failed",
+  "pickup_scan",
+  "pickup_failed",
+  "deliver",
+] as const;
 export type OutboxEventType = (typeof OUTBOX_EVENT_TYPES)[number];
 
 export interface OutboxEvent {
@@ -87,22 +92,26 @@ export function parseOutcomes(v: unknown): SyncOutcome[] {
 export const OUTBOX_TEXT = {
   en: {
     offline:
-      "You are offline. Failed attempts are saved on this phone and sent when you are back online.",
+      "You are offline. Deliveries with the buyer's code and failed attempts are saved on this phone and sent when you are back online.",
     pending: (n: number) => `${n} waiting to send`,
     sent: (n: number) => `${n} sent`,
     savedOffline:
       "Saved on this phone. It will be sent when you are online. Take the parcel back to the hub.",
     conflict: (awb: string) => `${awb}: changed while you were offline — check with your hub.`,
     install: "Add to home screen",
+    deliveredOffline:
+      "Saved on this phone with the buyer's code. It is checked when you are back online; if the code is wrong, the hub will call the buyer.",
   },
   ur: {
     offline:
-      "آپ آف لائن ہیں۔ ناکام کوشش اس فون میں محفوظ ہو گی اور انٹرنیٹ آتے ہی بھیج دی جائے گی۔",
+      "آپ آف لائن ہیں۔ کوڈ والی ڈیلیوری اور ناکام کوشش اس فون میں محفوظ ہوں گی اور انٹرنیٹ آتے ہی بھیج دی جائیں گی۔",
     pending: (n: number) => `${n} بھیجنا باقی`,
     sent: (n: number) => `${n} بھیج دیے گئے`,
     savedOffline:
       "اس فون میں محفوظ ہو گیا۔ انٹرنیٹ آتے ہی بھیج دیا جائے گا۔ پارسل ہب پر واپس لے جائیں۔",
     conflict: (awb: string) => `${awb}: آپ کے آف لائن ہونے کے دوران بدل گیا — ہب سے رابطہ کریں۔`,
     install: "ہوم اسکرین پر لگائیں",
+    deliveredOffline:
+      "خریدار کے کوڈ کے ساتھ اس فون میں محفوظ ہو گیا۔ انٹرنیٹ آتے ہی کوڈ چیک ہو گا؛ کوڈ غلط ہوا تو ہب خریدار کو کال کرے گا۔",
   },
 } as const;

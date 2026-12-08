@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { attemptFailed, deliver, type RiderResult, sendOtp } from "../../app/rider/actions";
 import { makeEvent, OUTBOX_TEXT } from "../../lib/outbox";
-import { enqueue } from "../../lib/outbox-store";
+import { enqueue, savePhoto } from "../../lib/outbox-store";
 import {
   FAIL_REASONS,
   type FailReason,
@@ -107,12 +107,40 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
       f.set("accuracy", String(gps?.accuracy));
       f.set("otp", otp);
       f.set("photo", new File([photo], "pod.jpg", { type: "image/jpeg" }));
+      // ADR 0020: no signal and the buyer gave the emailed code — keep photo, GPS and code on the
+      // phone; the server checks the code when it is sent. Nothing is marked delivered until then.
+      const saveOffline = async () => {
+        const id = crypto.randomUUID();
+        await savePhoto(id, photo);
+        await enqueue(
+          makeEvent(
+            "deliver",
+            {
+              awb: p.awb,
+              parcel: p.parcelId,
+              otp,
+              photo_key: id,
+              lat: gps?.lat ?? null,
+              lng: gps?.lng ?? null,
+              accuracy_m: gps ? Math.round(gps.accuracy * 10) / 10 : null,
+              delivered_at: new Date().toISOString(),
+            },
+            id,
+            new Date(),
+          ),
+        );
+        setMsg({ tone: "info", text: OUTBOX_TEXT[lang].deliveredOffline });
+        setMode("idle");
+      };
+      const canQueue = method === "EMAIL_OTP" && otp.length === 6;
+      if (!navigator.onLine && canQueue) return saveOffline();
       // Signal lost mid-way: the server may or may not have saved it. Tapping again is safe —
       // a repeat within 30 minutes returns the same result and changes nothing (T-119).
       let r: RiderResult;
       try {
         r = await deliver(f);
       } catch {
+        if (canQueue) return saveOffline();
         r = { ok: false, error: "failed" };
       }
       show(r, t.delivered(p.codMinor ? `${t.collect} ${rs(p.codMinor)}` : t.noCash));

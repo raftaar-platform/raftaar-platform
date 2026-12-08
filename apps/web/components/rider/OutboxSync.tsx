@@ -2,9 +2,34 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { syncOutbox } from "../../app/rider/actions";
-import { backoffMs, isFinished, OUTBOX_TEXT } from "../../lib/outbox";
-import { deviceId, OUTBOX_CHANGED, pending, remove } from "../../lib/outbox-store";
+import { syncOutbox, uploadPodPhoto } from "../../app/rider/actions";
+import { backoffMs, isFinished, OUTBOX_TEXT, type OutboxEvent } from "../../lib/outbox";
+import {
+  deviceId,
+  enqueue,
+  getPhoto,
+  OUTBOX_CHANGED,
+  pending,
+  remove,
+  removePhoto,
+} from "../../lib/outbox-store";
+
+/** ADR 0020: an offline delivery carries its photo on the phone; upload it first, then send the path. */
+async function withPhoto(e: OutboxEvent): Promise<OutboxEvent> {
+  const key = e.payload.photo_key;
+  if (e.event_type !== "deliver" || typeof key !== "string" || e.payload.photo_path) return e;
+  const blob = await getPhoto(key);
+  if (!blob) return e;
+  const f = new FormData();
+  f.set("parcel", String(e.payload.parcel ?? ""));
+  f.set("photo", new File([blob], "pod.jpg", { type: "image/jpeg" }));
+  const r = await uploadPodPhoto(f);
+  if (!r.ok || !r.path) throw new Error("photo");
+  const next: OutboxEvent = { ...e, payload: { ...e.payload, photo_path: r.path } };
+  await enqueue(next);
+  await removePhoto(key);
+  return next;
+}
 import { Banner } from "../ui/Feedback";
 
 /** Rider PWA shell (T-062): installs the service worker, shows online state and sends queued work. */
@@ -30,9 +55,10 @@ export function OutboxSync({ lang }: { readonly lang: "en" | "ur" }) {
     if (busy.current || !navigator.onLine) return;
     busy.current = true;
     try {
-      const queue = await pending();
+      const queue: OutboxEvent[] = [];
+      for (const e of (await pending()).slice(0, 100)) queue.push(await withPhoto(e));
       if (!queue.length) return;
-      const r = await syncOutbox(deviceId(), queue.slice(0, 100));
+      const r = await syncOutbox(deviceId(), queue);
       if (!r.ok) throw new Error("sync");
       const finished = r.outcomes.filter((o) => isFinished(o.status));
       await remove(finished.map((o) => o.client_event_id));

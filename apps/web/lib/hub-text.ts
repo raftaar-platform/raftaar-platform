@@ -42,6 +42,7 @@ export const HUB_TEXT = {
     ofd: (n: number) => `${n} out for delivery`,
     attempts: (n: number) => `${n} of 3 attempts`,
     retryOn: (d: string) => `Buyer asked for ${d}`,
+    needsCall: "Call the buyer: the code typed without signal was wrong",
     hub: "Hub",
     call: "Buyer call (delivery proof)",
     callHint:
@@ -94,6 +95,7 @@ export const HUB_TEXT = {
     ofd: (n: number) => `${n} ڈیلیوری پر`,
     attempts: (n: number) => `3 میں سے ${n} کوششیں`,
     retryOn: (d: string) => `خریدار نے ${d} کہا`,
+    needsCall: "خریدار کو کال کریں: سگنل کے بغیر لکھا گیا کوڈ غلط نکلا",
     hub: "ہب",
     call: "خریدار کو کال (ڈیلیوری کا ثبوت)",
     callHint:

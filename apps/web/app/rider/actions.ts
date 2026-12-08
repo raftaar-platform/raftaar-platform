@@ -74,6 +74,23 @@ export async function deliver(form: FormData): Promise<RiderResult> {
   return { ok: true };
 }
 
+/** ADR 0020: uploads a door photo saved offline; the outbox then sends the delivery with its path. */
+export async function uploadPodPhoto(form: FormData): Promise<{ ok: boolean; path?: string }> {
+  const parcel = String(form.get("parcel") ?? "");
+  const photo = form.get("photo");
+  if (!UUID.test(parcel) || !(photo instanceof File) || photo.size === 0 || photo.size > 5_000_000)
+    return { ok: false };
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  const type = imageType(bytes);
+  if (!type) return { ok: false };
+  const supabase = await supabaseServer();
+  const path = `${parcel}/${crypto.randomUUID()}.${type === "image/png" ? "png" : "jpg"}`;
+  const up = await supabase.storage
+    .from("pod-photos")
+    .upload(path, bytes, { contentType: type, upsert: false });
+  return up.error ? { ok: false } : { ok: true, path };
+}
+
 /** Records a failed attempt with its reason. */
 export async function attemptFailed(
   awb: string,

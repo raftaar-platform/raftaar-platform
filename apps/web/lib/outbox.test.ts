@@ -18,7 +18,9 @@ describe("outbox events", () => {
     expect(validEvents([])).toBeNull();
     expect(validEvents("x")).toBeNull();
     expect(validEvents([{ ...e, client_event_id: "nope" }])).toBeNull();
-    expect(validEvents([{ ...e, event_type: "deliver" }])).toBeNull();
+    expect(validEvents([{ ...e, event_type: "rider_deliver" }])).toBeNull();
+    // ADR 0020: an offline delivery (code checked on the server) is a known event
+    expect(validEvents([{ ...e, event_type: "deliver" }])).toHaveLength(1);
     expect(validEvents([{ ...e, client_created_at: "soon" }])).toBeNull();
     expect(validEvents([{ ...e, payload: [1] }])).toBeNull();
     expect(validEvents([{ ...e, payload: { big: "x".repeat(3000) } }])).toBeNull();

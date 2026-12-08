@@ -21,17 +21,18 @@ signal, the rider app saves actions on the phone and sends them when it is back 
 
 ## Database
 
-| Function                                        | Notes                                                                                          |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `dispatch_for_delivery`                         | Rider active here; no old COD (ADR 0018); cash lock; freelance limit and cap per parcel (0019) |
-| `rider_my_run`                                  | Own parcels out for delivery with buyer details and COD                                        |
-| `request_delivery_otp`                          | 6-digit email code, 10 minutes, 3 per hour, stored only as a hash                              |
-| `record_hub_call`                               | Hub calls the buyer: fallback proof when there is no email                                     |
-| `rider_deliver`                                 | Photo + GPS ≤ 100 m + OTP or confirmed call → DELIVERED; COD posts to rider cash               |
-| `rider_attempt_failed`                          | Fixed reasons → ATTEMPT_FAILED, back on the hub list; max 3 attempts                           |
-| `submit_offline_events`, `apply_my_sync_events` | Offline actions stored once per client event, applied in phone order; conflicts reported       |
-| `rider_cash_limits`                             | Level, cash limit, parcel cap, deposit, cash in hand, COD out                                  |
-| `record_cash_deposit`                           | Hub takes the rider's cash: Dr NODE_CASH / Cr RIDER_CASH                                       |
+| Function                                        | Notes                                                                                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dispatch_for_delivery`                         | Rider active here; no old COD (ADR 0018); cash lock; freelance limit and cap per parcel (0019); emails the buyer the delivery code, valid until noon tomorrow (ADR 0020) |
+| `rider_my_run`                                  | Own parcels out for delivery with buyer details and COD                                                                                                                  |
+| `request_delivery_otp`                          | 6-digit email code, 10 minutes, 3 per hour, stored only as a hash                                                                                                        |
+| `record_hub_call`                               | Hub calls the buyer: fallback proof when there is no email                                                                                                               |
+| `rider_deliver`                                 | Photo + GPS ≤ 100 m + OTP or confirmed call → DELIVERED; COD posts to rider cash                                                                                         |
+| `rider_attempt_failed`                          | Fixed reasons → ATTEMPT_FAILED, back on the hub list; max 3 attempts                                                                                                     |
+| `submit_offline_events`, `apply_my_sync_events` | Offline actions stored once per client event, applied in phone order; conflicts reported. `deliver` checks the code on the server at the time of delivery (ADR 0020)     |
+| `hub_board.needs_call`                          | Offline code was wrong: hub calls the buyer, then the rider finishes with HUB_CALL (ADR 0020)                                                                            |
+| `rider_cash_limits`                             | Level, cash limit, parcel cap, deposit, cash in hand, COD out                                                                                                            |
+| `record_cash_deposit`                           | Hub takes the rider's cash: Dr NODE_CASH / Cr RIDER_CASH                                                                                                                 |
 
 ## Flow
 
@@ -55,6 +56,8 @@ flowchart TD
   I --> X2[record_cash_deposit -> node cash -> bank]
   C -. no signal .-> O[Saved on phone<br/>submit_offline_events]
   O -. back online .-> P[apply_my_sync_events]
+  P -. code right .-> G
+  P -. code wrong .-> NC[Hub board: needs a call<br/>record_hub_call] --> F
 ```
 
 ## When things go wrong
@@ -62,6 +65,8 @@ flowchart TD
 | Situation                       | What happens                                                                |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | No internet at the door         | Actions saved on the phone and sent later; a moved parcel shows CONFLICT    |
+| No internet, buyer gives code   | Photo, GPS and code saved; server checks the code when sent (ADR 0020)      |
+| Offline code was wrong          | Parcel stays out; hub board lists it under needs a call                     |
 | Buyer has no email              | Hub calls the buyer; a confirmed call in the last 3 hours is the proof      |
 | GPS too far or weak (> 100 m)   | Delivery refused until the rider is at the address                          |
 | Wrong code 5 times              | Code locked; ask for a new one (3 per hour)                                 |
@@ -77,7 +82,7 @@ failed attempts by reason; COD handed in the same day (target 100%); riders bloc
 
 ## Tests
 
-`hub_receive_dispatch.test.sql`, `rider_delivery*.test.sql`, `courier_cash_standards.test.sql`,
+`hub_receive_dispatch.test.sql`, `rider_delivery*.test.sql`, `offline_delivery_code.test.sql`, `courier_cash_standards.test.sql`,
 `security_deposits.test.sql`, `attempt_reschedule.test.sql`; domain `dispatch.test.ts`, `freelance-limits.test.ts`.
 
 ## Where to change what

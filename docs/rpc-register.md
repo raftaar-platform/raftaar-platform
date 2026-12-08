@@ -192,3 +192,5 @@ turns open invites into roles when a profile is created (trigger on `profiles`).
 Private helpers added in T-052: `private.seller_can_book(seller)` is the booking gate (active
 and KYC approved) for the booking RPC; `private.identity_hash(kind, number)` computes the HMAC;
 `private.owned_seller()` and `private.my_owned_seller_ids()` find the caller's own seller.
+
+Private helpers added in T-064 (ADR 0020): `private.issue_delivery_code(parcel)` emails the buyer a delivery code at dispatch (valid until 12 noon next day, hash only, skipped if a valid code exists); `private.deliver_offline(awb, photo_path, lat, lng, accuracy_m, otp, at)` is called only by `apply_my_sync_events` for `deliver` events and applies the `rider_deliver` proof rules with the code checked at the time of delivery. `hub_board` now returns `needs_call`.

@@ -86,7 +86,8 @@ begin
   select payload ->> 'code' into otp_code from public.notifications where template = 'delivery_otp' and payload ->> 'awb' = awb1
     order by id desc limit 1;
   assert otp_code ~ '^[0-9]{6}$', 'six digit code';
-  assert (select code_hash <> otp_code from public.delivery_otps where parcel_id = pid), 'only a hash is stored';
+  -- ADR 0020: a code was also emailed at dispatch; asking at the door replaces it. Only hashes are stored.
+  assert not exists (select 1 from public.delivery_otps where parcel_id = pid and code_hash = otp_code), 'only a hash is stored';
   insert into storage.objects (bucket_id, name) values ('pod-photos', pid::text || '/photo-1.jpg');
   execute 'set local role authenticated';
 
