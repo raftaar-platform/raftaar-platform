@@ -4,6 +4,7 @@ import { isValidAwb } from "@raftaar/domain";
 import { revalidatePath } from "next/cache";
 import { parseOutcomes, type SyncOutcome, validEvents } from "../../lib/outbox";
 import { type DeliverError, deliverErrorFrom, imageType, isFailReason } from "../../lib/rider";
+import { isPickupFailReason, type PickupError, pickupErrorFrom } from "../../lib/rider-pickup";
 import { supabaseServer } from "../../lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -115,4 +116,83 @@ export async function syncOutbox(
   );
   revalidatePath("/rider");
   return { ok: true, outcomes: [...applied, ...earlier] };
+}
+
+export type PickupResult =
+  | { readonly ok: true; readonly left?: number }
+  | { readonly ok: false; readonly error: PickupError };
+
+const gpsArgs = (gps: { lat: number; lng: number; accuracy: number } | null) => ({
+  p_lat: gps?.lat ?? null,
+  p_lng: gps?.lng ?? null,
+  p_accuracy_m: gps ? Math.round(gps.accuracy * 10) / 10 : null,
+});
+
+/** One parcel scanned at the seller's door (T-063). Double scans are safe in the database. */
+export async function pickupScan(
+  pickup: string,
+  awb: string,
+  gps: { lat: number; lng: number; accuracy: number } | null,
+): Promise<PickupResult> {
+  if (!UUID.test(pickup) || !isValidAwb(awb)) return { ok: false, error: "not_in_pickup" };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("rider_pickup_scan", {
+    p_pickup: pickup,
+    p_awb: awb,
+    ...gpsArgs(gps),
+  });
+  if (error) return { ok: false, error: pickupErrorFrom(error.message) };
+  revalidatePath("/rider");
+  return { ok: true, left: Number((data as { left?: unknown } | null)?.left ?? 0) };
+}
+
+/** Nothing could be collected: every parcel of the pickup goes to PICKUP_FAILED with the reason. */
+export async function pickupFailed(
+  pickup: string,
+  reason: string,
+  gps: { lat: number; lng: number; accuracy: number } | null,
+): Promise<PickupResult> {
+  if (!UUID.test(pickup) || !isPickupFailReason(reason)) return { ok: false, error: "reason" };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("rider_pickup_failed", {
+    p_pickup: pickup,
+    p_reason: reason,
+    ...gpsArgs(gps),
+  });
+  if (error) return { ok: false, error: pickupErrorFrom(error.message) };
+  revalidatePath("/rider");
+  return { ok: true };
+}
+
+/** Seller signs on the phone: upload the PNG into the pickup's folder, then close the pickup. */
+export async function completePickup(form: FormData): Promise<PickupResult> {
+  const pickup = String(form.get("pickup") ?? "");
+  const signer = String(form.get("signer") ?? "").trim();
+  const sig = form.get("signature");
+  const lat = Number(form.get("lat"));
+  const lng = Number(form.get("lng"));
+  const accuracy = Number(form.get("accuracy"));
+  if (!UUID.test(pickup)) return { ok: false, error: "failed" };
+  if (signer.length < 2 || signer.length > 80) return { ok: false, error: "signer" };
+  if (!(sig instanceof File) || sig.size === 0 || sig.size > 1_000_000)
+    return { ok: false, error: "signature" };
+  const bytes = new Uint8Array(await sig.arrayBuffer());
+  if (imageType(bytes) !== "image/png") return { ok: false, error: "signature" };
+  const supabase = await supabaseServer();
+  const path = `${pickup}/${crypto.randomUUID()}.png`;
+  const up = await supabase.storage
+    .from("pickup-signatures")
+    .upload(path, bytes, { contentType: "image/png", upsert: false });
+  if (up.error) return { ok: false, error: "not_yours" };
+  const gps =
+    Number.isFinite(lat) && Number.isFinite(lng) && accuracy > 0 ? { lat, lng, accuracy } : null;
+  const { error } = await supabase.rpc("rider_complete_pickup", {
+    p_pickup: pickup,
+    p_signer_name: signer,
+    p_signature_path: path,
+    ...gpsArgs(gps),
+  });
+  if (error) return { ok: false, error: pickupErrorFrom(error.message) };
+  revalidatePath("/rider");
+  return { ok: true };
 }

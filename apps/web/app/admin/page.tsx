@@ -32,6 +32,15 @@ const MESSAGES: Record<string, { tone: "success" | "danger"; text: string }> = {
   invite_input: { tone: "danger", text: "Enter a valid email and choose a role." },
   super_only: { tone: "danger", text: "Only a super admin can invite staff." },
   pickup_scheduled: { tone: "success", text: "Rider planned for this pickup." },
+  pickup_assigned: {
+    tone: "success",
+    text: "Pickup given to the rider. It shows on their phone now.",
+  },
+  pickup_started: {
+    tone: "danger",
+    text: "The rider has already scanned parcels for this pickup, so it cannot move to another rider.",
+  },
+  pickup_rider: { tone: "danger", text: "Choose an active rider." },
   pickup_collected: { tone: "success", text: "Pickup marked as collected." },
   pickup_cancelled: { tone: "success", text: "Pickup request cancelled." },
   pickup_step: {
@@ -50,7 +59,7 @@ export default async function AdminHome({
 }) {
   const supabase = await supabaseServer();
   await requireVerifiedStaff(supabase, "/admin");
-  const [overview, invites, pickups, complaints] = await Promise.all([
+  const [overview, invites, pickups, complaints, riderRows] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase
       .from("staff_invites")
@@ -61,13 +70,14 @@ export default async function AdminHome({
     supabase
       .from("seller_pickups")
       .select(
-        "id, ref, pickup_date, slot, address, phone, note, parcel_count, status, sellers(business_name)",
+        "id, ref, pickup_date, slot, address, phone, note, parcel_count, status, assigned_rider_id, sellers(business_name)",
       )
       .in("status", ["REQUESTED", "SCHEDULED"])
       .order("pickup_date")
       .order("slot")
       .limit(100),
     supabase.from("disputes").select("id", { count: "exact", head: true }).eq("status", "OPEN"),
+    supabase.from("riders").select("profile_id, profiles(full_name)").eq("active", true).limit(200),
   ]);
   const sp = await searchParams;
   const msg = MESSAGES[one(sp.ok) || one(sp.error)];
@@ -101,9 +111,18 @@ export default async function AdminHome({
             note: p.note,
             count: p.parcel_count,
             status: p.status,
+            rider: p.assigned_rider_id ?? null,
           },
         ]
       : [];
+  });
+
+  const riders = (riderRows.data ?? []).map((r) => {
+    const pr = r.profiles as { full_name?: string } | { full_name?: string }[] | null;
+    return {
+      id: r.profile_id as string,
+      name: (Array.isArray(pr) ? pr[0] : pr)?.full_name ?? "Rider",
+    };
   });
 
   const tiles = [
@@ -200,7 +219,7 @@ export default async function AdminHome({
           </form>
         </nav>
 
-        <PickupQueue rows={queue} />
+        <PickupQueue rows={queue} riders={riders} />
 
         <StaffSection rows={rows} />
       </main>

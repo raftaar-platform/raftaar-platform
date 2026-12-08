@@ -3,7 +3,7 @@
 - **Tasks / PRs:** T-072 (pickup dispatch engine), T-105 (pickup requests), T-108 (pickup details)
 - **Decisions:** BR on pickup cut-off (same-day pickup requested before 12:00 PKT), BR-02 (rider cash lock blocks new offers)
 - **Who:** seller (requests), admin (schedules), rider (accepts or counter-offers), customer (accepts a counter-offer)
-- **Status:** Seller requests, scheduling and the rider pickup run (database, T-063) are live; the rider phone screen follows
+- **Status:** Live: seller requests, admin gives the pickup to a rider, rider scans and the seller signs on the phone (T-063)
 
 ## What it does
 
@@ -15,12 +15,12 @@ counter within a floor and a cap.
 
 ## Screens
 
-| Route                  | File                                     | Who    |
-| ---------------------- | ---------------------------------------- | ------ |
-| `/seller/parcels`      | `apps/web/app/seller/parcels/actions.ts` | Seller |
-| `/seller/settings`     | pickup address and phone                 | Seller |
-| `/admin` (pickups)     | `apps/web/app/admin/actions.ts`          | Admin  |
-| `/rider` (pickup runs) | planned, T-063                           | Rider  |
+| Route                  | File                                                                       | Who    |
+| ---------------------- | -------------------------------------------------------------------------- | ------ |
+| `/seller/parcels`      | `apps/web/app/seller/parcels/actions.ts`                                   | Seller |
+| `/seller/settings`     | pickup address and phone                                                   | Seller |
+| `/admin` (pickups)     | `components/admin/PickupQueue.tsx` (give to rider), `app/admin/actions.ts` | Admin  |
+| `/rider` (pickup runs) | `components/rider/RiderPickups.tsx`, `lib/rider-pickup.ts`                 | Rider  |
 
 ## Database
 
@@ -67,16 +67,16 @@ flowchart TD
 
 ## When things go wrong
 
-| Situation                           | What happens                                            |
-| ----------------------------------- | ------------------------------------------------------- |
-| Two riders accept at once           | Only the first wins; the other sees the job is gone     |
-| Parcel already in another pickup    | Request refused for that parcel                         |
-| Same-day request after 12:00        | Refused; pick tomorrow                                  |
-| Seller changes pickup phone         | Flagged for the team to check                           |
-| Rider over the cash limit           | No new offers until cash is handed in (BR-02, ADR 0018) |
-| Seller hands over only some parcels | The rest go to PICKUP_FAILED; seller can ask again      |
-| Seller closed or not ready          | Pickup FAILED with the reason; seller can ask again     |
-| No internet on the rider phone      | Offline queue in the rider screen (T-063 part 2)        |
+| Situation                           | What happens                                                                                                                     |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Two riders accept at once           | Only the first wins; the other sees the job is gone                                                                              |
+| Parcel already in another pickup    | Request refused for that parcel                                                                                                  |
+| Same-day request after 12:00        | Refused; pick tomorrow                                                                                                           |
+| Seller changes pickup phone         | Flagged for the team to check                                                                                                    |
+| Rider over the cash limit           | No new offers until cash is handed in (BR-02, ADR 0018)                                                                          |
+| Seller hands over only some parcels | The rest go to PICKUP_FAILED; seller can ask again                                                                               |
+| Seller closed or not ready          | Pickup FAILED with the reason; seller can ask again                                                                              |
+| No internet on the rider phone      | Scans and "could not collect" are saved on the phone and sent later (`pickup_scan`, `pickup_failed`); the signature needs signal |
 
 ## KPIs
 
@@ -85,7 +85,7 @@ offers accepted within 2 minutes; counter-offers accepted.
 
 ## Tests
 
-`pickup_dispatch.test.sql`, `pickup_jobs.test.sql`, `seller_pickups.test.sql`, `rider_pickup_runs.test.sql`.
+`pickup_dispatch.test.sql`, `pickup_jobs.test.sql`, `seller_pickups.test.sql`, `rider_pickup_runs.test.sql`, `rider_pickup_offline.test.sql`; web `lib/rider-pickup.test.ts`.
 
 ## Where to change what
 
