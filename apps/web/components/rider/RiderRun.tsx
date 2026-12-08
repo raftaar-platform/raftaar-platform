@@ -5,7 +5,14 @@ import { useState, useTransition } from "react";
 import { attemptFailed, deliver, type RiderResult, sendOtp } from "../../app/rider/actions";
 import { makeEvent, OUTBOX_TEXT } from "../../lib/outbox";
 import { enqueue } from "../../lib/outbox-store";
-import { FAIL_REASONS, type FailReason, gpsOk, mapsLink, type RunParcel } from "../../lib/rider";
+import {
+  FAIL_REASONS,
+  type FailReason,
+  gpsOk,
+  mapsLink,
+  retryDates,
+  type RunParcel,
+} from "../../lib/rider";
 import { RIDER_TEXT } from "../../lib/rider-text";
 import { rs } from "../../lib/seller-dashboard";
 import { Banner } from "../ui/Feedback";
@@ -52,6 +59,7 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
   const [sentTo, setSentTo] = useState("");
   const [otp, setOtp] = useState("");
   const [reason, setReason] = useState<FailReason>("buyer_unreachable");
+  const [retryOn, setRetryOn] = useState<string>(() => retryDates(new Date())[0] ?? "");
   const [msg, setMsg] = useState<{ tone: "success" | "danger" | "info"; text: string } | null>(
     null,
   );
@@ -126,6 +134,7 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
             {
               awb: p.awb,
               reason,
+              retry_on: reason === "buyer_rescheduled" ? retryOn : null,
               lat: gp?.lat ?? null,
               lng: gp?.lng ?? null,
               accuracy_m: gp ? Math.round(gp.accuracy * 10) / 10 : null,
@@ -139,7 +148,10 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
       };
       if (!navigator.onLine) return saveOffline();
       try {
-        show(await attemptFailed(p.awb, reason, gp), t.failedSaved);
+        show(
+          await attemptFailed(p.awb, reason, gp, reason === "buyer_rescheduled" ? retryOn : null),
+          t.failedSaved,
+        );
       } catch {
         await saveOffline();
       }
@@ -336,6 +348,29 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
               ))}
             </select>
           </label>
+          {reason === "buyer_rescheduled" ? (
+            <label className="rx-field">
+              <span className="rx-field__label">{t.retryOn}</span>
+              <select
+                className="rx-input rx-select"
+                value={retryOn}
+                onChange={(e) => setRetryOn(e.target.value)}
+              >
+                {retryDates(new Date()).map((d) => (
+                  <option key={d} value={d}>
+                    {new Date(`${d}T12:00:00Z`).toLocaleDateString(
+                      lang === "ur" ? "ur-PK" : "en-PK",
+                      {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "short",
+                      },
+                    )}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <div className="rx-run__actions">
             <button
               type="button"

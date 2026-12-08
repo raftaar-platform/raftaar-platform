@@ -3,7 +3,13 @@
 import { isValidAwb } from "@raftaar/domain";
 import { revalidatePath } from "next/cache";
 import { parseOutcomes, type SyncOutcome, validEvents } from "../../lib/outbox";
-import { type DeliverError, deliverErrorFrom, imageType, isFailReason } from "../../lib/rider";
+import {
+  type DeliverError,
+  deliverErrorFrom,
+  imageType,
+  isFailReason,
+  isRetryDate,
+} from "../../lib/rider";
 import { isPickupFailReason, type PickupError, pickupErrorFrom } from "../../lib/rider-pickup";
 import { supabaseServer } from "../../lib/supabase/server";
 
@@ -73,8 +79,11 @@ export async function attemptFailed(
   awb: string,
   reason: string,
   gps: { lat: number; lng: number; accuracy: number } | null,
+  retryOn: string | null = null,
 ): Promise<RiderResult> {
   if (!isValidAwb(awb) || !isFailReason(reason)) return { ok: false, error: "failed" };
+  if (reason === "buyer_rescheduled" && !isRetryDate(retryOn, new Date()))
+    return { ok: false, error: "retry_date" };
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("rider_attempt_failed", {
     p_awb: awb,
@@ -82,6 +91,7 @@ export async function attemptFailed(
     p_lat: gps?.lat ?? null,
     p_lng: gps?.lng ?? null,
     p_accuracy_m: gps ? Math.round(gps.accuracy * 10) / 10 : null,
+    p_retry_on: reason === "buyer_rescheduled" ? retryOn : null,
   });
   if (error) return { ok: false, error: deliverErrorFrom(error.message) };
   revalidatePath("/rider");

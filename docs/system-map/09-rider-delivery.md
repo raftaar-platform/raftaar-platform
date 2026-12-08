@@ -1,6 +1,6 @@
 # 09 Rider delivery, proof of delivery, offline sync
 
-- **Tasks / PRs:** T-111 (hub dispatch), rider delivery and POD, T-119 (repeat safety), T-145/T-146 (cash rules)
+- **Tasks / PRs:** T-111 (hub dispatch), rider delivery and POD, T-119 (repeat safety), T-145/T-146 (cash rules), T-065 (reschedule)
 - **Decisions:** BR-01 (proof of delivery), BR-02 (rider cash lock), BR-05 (max 3 attempts), ADR 0018, ADR 0019
 - **Who:** hub staff (hand-over), rider (deliver, fail, sync), buyer (OTP)
 - **Status:** Live at `/hub` and `/rider`
@@ -47,6 +47,9 @@ flowchart TD
   E --> G[rider_deliver: photo + GPS + code<br/>DELIVERED, COD to rider cash]
   F --> G
   D -- not home / refused --> H[rider_attempt_failed<br/>ATTEMPT_FAILED, back to hub list]
+  H -- buyer asked for another day --> RS[Rider picks the day<br/>tomorrow to +7]
+  RS --> NB[Hub cannot send before that day<br/>NOT_BEFORE]
+  NB --> B
   H --> B
   G --> I[End of day: hand all cash to hub]
   I --> X2[record_cash_deposit -> node cash -> bank]
@@ -56,15 +59,16 @@ flowchart TD
 
 ## When things go wrong
 
-| Situation                       | What happens                                                             |
-| ------------------------------- | ------------------------------------------------------------------------ |
-| No internet at the door         | Actions saved on the phone and sent later; a moved parcel shows CONFLICT |
-| Buyer has no email              | Hub calls the buyer; a confirmed call in the last 3 hours is the proof   |
-| GPS too far or weak (> 100 m)   | Delivery refused until the rider is at the address                       |
-| Wrong code 5 times              | Code locked; ask for a new one (3 per hour)                              |
-| Third failed attempt            | No fourth run (BR-05); hold or return                                    |
-| Rider still has yesterday's COD | `RIDER_COD_NOT_SETTLED`: no new run                                      |
-| New freelancer, 11th parcel     | `RIDER_PARCEL_CAP`                                                       |
+| Situation                       | What happens                                                                |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| No internet at the door         | Actions saved on the phone and sent later; a moved parcel shows CONFLICT    |
+| Buyer has no email              | Hub calls the buyer; a confirmed call in the last 3 hours is the proof      |
+| GPS too far or weak (> 100 m)   | Delivery refused until the rider is at the address                          |
+| Wrong code 5 times              | Code locked; ask for a new one (3 per hour)                                 |
+| Third failed attempt            | No fourth run (BR-05); hold or return                                       |
+| Buyer asks for another day      | Rider picks the day; hub cannot send before it; date shown on the hub board |
+| Rider still has yesterday's COD | `RIDER_COD_NOT_SETTLED`: no new run                                         |
+| New freelancer, 11th parcel     | `RIDER_PARCEL_CAP`                                                          |
 
 ## KPIs
 
@@ -74,7 +78,7 @@ failed attempts by reason; COD handed in the same day (target 100%); riders bloc
 ## Tests
 
 `hub_receive_dispatch.test.sql`, `rider_delivery*.test.sql`, `courier_cash_standards.test.sql`,
-`security_deposits.test.sql`; domain `dispatch.test.ts`, `freelance-limits.test.ts`.
+`security_deposits.test.sql`, `attempt_reschedule.test.sql`; domain `dispatch.test.ts`, `freelance-limits.test.ts`.
 
 ## Where to change what
 

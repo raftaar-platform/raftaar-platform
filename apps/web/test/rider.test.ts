@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { deliverErrorFrom, gpsOk, imageType, isFailReason, mapsLink, parseRun } from "../lib/rider";
+import {
+  deliverErrorFrom,
+  gpsOk,
+  imageType,
+  isFailReason,
+  isRetryDate,
+  mapsLink,
+  parseRun,
+  pkDate,
+  retryDates,
+} from "../lib/rider";
 
 describe("rider", () => {
   it("reads the run defensively", () => {
@@ -40,5 +50,26 @@ describe("rider", () => {
     expect(isFailReason("buyer_refused")).toBe(true);
     expect(isFailReason("lazy")).toBe(false);
     expect(mapsLink("House 1", "Islamabad")).toContain("House%201%2C%20Islamabad");
+  });
+});
+
+describe("reschedule dates (T-065)", () => {
+  it("offers tomorrow to 7 days ahead in Pakistan time", () => {
+    // 21:30 UTC on 8 Dec is already 9 Dec in Pakistan, so tomorrow is 10 Dec.
+    const d = retryDates(new Date("2026-12-08T21:30:00Z"));
+    expect(d).toHaveLength(7);
+    expect(d[0]).toBe("2026-12-10");
+    expect(d[6]).toBe("2026-12-16");
+    expect(pkDate(new Date("2026-12-08T21:30:00Z"))).toBe("2026-12-09");
+  });
+  it("accepts only those dates", () => {
+    const now = new Date("2026-12-08T06:00:00Z");
+    expect(isRetryDate("2026-12-09", now)).toBe(true);
+    expect(isRetryDate("2026-12-08", now)).toBe(false);
+    expect(isRetryDate("2026-12-16", now)).toBe(false);
+    expect(isRetryDate(null, now)).toBe(false);
+  });
+  it("maps the missing-date error", () => {
+    expect(deliverErrorFrom("RETRY_DATE_REQUIRED")).toBe("retry_date");
   });
 });

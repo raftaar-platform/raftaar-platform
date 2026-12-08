@@ -21,6 +21,7 @@ export const HUB_TEXT = {
       NOT_AT_THIS_HUB: "Not at this hub for delivery",
       NOT_READY: "Not ready to go out",
       MAX_ATTEMPTS: "3 attempts made: hold or return",
+      NOT_BEFORE: "Buyer asked for a later day: not yet",
       RIDER_COD_NOT_SETTLED:
         "This rider still holds cash from an earlier day. Take the full cash first, then hand over parcels.",
       RIDER_CASH_LIMIT:
@@ -40,6 +41,7 @@ export const HUB_TEXT = {
     outbound: (n: number) => `${n} waiting to go to other cities`,
     ofd: (n: number) => `${n} out for delivery`,
     attempts: (n: number) => `${n} of 3 attempts`,
+    retryOn: (d: string) => `Buyer asked for ${d}`,
     hub: "Hub",
     call: "Buyer call (delivery proof)",
     callHint:
@@ -72,6 +74,7 @@ export const HUB_TEXT = {
       NOT_AT_THIS_HUB: "اس ہب پر ڈیلیوری کے لیے نہیں",
       NOT_READY: "ابھی روانگی کے لیے تیار نہیں",
       MAX_ATTEMPTS: "3 کوششیں ہو چکیں: روکیں یا واپس کریں",
+      NOT_BEFORE: "خریدار نے بعد کا دن کہا: ابھی نہیں",
       RIDER_COD_NOT_SETTLED:
         "اس رائیڈر کے پاس پچھلے دن کا کیش ہے۔ پہلے پورا کیش لیں، پھر پارسل دیں۔",
       RIDER_CASH_LIMIT: "اس رائیڈر کے پاس 30,000 روپے یا زیادہ ہیں۔ پہلے کیش لیں، پھر پارسل دیں۔",
@@ -90,6 +93,7 @@ export const HUB_TEXT = {
     outbound: (n: number) => `${n} دوسرے شہروں کے لیے انتظار میں`,
     ofd: (n: number) => `${n} ڈیلیوری پر`,
     attempts: (n: number) => `3 میں سے ${n} کوششیں`,
+    retryOn: (d: string) => `خریدار نے ${d} کہا`,
     hub: "ہب",
     call: "خریدار کو کال (ڈیلیوری کا ثبوت)",
     callHint:

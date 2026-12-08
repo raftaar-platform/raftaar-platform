@@ -30,6 +30,7 @@ interface Text {
   readonly delivered: (cod: string) => string;
   readonly reason: string;
   readonly reasons: Readonly<Record<FailReason, string>>;
+  readonly retryOn: string;
   readonly saveFail: string;
   readonly failedSaved: string;
   readonly cancel: string;
@@ -65,6 +66,7 @@ export const RIDER_TEXT: Readonly<Record<"en" | "ur", Text>> = {
     working: "محفوظ ہو رہا ہے…",
     delivered: (cod) => `ڈیلیور ہو گیا۔ ${cod}`,
     reason: "وجہ",
+    retryOn: "خریدار نے کس دن کہا؟",
     reasons: {
       buyer_unreachable: "خریدار فون نہیں اٹھا رہا",
       buyer_refused: "خریدار نے لینے سے انکار کیا",
@@ -86,6 +88,7 @@ export const RIDER_TEXT: Readonly<Record<"en" | "ur", Text>> = {
       too_many_codes: "ایک گھنٹے میں 3 کوڈ بھیجے جا چکے۔ ہب کال استعمال کریں۔",
       hub_call: "ہب نے ابھی کال پر تصدیق نہیں کی۔",
       not_yours: "یہ پارسل اب آپ کے پاس نہیں۔ صفحہ تازہ کریں۔",
+      retry_date: "خریدار کا بتایا ہوا دن چنیں (کل سے 7 دن تک)",
       failed: "محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     },
   },
@@ -117,6 +120,7 @@ export const RIDER_TEXT: Readonly<Record<"en" | "ur", Text>> = {
     working: "Saving…",
     delivered: (cod) => `Delivered. ${cod}`,
     reason: "Reason",
+    retryOn: "Which day did the buyer ask for?",
     reasons: {
       buyer_unreachable: "Buyer not answering",
       buyer_refused: "Buyer refused",
@@ -138,6 +142,7 @@ export const RIDER_TEXT: Readonly<Record<"en" | "ur", Text>> = {
       too_many_codes: "3 codes sent this hour. Use the hub call.",
       hub_call: "The hub has not confirmed by phone yet.",
       not_yours: "This parcel is no longer with you. Refresh the page.",
+      retry_date: "Choose the day the buyer asked for (tomorrow to 7 days)",
       failed: "Could not save. Please try again.",
     },
   },

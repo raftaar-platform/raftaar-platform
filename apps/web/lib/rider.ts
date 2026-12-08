@@ -83,6 +83,7 @@ export type DeliverError =
   | "too_many_codes"
   | "hub_call"
   | "not_yours"
+  | "retry_date"
   | "failed";
 
 export function deliverErrorFrom(message: string): DeliverError {
@@ -97,6 +98,23 @@ export function deliverErrorFrom(message: string): DeliverError {
     ["HUB_CALL_REQUIRED", "hub_call"],
     ["NOT_YOUR_PARCEL", "not_yours"],
     ["NOT_OUT_FOR_DELIVERY", "not_yours"],
+    ["RETRY_DATE_REQUIRED", "retry_date"],
   ];
   return map.find(([k]) => message.includes(k))?.[1] ?? "failed";
 }
+
+/** Pakistan calendar date (YYYY-MM-DD) of an instant. */
+export function pkDate(at: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(at);
+}
+
+/** Days a buyer may ask for when rescheduling (T-065): tomorrow to 7 days ahead, Pakistan time. */
+export function retryDates(now: Date): string[] {
+  const base = Date.parse(`${pkDate(now)}T00:00:00Z`);
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(base + (i + 1) * 86_400_000).toISOString().slice(0, 10),
+  );
+}
+
+export const isRetryDate = (v: unknown, now: Date): v is string =>
+  typeof v === "string" && retryDates(now).includes(v);

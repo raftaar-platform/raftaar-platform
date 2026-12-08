@@ -53,6 +53,7 @@ export interface HubBoard {
     readonly attempts: number;
     readonly area: string;
     readonly codMinor: number;
+    readonly retryOn: string | null;
   }[];
   readonly outbound: number;
   readonly outForDelivery: number;
@@ -78,6 +79,7 @@ export function parseBoard(v: unknown): HubBoard {
       attempts: Number(r.attempts) || 0,
       area: String(r.area ?? ""),
       codMinor: Number(r.cod_minor) || 0,
+      retryOn: typeof r.retry_on === "string" ? r.retry_on : null,
     })),
     outbound: Number(o.outbound) || 0,
     outForDelivery: Number(o.out_for_delivery) || 0,
