@@ -1,4 +1,4 @@
-import { setPickupStatus } from "../../app/admin/actions";
+import { assignPickupRider, setPickupStatus } from "../../app/admin/actions";
 import { localPhone } from "../../lib/labels";
 import { dayLabel, type Slot } from "../../lib/parcels-list";
 import { PARCELS_TEXT } from "../../lib/parcels-text";
@@ -15,6 +15,12 @@ export interface QueueRow {
   readonly note: string | null;
   readonly count: number;
   readonly status: "REQUESTED" | "SCHEDULED";
+  readonly rider: string | null;
+}
+
+export interface RiderOption {
+  readonly id: string;
+  readonly name: string;
 }
 
 const t = PARCELS_TEXT.en;
@@ -41,8 +47,52 @@ function StepButton({
   );
 }
 
-/** Admin: open pickup requests by day and time. Asked → Rider planned → Collected (T-105). */
-export function PickupQueue({ rows }: { readonly rows: readonly QueueRow[] }) {
+function AssignRider({
+  id,
+  current,
+  riders,
+}: {
+  id: string;
+  current: string | null;
+  riders: readonly RiderOption[];
+}) {
+  return (
+    <form action={assignPickupRider} style={{ display: "flex", gap: 4 }}>
+      <input type="hidden" name="pickup" value={id} />
+      <select
+        name="rider"
+        className="rx-input"
+        defaultValue={current ?? ""}
+        required
+        aria-label="Rider"
+      >
+        <option value="" disabled>
+          Choose rider
+        </option>
+        {riders.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+      <button type="submit" className="rx-btn rx-btn--primary rx-btn--sm">
+        {current ? "Change" : "Give to rider"}
+      </button>
+    </form>
+  );
+}
+
+/**
+ * Admin: open pickup requests by day and time (T-105). Give each to a rider (T-063): it then
+ * shows on the rider's phone, where each parcel is scanned and the seller signs.
+ */
+export function PickupQueue({
+  rows,
+  riders,
+}: {
+  readonly rows: readonly QueueRow[];
+  readonly riders: readonly RiderOption[];
+}) {
   return (
     <section className="rx-card rx-admin__staff" id="pickups" aria-labelledby="pickups-title">
       <h2 id="pickups-title" className="rx-h3" style={{ marginTop: 0 }}>
@@ -111,11 +161,10 @@ export function PickupQueue({ rows }: { readonly rows: readonly QueueRow[] }) {
                   >
                     {t.pickupStatus[r.status]}
                   </span>
-                  {r.status === "REQUESTED" ? (
-                    <StepButton id={r.id} to="SCHEDULED" label="Plan rider" tone="primary" />
-                  ) : (
-                    <StepButton id={r.id} to="COLLECTED" label="Mark collected" tone="primary" />
-                  )}
+                  <AssignRider id={r.id} current={r.rider} riders={riders} />
+                  {r.status === "SCHEDULED" && !r.rider ? (
+                    <StepButton id={r.id} to="COLLECTED" label="Mark collected" tone="secondary" />
+                  ) : null}
                   <StepButton id={r.id} to="CANCELLED" label="Cancel" tone="secondary" />
                 </div>
               ),

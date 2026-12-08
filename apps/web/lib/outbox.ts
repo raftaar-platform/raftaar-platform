@@ -1,6 +1,6 @@
 /** Rider offline outbox (T-062, ADR 0006). Pure helpers here; IndexedDB access in outbox-store.ts. */
 
-export const OUTBOX_EVENT_TYPES = ["attempt_failed"] as const;
+export const OUTBOX_EVENT_TYPES = ["attempt_failed", "pickup_scan", "pickup_failed"] as const;
 export type OutboxEventType = (typeof OUTBOX_EVENT_TYPES)[number];
 
 export interface OutboxEvent {

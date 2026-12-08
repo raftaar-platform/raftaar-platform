@@ -69,3 +69,26 @@ export async function resendInvite(form: FormData): Promise<void> {
   }
   back({ ok: "resent" });
 }
+
+/** Gives a pickup to a rider (T-063). Admin, or hub staff at the rider's hub; the database checks. */
+export async function assignPickupRider(form: FormData): Promise<void> {
+  const id = String(form.get("pickup") ?? "");
+  const rider = String(form.get("rider") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(id) || !/^[0-9a-f-]{36}$/.test(rider))
+    back({ error: "pickup_rider" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("assign_pickup_rider", { p_pickup: id, p_rider: rider });
+  if (error) {
+    const m = error.message;
+    back({
+      error: m.includes("PICKUP_STARTED")
+        ? "pickup_started"
+        : m.includes("RIDER_NOT_ACTIVE")
+          ? "pickup_rider"
+          : m.includes("PICKUP_CLOSED")
+            ? "pickup_step"
+            : "failed",
+    });
+  }
+  back({ ok: "pickup_assigned" });
+}
