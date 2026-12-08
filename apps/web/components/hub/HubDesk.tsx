@@ -194,6 +194,11 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
                   {p.attempts ? (
                     <span className="rx-chip rx-chip--warning">{t.attempts(p.attempts)}</span>
                   ) : null}
+                  {p.retryOn ? (
+                    <span className="rx-chip rx-chip--progress">
+                      <span className="rx-ltr">{t.retryOn(p.retryOn)}</span>
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>
