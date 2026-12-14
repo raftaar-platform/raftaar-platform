@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { JsonLd } from "../components/JsonLd";
+import { organizationLd, websiteLd } from "../lib/seo";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.
@@ -49,7 +51,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${urdu.variable}`}>
-      <body>{children}</body>
+      <body>
+        <JsonLd data={[organizationLd(), websiteLd()]} />
+        {children}
+      </body>
     </html>
   );
 }

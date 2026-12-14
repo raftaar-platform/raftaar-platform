@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { SocialLinks } from "../../components/SocialLinks";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { CONTACT, TEAM, initials, mailto, whatsapp } from "../../lib/contact";
 
-export const metadata: Metadata = {
-  title: "Investors and partners",
-  description:
-    "Invest in or partner with Raftaar Express, a Pakistani courier built for online sellers: verified riders, a delivery code at the door and COD paid with a bank slip.",
-};
+export const metadata: Metadata = pageMeta("/investors", "Investors and partners");
 
 const BUILT = [
   ["Live web app", "Installable on any phone, in Urdu and English."],

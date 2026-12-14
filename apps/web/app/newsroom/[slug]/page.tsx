@@ -24,8 +24,16 @@ export async function generateMetadata({
 }: {
   readonly params: Promise<{ readonly slug: string }>;
 }): Promise<Metadata> {
-  const p = await load((await params).slug);
-  return p ? { title: p.title.en, description: p.summary.en } : {};
+  const slug = (await params).slug;
+  const p = await load(slug);
+  return p
+    ? {
+        title: p.title.en,
+        description: p.summary.en,
+        alternates: { canonical: `/newsroom/${slug}` },
+        openGraph: { type: "article", title: p.title.en, description: p.summary.en },
+      }
+    : {};
 }
 
 /** One news post. The body is plain text: paragraphs only, never HTML. */

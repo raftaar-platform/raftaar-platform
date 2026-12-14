@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../lib/seo";
 import Link from "next/link";
 import { SendForm } from "../../components/send/SendForm";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
@@ -7,11 +8,7 @@ import { SEND_TEXT } from "../../lib/customer-pickup-text";
 import { supabaseServer } from "../../lib/supabase/server";
 import { sendCode } from "../login/actions";
 
-export const metadata: Metadata = {
-  title: "Send a parcel from home",
-  description:
-    "Book a home pickup anywhere we serve in Pakistan. No account needed; pay the rider at pickup.",
-};
+export const metadata: Metadata = pageMeta("/send", "Send a parcel from home");
 
 /** Home pickup for anyone (T-122, ADR 0014): email code, then the booking form. */
 export default async function SendPage({

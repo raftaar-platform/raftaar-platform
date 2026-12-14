@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../lib/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { SocialLinks } from "../../components/SocialLinks";
 import { CONTACT, mailto, whatsapp } from "../../lib/contact";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Call, WhatsApp or email Raftaar Express, and follow us on Facebook, Instagram, LinkedIn, YouTube and TikTok.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMeta("/contact", "Contact");
 
 export default function ContactPage() {
   return (

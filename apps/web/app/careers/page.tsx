@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../lib/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { CAREERS_TEXT, parseOpenings } from "../../lib/careers";
 import { supabaseServer } from "../../lib/supabase/server";
 
-export const metadata: Metadata = {
-  title: "Careers",
-  description:
-    "Jobs and freelance work at Raftaar Express: riders, hub and outlet staff, office and support, shop partners.",
-};
+export const metadata: Metadata = pageMeta("/careers", "Careers");
 
 /** Careers: every open position with who can apply and where to apply. */
 export default async function CareersPage({

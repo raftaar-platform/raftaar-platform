@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "../components/JsonLd";
+import { courierServiceLd, pageMeta } from "../lib/seo";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { HeroStory } from "../components/home/HeroStory";
 import { StatusChip } from "../components/ui/StatusChip";
@@ -46,9 +49,12 @@ function Icon({ d, color = "#EC0702" }: { readonly d: string; readonly color?: s
   );
 }
 
+export const metadata: Metadata = pageMeta("/");
+
 export default function Home() {
   return (
     <>
+      <JsonLd data={courierServiceLd()} />
       <SiteHeader />
       <main>
         <section className="rx-hero">
