@@ -2862,3 +2862,220 @@ body:has(> .rx-footer) > .rx-footer {
     min-height: 0;
   }
 }
+
+/* ---------- public info pages (T-165) ---------- */
+.rx-info-band {
+  color: #fff;
+  background:
+    radial-gradient(800px 400px at 85% 20%, #ff7705 0%, rgba(255, 119, 5, 0) 60%),
+    linear-gradient(135deg, #2e0970 0%, #1c0549 100%);
+}
+.rx-info-band__inner {
+  padding-top: 56px;
+  padding-bottom: 48px;
+}
+.rx-info-band__h {
+  margin: 18px 0 4px;
+  font-family: var(--font-grotesk, inherit);
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.1;
+}
+.rx-info-band__ur {
+  margin: 0 0 14px;
+  font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1.9;
+  color: #ffd9b8;
+  text-align: start;
+}
+.rx-info-band__lead {
+  max-width: 640px;
+  margin: 0;
+  color: #dcd3f2;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.rx-info-band__lead-ur {
+  max-width: 640px;
+  margin: 8px 0 0;
+  color: #e9e2f8;
+  font-size: 19px;
+  line-height: 2;
+  text-align: start;
+}
+.rx-info {
+  display: grid;
+  gap: 28px;
+}
+.rx-info-list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.rx-info-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+.rx-rate-table {
+  overflow-x: auto;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(46, 9, 112, 0.12);
+}
+.rx-rate-table table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  background: #fff;
+}
+.rx-rate-table th,
+.rx-rate-table td {
+  padding: 16px 18px;
+  text-align: start;
+  border-bottom: 1px solid #eee8f8;
+}
+.rx-rate-table thead th {
+  background: #2e0970;
+  color: #fff;
+  font-weight: 600;
+}
+.rx-rate-table td {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2e0970;
+  font-variant-numeric: tabular-nums;
+}
+.rx-rate-table .rx-urdu {
+  display: block;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.8;
+  color: inherit;
+  opacity: 0.8;
+}
+.rx-city-grid,
+.rx-about-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.rx-city,
+.rx-about-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #eee8f8;
+  box-shadow: 0 6px 18px rgba(46, 9, 112, 0.07);
+}
+.rx-city--soon {
+  border-color: #ff7705;
+  box-shadow: 0 10px 28px rgba(255, 119, 5, 0.22);
+}
+.rx-city--next {
+  border-color: #6b3fd4;
+}
+.rx-city__tag {
+  align-self: flex-start;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f3eefc;
+  color: #2e0970;
+}
+.rx-city--soon .rx-city__tag {
+  background: #ff7705;
+  color: #fff;
+}
+.rx-city__name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #2e0970;
+}
+.rx-city__ur,
+.rx-city__when-ur {
+  line-height: 1.9;
+  text-align: start;
+}
+.rx-city__ur {
+  font-size: 20px;
+  color: #ec0702;
+}
+.rx-city__when {
+  margin-top: 6px;
+  color: #4b4166;
+}
+.rx-about-card h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: #2e0970;
+}
+.rx-about-card h3 {
+  margin: 12px 0 0;
+  font-size: 20px;
+  color: #ec0702;
+  text-align: start;
+}
+.rx-about-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+.rx-about-card p.rx-urdu {
+  line-height: 2;
+  text-align: start;
+}
+.rx-faq {
+  display: grid;
+  gap: 12px;
+}
+.rx-faq__item {
+  padding: 4px 20px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #eee8f8;
+}
+.rx-faq__item[open] {
+  border-color: #ff7705;
+}
+.rx-faq__item summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 14px 0;
+  cursor: pointer;
+  font-weight: 600;
+  color: #2e0970;
+}
+.rx-faq__item summary .rx-urdu {
+  font-weight: 400;
+  line-height: 1.9;
+}
+.rx-faq__item p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+.rx-faq__item p.rx-urdu {
+  line-height: 2.1;
+  text-align: start;
+}
+@media (max-width: 520px) {
+  .rx-rate-table table {
+    min-width: 0;
+  }
+  .rx-rate-table th,
+  .rx-rate-table td {
+    padding: 12px 8px;
+  }
+  .rx-rate-table td {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+}

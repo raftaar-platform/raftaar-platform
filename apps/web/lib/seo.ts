@@ -92,6 +92,20 @@ export function courierServiceLd(): Record<string, unknown> {
   };
 }
 
+export function faqLd(
+  faqs: ReadonlyArray<{ readonly q: { readonly en: string }; readonly a: { readonly en: string } }>,
+): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q.en,
+      acceptedAnswer: { "@type": "Answer", text: f.a.en },
+    })),
+  };
+}
+
 /** Safe to drop into a <script type="application/ld+json">: escapes "<" so it cannot close the tag. */
 export function ldJson(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

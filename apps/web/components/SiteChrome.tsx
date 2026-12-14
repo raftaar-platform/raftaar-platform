@@ -4,7 +4,8 @@ import Link from "next/link";
 const NAV = [
   { href: "/track", label: "Track parcel" },
   { href: "/#sellers", label: "For sellers" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/rates", label: "Rates" },
+  { href: "/coverage", label: "Cities" },
   { href: "/careers", label: "Careers" },
   { href: "/newsroom", label: "Newsroom" },
 ] as const;
@@ -71,6 +72,10 @@ export function SiteFooter() {
       <div className="rx-container rx-footer__inner">
         <span>© {new Date().getFullYear()} Raftaar Express</span>
         <nav aria-label="Footer" className="rx-footer__links">
+          <Link href="/about">About</Link>
+          <Link href="/faq">FAQ</Link>
+          <Link href="/rates">Rates</Link>
+          <Link href="/coverage">Cities</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/careers">Careers</Link>
           <Link href="/newsroom">Newsroom</Link>

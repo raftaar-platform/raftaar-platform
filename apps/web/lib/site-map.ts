@@ -38,6 +38,34 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       "Book a home pickup anywhere we serve in Pakistan. No account needed; pay the rider at pickup.",
   },
   {
+    path: "/rates",
+    priority: 0.9,
+    changeFrequency: "monthly",
+    description:
+      "Raftaar Express delivery rates: same city from Rs 157 for 0.5 kg, all charges included. Same-province and other-province prices up to 2 kg.",
+  },
+  {
+    path: "/coverage",
+    priority: 0.8,
+    changeFrequency: "weekly",
+    description:
+      "Where Raftaar Express delivers: Islamabad and Rawalpindi first (hub by end of January 2027), Sadiqabad from mid-February 2027, more cities next.",
+  },
+  {
+    path: "/faq",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Answers about tracking, the delivery code, rates, COD payouts to sellers, home pickup and joining Raftaar Express as a rider or outlet.",
+  },
+  {
+    path: "/about",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "About Raftaar Express: a Pakistani courier for online sellers with verified riders, a code at every door and COD paid with a bank slip.",
+  },
+  {
     path: "/careers",
     priority: 0.8,
     changeFrequency: "weekly",
