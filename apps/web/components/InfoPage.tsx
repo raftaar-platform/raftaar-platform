@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RiderRoad } from "./RiderRoad";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 
 /** Shared shell for the public info pages: a bold bilingual band, then the content. */
@@ -36,6 +37,7 @@ export function InfoPage({
               {leadUr}
             </p>
           </div>
+          <RiderRoad />
         </section>
         <div className="rx-container rx-section rx-info">{children}</div>
       </main>

@@ -5,6 +5,8 @@ import { COD_FEE, RATE_CARD } from "../lib/public-info";
 import { courierServiceLd, pageMeta } from "../lib/seo";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { HeroStory } from "../components/home/HeroStory";
+import { DeliveryCounter } from "../components/DeliveryCounter";
+import { RiderRoad } from "../components/RiderRoad";
 import { StatusChip } from "../components/ui/StatusChip";
 import { TrackForm } from "../components/ui/TrackForm";
 
@@ -63,7 +65,7 @@ export default function Home() {
             <div className="rx-hero__copy rx-rise">
               <span className="rx-badge">
                 <span className="rx-dot rx-pulse" aria-hidden="true" />
-                Now launching in 7 pilot cities
+                Islamabad hub opens January 2027
               </span>
               <h1 className="rx-h1" style={{ marginTop: 24 }}>
                 Your parcel, at <span style={{ color: "#FF7705" }}>Raftaar</span>.
@@ -124,7 +126,10 @@ export default function Home() {
               </div>
             </div>
           </div>
+          <RiderRoad />
         </section>
+
+        <DeliveryCounter />
 
         <HeroStory />
 
