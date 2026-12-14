@@ -1,4 +1,33 @@
-# Launch rate card (Pakistan, version 1)
+# Launch rate card (Pakistan)
+
+## Version 2: match PostEx (founder decision, 14 Dec 2026)
+
+Founder decision, 14 Dec 2026: "the same charges PostEx takes". Version 2 replaces the
+version 1 delivery rates below for **both tiers** (walk-in and account). The COD fee rule
+stays as in version 1 until the founder confirms PostEx's COD fee.
+
+Benchmark: PostEx public calculator, October 2026, all-in (base + 35% fuel surcharge + 16%
+GST): same city 0.5 kg Rs 157, 1 kg Rs 172, 2 kg Rs 345; other province Rs 274, 305, 611.
+Our system has two zones, so "between cities" uses PostEx's other-province price.
+
+| Service        | Up to 0.5 kg | 0.5–1 kg | 1–2 kg | Each kg above 2 kg |
+| -------------- | ------------ | -------- | ------ | ------------------ |
+| Within city    | Rs 135       | Rs 148   | Rs 297 | Rs 148             |
+| Between cities | Rs 236       | Rs 263   | Rs 527 | Rs 263             |
+
+These are before tax, so that with 16% GST from `tax_rules` the customer pays the published
+all-in price (Rs 157 / 172 / 345 and Rs 274 / 305 / 611; checked with banker's rounding).
+"Each kg above 2 kg" is our assumption (the 1 kg step), not a PostEx figure.
+
+Published on raftaarexpress.pk/rates and the home page (`apps/web/lib/public-info.ts`).
+Status: **DRAFT** until two admins load it as a new rule-set version (maker-checker) and
+finance confirms the GST rate per province in `tax_rules`. Sources: storelala.com and
+ismailblogger.com summaries of the PostEx calculator (Oct–Dec 2026); check postex.pk before
+activating.
+
+---
+
+# Version 1 (superseded for delivery rates)
 
 Founder decision, 29 Nov 2026: launch prices follow the market leaders TCS and Leopards.
 Admins can change every number later through a new rule-set version (maker-checker).

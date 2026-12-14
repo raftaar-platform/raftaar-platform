@@ -35,3 +35,13 @@ describe("structured data", () => {
     expect(ldJson({ a: "</script>" })).not.toContain("</");
   });
 });
+
+describe("faqLd", () => {
+  it("builds a FAQPage with one question per entry", async () => {
+    const { faqLd } = await import("./seo");
+    const { FAQS } = await import("./public-info");
+    const ld = faqLd(FAQS);
+    expect(ld["@type"]).toBe("FAQPage");
+    expect((ld.mainEntity as unknown[]).length).toBe(FAQS.length);
+  });
+});

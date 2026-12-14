@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "../components/JsonLd";
+import { COD_FEE, RATE_CARD } from "../lib/public-info";
 import { courierServiceLd, pageMeta } from "../lib/seo";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { HeroStory } from "../components/home/HeroStory";
@@ -232,11 +233,20 @@ export default function Home() {
           <div className="rx-container rx-row" style={{ alignItems: "flex-start" }}>
             <div style={{ flex: "1 1 340px" }}>
               <h2 className="rx-h2">Simple prices, in line with the market</h2>
-              <p className="rx-lead" style={{ marginBottom: 24 }}>
-                The price you see at booking is the price you pay. Tax shown separately.
+              <p className="rx-lead" style={{ marginBottom: 8 }}>
+                All-in prices: fuel surcharge and GST included. The price you see at booking is the
+                price you pay.
               </p>
-              <Link id="book" href="/send" className="rx-btn rx-btn--primary rx-btn--lg">
-                Get a quote
+              <p
+                className="rx-urdu"
+                lang="ur"
+                dir="rtl"
+                style={{ marginBottom: 24, lineHeight: 2 }}
+              >
+                مکمل قیمت، فیول اور جی ایس ٹی شامل۔ بکنگ پر جو قیمت دیکھیں وہی ادا کریں۔
+              </p>
+              <Link id="book" href="/rates" className="rx-btn rx-btn--primary rx-btn--lg">
+                See all rates
               </Link>
             </div>
             <div className="rx-grid" style={{ flex: "2 1 520px", ["--rx-min" as string]: "200px" }}>
@@ -245,22 +255,22 @@ export default function Home() {
                 style={{ background: "#2E0970", color: "#fff", borderColor: "#2E0970" }}
               >
                 <div style={{ fontSize: 15, color: "#CFC3F0" }}>Within your city, up to 0.5 kg</div>
-                <div className="rx-price__amount">Rs 300</div>
-                <div style={{ fontSize: 14, color: "#CFC3F0" }}>1 kg Rs 450</div>
+                <div className="rx-price__amount">Rs {RATE_CARD[0]?.rs[0]}</div>
+                <div style={{ fontSize: 14, color: "#CFC3F0" }}>1 kg Rs {RATE_CARD[0]?.rs[1]}</div>
               </div>
               <div className="rx-price" style={{ background: "#F7F5FC" }}>
                 <div style={{ fontSize: 15, color: "#5A4E7A" }}>Between cities, up to 0.5 kg</div>
                 <div className="rx-price__amount" style={{ color: "#2E0970" }}>
-                  Rs 400
+                  Rs {RATE_CARD[1]?.rs[0]}
                 </div>
-                <div style={{ fontSize: 14, color: "#5A4E7A" }}>1 kg Rs 650</div>
+                <div style={{ fontSize: 14, color: "#5A4E7A" }}>1 kg Rs {RATE_CARD[1]?.rs[1]}</div>
               </div>
               <div className="rx-price" style={{ background: "#FFF4EA", borderColor: "#FFE0C2" }}>
                 <div style={{ fontSize: 15, color: "#8A3B00" }}>Cash on delivery</div>
                 <div className="rx-price__amount" style={{ color: "#B34700" }}>
-                  1%
+                  {COD_FEE.percent}%
                 </div>
-                <div style={{ fontSize: 14, color: "#8A3B00" }}>Minimum Rs 50</div>
+                <div style={{ fontSize: 14, color: "#8A3B00" }}>Minimum Rs {COD_FEE.minRs}</div>
               </div>
             </div>
           </div>
