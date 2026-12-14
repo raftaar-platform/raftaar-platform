@@ -53,6 +53,22 @@ export const HUB_TEXT = {
     callNo: "Not confirmed",
     callSave: "Save call",
     callOk: "Call saved. The rider can now complete the delivery.",
+    modes: {
+      station: "Delivery station",
+      gateway: "Intercity gateway",
+      counter: "Counter",
+      warehouse: "Warehouse",
+    },
+    flows: {
+      receive: "Receive",
+      dispatch: "Hand to riders",
+      cash: "Rider cash",
+      crate: "Crate and seal",
+      manifest: "Bus manifest",
+      counter: "Open counter app",
+    },
+    coming: (task: string) => `Coming next (${task})`,
+    counterHint: "This is a counter (outlet). Bookings and cash are done in the counter app.",
   },
   ur: {
     title: "ہب",
@@ -106,6 +122,22 @@ export const HUB_TEXT = {
     callNo: "تصدیق نہیں ہوئی",
     callSave: "کال محفوظ کریں",
     callOk: "کال محفوظ ہو گئی۔ اب رائیڈر ڈیلیوری مکمل کر سکتا ہے۔",
+    modes: {
+      station: "ڈیلیوری اسٹیشن",
+      gateway: "انٹر سٹی گیٹ وے",
+      counter: "کاؤنٹر",
+      warehouse: "ویئر ہاؤس",
+    },
+    flows: {
+      receive: "وصول کریں",
+      dispatch: "رائیڈرز کو دیں",
+      cash: "رائیڈر کیش",
+      crate: "کریٹ اور سیل",
+      manifest: "بس مینی فیسٹ",
+      counter: "کاؤنٹر ایپ کھولیں",
+    },
+    coming: (task: string) => `جلد آ رہا ہے (${task})`,
+    counterHint: "یہ کاؤنٹر (آؤٹ لیٹ) ہے۔ بکنگ اور کیش کاؤنٹر ایپ میں ہوتے ہیں۔",
   },
 } as const;
 export type HubLang = keyof typeof HUB_TEXT;

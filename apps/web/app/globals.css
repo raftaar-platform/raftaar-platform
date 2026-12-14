@@ -3246,3 +3246,34 @@ body:has(> .rx-footer) > .rx-footer {
   font-weight: 400;
   text-align: start;
 }
+
+/* hub app shell (T-130) */
+.rx-hub__mode {
+  margin: 8px 0;
+}
+.rx-hub__flows {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.rx-hub__flow {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #f3eefc;
+  color: #2e0970;
+  font-weight: 600;
+}
+.rx-hub__flow.is-soon {
+  background: #f6f5f8;
+  color: #7a7190;
+  font-weight: 500;
+}
+.rx-hub__flow small {
+  font-weight: 400;
+  font-size: 12px;
+}
