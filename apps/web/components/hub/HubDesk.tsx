@@ -9,7 +9,16 @@ import { rs } from "../../lib/seller-dashboard";
 import { Banner } from "../ui/Feedback";
 
 /** Hub desk (T-111): scan parcels in, then hand ready parcels to a rider. Built for barcode scanners. */
-export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly board: HubBoard }) {
+export function HubDesk({
+  lang,
+  board,
+  canDispatch = true,
+}: {
+  readonly lang: HubLang;
+  readonly board: HubBoard;
+  /** Gateways (T-130) do not hand parcels to riders. */
+  readonly canDispatch?: boolean;
+}) {
   const t = HUB_TEXT[lang];
   const router = useRouter();
   const node = board.node?.id ?? "";
@@ -217,7 +226,7 @@ export function HubDesk({ lang, board }: { readonly lang: HubLang; readonly boar
                 </li>
               ))}
             </ul>
-            {board.riders.length === 0 ? (
+            {!canDispatch ? null : board.riders.length === 0 ? (
               <p className="rx-field__hint">{t.noRiders}</p>
             ) : (
               <div className="rx-hub__dispatch">

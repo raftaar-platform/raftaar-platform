@@ -8,6 +8,7 @@ import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { parseBoard } from "../../lib/hub";
 import { HUB_TEXT } from "../../lib/hub-text";
+import { hubMode, showsDesk, workflowsFor } from "../../lib/hub-mode";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Hub", robots: { index: false } };
@@ -27,7 +28,7 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
   if (!user) redirect("/login");
   await requireStaffDevice(supabase, "/hub");
   const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const list = (nodes ?? []) as { id: string; code: string; city: string }[];
+  const list = (nodes ?? []) as { id: string; code: string; city: string; type?: string }[];
   const chosen = list.find((n) => n.id === one(sp.node)) ?? list[0];
   const other = lang === "ur" ? "en" : "ur";
 
@@ -46,7 +47,11 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
       </>
     );
   }
-  const { data } = await supabase.rpc("hub_board", { p_node: chosen.id });
+  const mode = hubMode(chosen.type);
+  const flows = workflowsFor(mode);
+  const { data } = showsDesk(mode)
+    ? await supabase.rpc("hub_board", { p_node: chosen.id })
+    : { data: null };
   const board = parseBoard(data);
 
   return (
@@ -84,10 +89,28 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
             ))}
           </nav>
         ) : null}
-        <p>
-          <Link href={`/cash?lang=${lang}&node=${chosen.id}`}>{CASH_TEXT[lang].title}</Link>
+        <p className="rx-hub__mode">
+          <span className="rx-chip rx-chip--progress">{t.modes[mode]}</span>
         </p>
-        <HubDesk key={chosen.id} lang={lang} board={board} />
+        <ul className="rx-hub__flows" aria-label={t.modes[mode]}>
+          {flows.map((f) => (
+            <li key={f.id} className={`rx-hub__flow${f.ready ? "" : " is-soon"}`}>
+              {f.id === "cash" ? (
+                <Link href={`/cash?lang=${lang}&node=${chosen.id}`}>{CASH_TEXT[lang].title}</Link>
+              ) : f.id === "counter" ? (
+                <Link href={`/counter?lang=${lang}`}>{t.flows.counter}</Link>
+              ) : (
+                <span>{t.flows[f.id]}</span>
+              )}
+              {f.ready ? null : <small>{t.coming(f.task ?? "")}</small>}
+            </li>
+          ))}
+        </ul>
+        {mode === "counter" ? (
+          <Banner tone="info">{t.counterHint}</Banner>
+        ) : (
+          <HubDesk key={chosen.id} lang={lang} board={board} canDispatch={mode !== "gateway"} />
+        )}
       </main>
       <SiteFooter />
     </>
