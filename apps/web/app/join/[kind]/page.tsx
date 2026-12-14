@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../../lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
@@ -16,7 +17,7 @@ export async function generateMetadata({
   readonly params: Promise<{ readonly kind: string }>;
 }): Promise<Metadata> {
   const { kind } = await params;
-  return isJoinKind(kind) ? { title: JOIN_TEXT.en.kinds[kind].title } : {};
+  return isJoinKind(kind) ? pageMeta(`/join/${kind}`, JOIN_TEXT.en.kinds[kind].title) : {};
 }
 
 /** One way to join (T-125): terms from ADR 0015, requirements, steps and how to apply. */

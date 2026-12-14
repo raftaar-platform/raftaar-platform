@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../lib/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { NEWS_TEXT, parseNews, pkDateLong } from "../../lib/careers";
 import { supabaseServer } from "../../lib/supabase/server";
 
-export const metadata: Metadata = {
-  title: "Newsroom",
-  description: "News and announcements from Raftaar Express.",
-};
+export const metadata: Metadata = pageMeta("/newsroom", "Newsroom");
 
 /** Newsroom: published posts, newest first. */
 export default async function NewsroomPage({

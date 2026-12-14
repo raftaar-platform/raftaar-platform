@@ -4,22 +4,108 @@
  */
 export const SITE_URL = "https://raftaarexpress.pk";
 
-export const PUBLIC_PAGES = [
-  { path: "/", priority: 1, changeFrequency: "weekly" },
-  { path: "/track", priority: 0.9, changeFrequency: "monthly" },
-  { path: "/send", priority: 0.9, changeFrequency: "monthly" },
-  { path: "/careers", priority: 0.8, changeFrequency: "weekly" },
-  { path: "/newsroom", priority: 0.7, changeFrequency: "weekly" },
-  { path: "/join", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/join/rider", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/join/outlet", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/join/hub", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/investors", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
-  { path: "/login", priority: 0.5, changeFrequency: "yearly" },
-  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
-] as const;
+/** Last time public page content changed; bump when the copy changes (sitemap lastmod). */
+export const SITE_UPDATED = "2026-12-14";
+
+export interface PublicPage {
+  readonly path: string;
+  readonly priority: number;
+  readonly changeFrequency: "weekly" | "monthly" | "yearly";
+  /** Unique search description, under ~160 characters. */
+  readonly description: string;
+}
+
+export const PUBLIC_PAGES: readonly PublicPage[] = [
+  {
+    path: "/",
+    priority: 1,
+    changeFrequency: "weekly",
+    description:
+      "Courier for online sellers in Pakistan: home pickup by a verified rider, a delivery code at the door and cash on delivery paid out with a bank slip.",
+  },
+  {
+    path: "/track",
+    priority: 0.9,
+    changeFrequency: "monthly",
+    description:
+      "Track a Raftaar Express parcel with its tracking number (REPK…) and see every step from pickup to delivery.",
+  },
+  {
+    path: "/send",
+    priority: 0.9,
+    changeFrequency: "monthly",
+    description:
+      "Book a home pickup anywhere we serve in Pakistan. No account needed; pay the rider at pickup.",
+  },
+  {
+    path: "/careers",
+    priority: 0.8,
+    changeFrequency: "weekly",
+    description:
+      "Jobs and freelance work at Raftaar Express: riders, hub and outlet staff, office and support, shop partners.",
+  },
+  {
+    path: "/newsroom",
+    priority: 0.7,
+    changeFrequency: "weekly",
+    description:
+      "News, launches and city updates from Raftaar Express, the Pakistani courier for online sellers.",
+  },
+  {
+    path: "/join",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Become a Raftaar Express rider, open an outlet in your shop or run a hub in your city.",
+  },
+  {
+    path: "/join/rider",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Ride with Raftaar Express: deliver parcels near home, get paid per delivery and see your earnings in the rider app.",
+  },
+  {
+    path: "/join/outlet",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Turn your shop into a Raftaar Express outlet: accept parcels from customers nearby and earn on every booking.",
+  },
+  {
+    path: "/join/hub",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Run a Raftaar Express hub in your city: sort parcels, manage riders and grow with a Pakistani courier network.",
+  },
+  {
+    path: "/investors",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Invest in or partner with Raftaar Express, a Pakistani courier built for online sellers: verified riders, a delivery code at the door and COD paid with a bank slip.",
+  },
+  {
+    path: "/contact",
+    priority: 0.6,
+    changeFrequency: "yearly",
+    description:
+      "Call, WhatsApp or email Raftaar Express, and follow us on Facebook, Instagram, LinkedIn, YouTube and TikTok.",
+  },
+  {
+    path: "/privacy",
+    priority: 0.3,
+    changeFrequency: "yearly",
+    description: "How Raftaar Express collects, uses and protects personal data.",
+  },
+  {
+    path: "/terms",
+    priority: 0.3,
+    changeFrequency: "yearly",
+    description: "The terms for booking, sending and receiving parcels with Raftaar Express.",
+  },
+];
 
 export const PRIVATE_PATHS = [
   "/send/bookings",

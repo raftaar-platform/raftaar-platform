@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../lib/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
@@ -8,7 +9,7 @@ import { AWB_MESSAGES, checkAwb } from "../../lib/awb-input";
 import { STATUS } from "../../lib/status";
 import { trackParcel, type TrackResult } from "../../lib/tracking";
 
-export const metadata: Metadata = { title: "Track your parcel" };
+export const metadata: Metadata = pageMeta("/track", "Track your parcel");
 
 const T = {
   en: {

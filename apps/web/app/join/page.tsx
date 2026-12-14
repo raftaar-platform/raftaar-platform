@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../../lib/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { JOIN_KINDS, JOIN_TEXT } from "../../lib/join-text";
 
-export const metadata: Metadata = {
-  title: "Work with us: rider, outlet or hub partner",
-  description:
-    "Become a Raftaar Express rider, open an outlet in your shop or run a hub in your city.",
-};
+export const metadata: Metadata = pageMeta("/join", "Work with us: rider, outlet or hub partner");
 
 /** All ways to join (T-125). */
 export default async function JoinPage({
