@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
+import { HeroStory } from "../components/home/HeroStory";
 import { StatusChip } from "../components/ui/StatusChip";
 import { TrackForm } from "../components/ui/TrackForm";
 
@@ -117,6 +118,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <HeroStory />
 
         <section className="rx-trust" aria-label="Why Raftaar">
           <div className="rx-container rx-grid" style={{ ["--rx-min" as string]: "220px" }}>
