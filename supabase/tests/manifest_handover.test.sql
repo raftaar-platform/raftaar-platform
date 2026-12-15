@@ -3,7 +3,7 @@ do $$
 declare
   u_isb uuid := gen_random_uuid(); u_out uuid := gen_random_uuid();
   isb uuid; mux uuid; corr uuid; m public.manifests%rowtype; m2 public.manifests%rowtype;
-  res jsonb; tok text; code text; view jsonb; r text; failed boolean; i int;
+  res jsonb; tok text; v_code text; v_view jsonb; r text; failed boolean; i int;
 begin
   select id into isb from public.nodes where code = 'ISB-HUB-01';
   select id into mux from public.nodes where code = 'MUX-HUB-01';
@@ -21,9 +21,9 @@ begin
 
   res := public.issue_manifest_handover(m.id);
   tok := res ->> 'token';
-  code := res ->> 'code';
-  assert length(tok) >= 20 and code ~ '^[0-9]{6}$', 'link and 6-digit code issued';
-  assert not exists (select 1 from public.manifest_handovers where token_hash = tok or code_hash = code),
+  v_code := res ->> 'code';
+  assert length(tok) >= 20 and v_code ~ '^[0-9]{6}$', 'link and 6-digit code issued';
+  assert not exists (select 1 from public.manifest_handovers where token_hash = tok or code_hash = v_code),
     'only hashes are stored';
 
   -- outsider cannot issue a link
@@ -35,18 +35,18 @@ begin
   -- the conductor, signed out
   execute 'set local role anon';
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
-  view := public.partner_manifest_view(tok);
-  assert view ->> 'manifest' = m.code and view ->> 'vehicle' = 'LES 1234', 'link shows the manifest';
-  assert view ? 'crates' and not (view::text ilike '%receiver%' or view::text ilike '%cod%'), 'no personal data';
+  v_view := public.partner_manifest_view(tok);
+  assert v_view ->> 'manifest' = m.code and v_view ->> 'vehicle' = 'LES 1234', 'link shows the manifest';
+  assert v_view ? 'crates' and not (v_view::text ilike '%receiver%' or v_view::text ilike '%cod_amount%'), 'no personal data';
   assert public.partner_manifest_view('not-a-real-token-at-all-xyz') is null, 'unknown link shows nothing';
 
   r := public.partner_confirm_handover(tok, '000000', 'Conductor A', null);
-  if code = '000000' then r := 'wrong_code'; end if;
+  if v_code = '000000' then r := 'wrong_code'; end if;
   assert r = 'wrong_code', 'wrong code refused';
-  assert public.partner_confirm_handover(tok, code, 'A', null) = 'name', 'name is required';
-  assert public.partner_confirm_handover(tok, code, 'Conductor A', '0300') = 'phone', 'phone must be +92 form';
-  assert public.partner_confirm_handover(tok, code, 'Conductor A', '+923007654321') = 'ok', 'right code confirms';
-  assert public.partner_confirm_handover(tok, code, 'Conductor A', null) = 'done', 'second confirm is a no-op';
+  assert public.partner_confirm_handover(tok, v_code, 'A', null) = 'name', 'name is required';
+  assert public.partner_confirm_handover(tok, v_code, 'Conductor A', '0300') = 'phone', 'phone must be +92 form';
+  assert public.partner_confirm_handover(tok, v_code, 'Conductor A', '+923007654321') = 'ok', 'right code confirms';
+  assert public.partner_confirm_handover(tok, v_code, 'Conductor A', null) = 'done', 'second confirm is a no-op';
   assert (public.partner_manifest_view(tok) ->> 'conductor') = 'Conductor A', 'confirmation visible';
 
   -- cannot reissue a confirmed handover

@@ -33,7 +33,7 @@ declare
   co public.corridors%rowtype;
   h public.manifest_handovers%rowtype;
   tok text := translate(encode(extensions.gen_random_bytes(24), 'base64'), '+/', '-_');
-  code text := lpad((('x' || encode(extensions.gen_random_bytes(4), 'hex'))::bit(32)::bigint % 1000000)::text, 6, '0');
+  v_code text := lpad((('x' || encode(extensions.gen_random_bytes(4), 'hex'))::bit(32)::bigint % 1000000)::text, 6, '0');
   exp timestamptz := now() + interval '24 hours';
 begin
   select * into m from public.manifests where id = p_manifest;
@@ -48,12 +48,12 @@ begin
     raise exception 'HANDOVER_ALREADY_CONFIRMED' using errcode = 'check_violation';
   end if;
   insert into public.manifest_handovers (manifest_id, token_hash, code_hash, expires_at, issued_by)
-  values (m.id, private.identity_hash('handover_link', tok), private.identity_hash('handover_code', m.id::text || code),
+  values (m.id, private.identity_hash('handover_link', tok), private.identity_hash('handover_code', m.id::text || v_code),
           exp, (select auth.uid()))
   on conflict (manifest_id) do update
     set token_hash = excluded.token_hash, code_hash = excluded.code_hash, expires_at = excluded.expires_at,
         failed_attempts = 0, issued_by = excluded.issued_by, issued_at = now();
-  return jsonb_build_object('token', tok, 'code', code, 'expires_at', exp);
+  return jsonb_build_object('token', tok, 'code', v_code, 'expires_at', exp);
 end $$;
 
 -- Anyone with the link: what is being handed over. Nothing personal.
