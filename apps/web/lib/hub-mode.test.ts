@@ -20,7 +20,16 @@ describe("workflowsFor", () => {
     const ids = workflowsFor("station")
       .filter((w) => w.ready)
       .map((w) => w.id);
-    expect(ids).toEqual(["receive", "dispatch", "cash", "zones", "crate", "manifest", "incidents"]);
+    expect(ids).toEqual([
+      "receive",
+      "dispatch",
+      "cash",
+      "zones",
+      "returns",
+      "crate",
+      "manifest",
+      "incidents",
+    ]);
   });
   it("gives a gateway crating and manifest, without rider dispatch", () => {
     const ids = workflowsFor("gateway").map((w) => w.id);
