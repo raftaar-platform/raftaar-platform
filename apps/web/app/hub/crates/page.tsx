@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { type CrateRow, CrateDesk } from "../../../components/hub/CrateDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { Banner } from "../../../components/ui/Feedback";
 import { CRATE_TEXT } from "../../../lib/crates";
 import { requireStaffDevice } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
@@ -37,21 +36,8 @@ export default async function CratesPage({ searchParams }: { readonly searchPara
   const { data: nodes } = await supabase.rpc("my_hub_nodes");
   const mine = (nodes ?? []) as { id: string; code: string; city: string; type?: string }[];
   const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
-  if (!chosen) {
-    return (
-      <>
-        <SiteHeader />
-        <main className="rx-container rx-section">
-          <Banner tone="info">
-            {lang === "ur"
-              ? "یہ صفحہ صرف ہب کے عملے کے لیے ہے۔"
-              : "This page is for hub staff only."}
-          </Banner>
-        </main>
-        <SiteFooter />
-      </>
-    );
-  }
+  // Not hub staff (T-168): the page does not exist for them.
+  if (!chosen) notFound();
 
   const [{ data: allNodes }, { data: crates }] = await Promise.all([
     supabase
