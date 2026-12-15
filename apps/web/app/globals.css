@@ -3366,3 +3366,31 @@ body:has(> .rx-footer) > .rx-footer {
   letter-spacing: 4px;
   color: #ec0702;
 }
+
+/* camera scan (T-170) */
+.rx-camscan {
+  margin: 8px 0;
+}
+.rx-camscan__panel {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #14033a;
+  color: #fff;
+}
+.rx-camscan__video {
+  width: 100%;
+  max-height: 320px;
+  border-radius: 10px;
+  background: #000;
+  object-fit: cover;
+}
+.rx-camscan__panel .rx-field__hint {
+  color: #dcd3f2;
+}
+.rx-camscan__note {
+  margin: 0;
+  font-weight: 700;
+  color: #7dffb0;
+}
