@@ -42,6 +42,17 @@ See [`docs/architecture.md`](docs/architecture.md). In short:
   a private repo, so "Main guard" flags any direct push and opens an issue; production deploys
   and migrations wait for their checks to pass (ADR 0021).
 
+## Screen rules (founder, 15 Dec 2026)
+
+- **Errors scroll into view.** Every error a person must see is shown with `role="alert"`, or
+  with a `Banner` of tone `danger`, or with one of the classes in `components/ui/ErrorFocus.tsx`
+  (`rx-crates__msg is-bad`, `rx-bulk__errors`, `rx-field__error`, `rx-book__error`). The root
+  layout's `ErrorFocus` then scrolls it to the middle of the screen on every page, in every form
+  and flow. Fields the browser rejects on submit scroll into view too.
+- **Bilingual.** Staff and customer screens have Urdu and English text, with Urdu as the default
+  for hub, rider and counter screens.
+- **Camera where there is a scan.** Any "scan or type" box also gets the `CameraScan` button.
+
 ## Style
 
 - TypeScript strict mode; no `any`; no non-null assertions.
