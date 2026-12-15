@@ -3345,3 +3345,24 @@ body:has(> .rx-footer) > .rx-footer {
 .rx-crates__summary p {
   margin: 4px 0;
 }
+
+/* conductor handover (T-133) */
+.rx-handover {
+  margin: 10px 0;
+}
+.rx-handover__box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff7ef;
+  border: 1px solid #ffe0c2;
+}
+.rx-handover__url {
+  word-break: break-all;
+  font-size: 13px;
+}
+.rx-handover__code {
+  font-size: 26px;
+  letter-spacing: 4px;
+  color: #ec0702;
+}

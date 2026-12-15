@@ -34,6 +34,27 @@ flowchart LR
   I -- mismatch --> K[Exception recorded:<br/>seal / missing / extra]
 ```
 
+## Conductor handover (T-133, ADR 0022)
+
+```mermaid
+flowchart LR
+  A[Hub staff: Conductor link] -->|issue_manifest_handover| B[Link + 6-digit code]
+  B -->|link on WhatsApp| C[Conductor opens /m/token]
+  B -->|code told in person| C
+  C -->|partner_manifest_view| D[Crates and seals shown]
+  D -->|partner_confirm_handover| E{Code right?}
+  E -->|yes| F[Handover confirmed, shown on hub desk]
+  E -->|no, 5 times| G[Link locked, staff issue a new one]
+```
+
+| Function                   | Who              | What                                                    |
+| -------------------------- | ---------------- | ------------------------------------------------------- |
+| `issue_manifest_handover`  | Origin hub staff | New link and code (24 h); refused once confirmed        |
+| `partner_manifest_view`    | Anyone with link | Route, vehicle, crate codes and seals; nothing personal |
+| `partner_confirm_handover` | Anyone with link | Code + name; 5 wrong codes lock the link                |
+
+Screens: `/hub/manifests` (Conductor link button), `/m/[token]` (conductor page). Tests: `supabase/tests/manifest_handover.test.sql`.
+
 ## When things go wrong
 
 | Situation      | What happens                                  |

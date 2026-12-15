@@ -25,6 +25,10 @@ interface DbManifest {
   vehicle_number: string;
   driver_name: string | null;
   manifest_crates: { crates: { code: string; seal_number: string | null } | null }[] | null;
+  manifest_handovers:
+    | { confirmed_at: string | null; conductor_name: string | null }
+    | { confirmed_at: string | null; conductor_name: string | null }[]
+    | null;
 }
 
 /** Bus manifest desk (T-132): build a manifest from sealed crates, lock it when the bus leaves. */
@@ -81,7 +85,7 @@ export default async function ManifestsPage({
       ? supabase
           .from("manifests")
           .select(
-            "id, code, status, corridor_id, vehicle_number, driver_name, manifest_crates(crates(code, seal_number))",
+            "id, code, status, corridor_id, vehicle_number, driver_name, manifest_crates(crates(code, seal_number)), manifest_handovers(confirmed_at, conductor_name)",
           )
           .in("corridor_id", ids)
           .in("status", ["DRAFT", "LOCKED"])
@@ -117,6 +121,12 @@ export default async function ManifestsPage({
       .map((x) => x.crates)
       .filter((c): c is { code: string; seal_number: string | null } => Boolean(c))
       .map((c) => ({ code: c.code, seal: c.seal_number ?? "" })),
+    conductor: (() => {
+      const h = Array.isArray(m.manifest_handovers)
+        ? m.manifest_handovers[0]
+        : m.manifest_handovers;
+      return h?.confirmed_at ? (h.conductor_name ?? "—") : null;
+    })(),
   });
   const all = (mans ?? []) as unknown as DbManifest[];
   const corridors: Corridor[] = corridorRows.map((c) => ({

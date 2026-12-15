@@ -143,5 +143,6 @@ export const PRIVATE_PATHS = [
   "/staff",
   "/design",
   "/c/",
+  "/m/",
   "/api/",
 ] as const;

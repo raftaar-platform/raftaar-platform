@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { shareText } from "../../lib/handover";
 import {
   addCrate,
+  issueHandover,
   lockManifest,
   type ManifestResult,
   newManifest,
@@ -27,6 +29,8 @@ export interface ManifestRow {
   readonly vehicle: string;
   readonly driver: string;
   readonly crates: readonly { code: string; seal: string }[];
+  /** Conductor who confirmed the handover (T-133), if any. */
+  readonly conductor: string | null;
 }
 
 export function ManifestDesk({
@@ -45,6 +49,53 @@ export function ManifestDesk({
   const t = MANIFEST_TEXT[lang];
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [issued, setIssued] = useState<{ id: string; url: string; code: string } | null>(null);
+  const handover = (m: ManifestRow) =>
+    m.conductor ? (
+      <p className="rx-crates__msg is-ok">{t.handedOver(m.conductor)}</p>
+    ) : (
+      <div className="rx-handover">
+        <button
+          type="button"
+          className="rx-btn rx-btn--ghost"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const r = await issueHandover(m.id);
+              if (r.ok) {
+                setIssued({
+                  id: m.id,
+                  url: `${window.location.origin}/m/${r.token}`,
+                  code: r.code,
+                });
+                setMsg(null);
+              } else show(r);
+            })
+          }
+        >
+          {t.link}
+        </button>
+        {issued?.id === m.id ? (
+          <div className="rx-handover__box">
+            <p className="rx-field__hint">{t.linkHint}</p>
+            <p className="rx-ltr rx-handover__url">{issued.url}</p>
+            <p>
+              {t.code}: <strong className="rx-ltr rx-handover__code">{issued.code}</strong>
+            </p>
+            <a
+              className="rx-btn rx-btn--secondary"
+              href={`https://wa.me/?text=${encodeURIComponent(shareText(issued.url, m.code))}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t.share}
+            </a>
+          </div>
+        ) : (
+          <p className="rx-field__hint">{t.waiting}</p>
+        )}
+      </div>
+    );
   const show = (r: ManifestResult) =>
     setMsg(r.ok ? { tone: "ok", text: t.ok } : { tone: "bad", text: t.errors[r.error] });
 
@@ -149,6 +200,7 @@ export function ManifestDesk({
                     </button>
                   </form>
                 )}
+                {handover(m)}
                 <p className="rx-field__hint">{t.lockWarn}</p>
                 <button
                   type="button"
@@ -181,6 +233,7 @@ export function ManifestDesk({
               <p className="rx-ltr">
                 {m.crates.map((c) => `${c.code} (${t.seal} ${c.seal})`).join(", ")}
               </p>
+              {handover(m)}
               <button type="button" className="rx-btn rx-btn--ghost" onClick={() => window.print()}>
                 {t.print}
               </button>

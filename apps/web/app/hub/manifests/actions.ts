@@ -51,3 +51,20 @@ export async function lockManifest(manifest: string): Promise<ManifestResult> {
   if (!UUID.test(manifest)) return fail("not_found");
   return run("lock_manifest", { p_manifest: manifest });
 }
+
+export type HandoverIssue =
+  | { readonly ok: true; readonly token: string; readonly code: string }
+  | { readonly ok: false; readonly error: ManifestError };
+
+/** Conductor link + code for one manifest (T-133). The code is shown once to the staff. */
+export async function issueHandover(manifest: string): Promise<HandoverIssue> {
+  if (!UUID.test(manifest)) return { ok: false, error: "not_found" };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("issue_manifest_handover", { p_manifest: manifest });
+  if (error) return { ok: false, error: manifestError(error.message) };
+  const o = (data ?? {}) as { token?: unknown; code?: unknown };
+  if (typeof o.token !== "string" || typeof o.code !== "string")
+    return { ok: false, error: "failed" };
+  revalidatePath("/hub/manifests");
+  return { ok: true, token: o.token, code: o.code };
+}
