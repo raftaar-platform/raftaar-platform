@@ -3277,3 +3277,71 @@ body:has(> .rx-footer) > .rx-footer {
   font-weight: 400;
   font-size: 12px;
 }
+
+/* crate and seal desk (T-131) */
+.rx-crates {
+  display: grid;
+  gap: 20px;
+}
+.rx-crates__box h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.rx-crates__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.rx-crates__row .rx-field {
+  flex: 1 1 220px;
+  margin: 0;
+}
+.rx-crates__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.rx-crates__crate {
+  padding: 14px;
+  border: 1px solid #eee8f8;
+  border-radius: 12px;
+}
+.rx-crates__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.rx-crates__receive {
+  display: grid;
+  gap: 10px;
+}
+.rx-crates__msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.rx-crates__msg.is-ok,
+.rx-crates__summary {
+  background: #e9f8ef;
+  color: #11703b;
+}
+.rx-crates__msg.is-bad,
+.rx-crates__summary.is-bad {
+  background: #fdecec;
+  color: #a10000;
+}
+.rx-crates__summary {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.rx-crates__summary p {
+  margin: 4px 0;
+}
