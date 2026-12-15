@@ -20,7 +20,7 @@ describe("workflowsFor", () => {
     const ids = workflowsFor("station")
       .filter((w) => w.ready)
       .map((w) => w.id);
-    expect(ids).toEqual(["receive", "dispatch", "cash", "crate"]);
+    expect(ids).toEqual(["receive", "dispatch", "cash", "crate", "manifest"]);
   });
   it("gives a gateway crating and manifest, without rider dispatch", () => {
     const ids = workflowsFor("gateway").map((w) => w.id);
@@ -29,7 +29,8 @@ describe("workflowsFor", () => {
     expect(ids).not.toContain("dispatch");
   });
   it("marks unfinished screens with their task", () => {
-    for (const w of workflowsFor("gateway")) if (!w.ready) expect(w.task).toMatch(/^T-\d+$/);
+    for (const m of ["station", "gateway", "counter", "warehouse"] as const)
+      for (const w of workflowsFor(m)) if (!w.ready) expect(w.task).toMatch(/^T-\d+$/);
   });
   it("shows the desk on hubs but not at counters", () => {
     expect(showsDesk("station")).toBe(true);

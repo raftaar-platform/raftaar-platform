@@ -1,0 +1,193 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import {
+  addCrate,
+  lockManifest,
+  type ManifestResult,
+  newManifest,
+} from "../../app/hub/manifests/actions";
+import { MANIFEST_TEXT } from "../../lib/manifests";
+
+export interface Corridor {
+  readonly id: string;
+  readonly label: string;
+}
+export interface SealedCrate {
+  readonly id: string;
+  readonly code: string;
+  readonly seal: string;
+  readonly corridor: string;
+}
+export interface ManifestRow {
+  readonly id: string;
+  readonly code: string;
+  readonly corridor: string;
+  readonly route: string;
+  readonly vehicle: string;
+  readonly driver: string;
+  readonly crates: readonly { code: string; seal: string }[];
+}
+
+export function ManifestDesk({
+  lang,
+  corridors,
+  sealed,
+  drafts,
+  departed,
+}: {
+  readonly lang: "en" | "ur";
+  readonly corridors: readonly Corridor[];
+  readonly sealed: readonly SealedCrate[];
+  readonly drafts: readonly ManifestRow[];
+  readonly departed: readonly ManifestRow[];
+}) {
+  const t = MANIFEST_TEXT[lang];
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const show = (r: ManifestResult) =>
+    setMsg(r.ok ? { tone: "ok", text: t.ok } : { tone: "bad", text: t.errors[r.error] });
+
+  if (corridors.length === 0) return <p className="rx-field__hint">{t.noCorridor}</p>;
+
+  return (
+    <div className="rx-crates">
+      {msg ? (
+        <p className={`rx-crates__msg is-${msg.tone}`} role="status">
+          {msg.text}
+        </p>
+      ) : null}
+
+      <section className="rx-card rx-crates__box">
+        <h2>{t.newManifest}</h2>
+        <form
+          className="rx-crates__row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = e.currentTarget;
+            const fd = new FormData(f);
+            start(async () => {
+              const r = await newManifest(
+                String(fd.get("corridor") ?? ""),
+                String(fd.get("vehicle") ?? ""),
+                String(fd.get("driver") ?? ""),
+                String(fd.get("phone") ?? ""),
+              );
+              show(r);
+              if (r.ok) f.reset();
+            });
+          }}
+        >
+          <label className="rx-field">
+            <span className="rx-field__label">{t.route}</span>
+            <select className="rx-input rx-select" name="corridor">
+              {corridors.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="rx-field">
+            <span className="rx-field__label">{t.vehicle}</span>
+            <input className="rx-input rx-ltr" name="vehicle" required autoComplete="off" />
+          </label>
+          <label className="rx-field">
+            <span className="rx-field__label">{t.driver}</span>
+            <input className="rx-input" name="driver" autoComplete="off" />
+          </label>
+          <label className="rx-field">
+            <span className="rx-field__label">{t.phone}</span>
+            <input className="rx-input rx-ltr" name="phone" inputMode="tel" autoComplete="off" />
+          </label>
+          <button type="submit" className="rx-btn rx-btn--primary" disabled={pending}>
+            {t.create}
+          </button>
+        </form>
+      </section>
+
+      <section className="rx-card rx-crates__box">
+        <h2>{t.drafts}</h2>
+        {drafts.length === 0 ? <p className="rx-field__hint">{t.noDrafts}</p> : null}
+        <ul className="rx-crates__list">
+          {drafts.map((m) => {
+            const fits = sealed.filter((c) => c.corridor === m.corridor);
+            return (
+              <li key={m.id} className="rx-crates__crate">
+                <p className="rx-crates__head">
+                  <strong className="rx-ltr">{m.code}</strong> {m.route} ·{" "}
+                  <span className="rx-ltr">{m.vehicle}</span> · {t.crates(m.crates.length)}
+                </p>
+                {m.crates.length ? (
+                  <p className="rx-ltr">
+                    {m.crates.map((c) => `${c.code} (${c.seal})`).join(", ")}
+                  </p>
+                ) : null}
+                {fits.length === 0 ? (
+                  <p className="rx-field__hint">{t.noSealed}</p>
+                ) : (
+                  <form
+                    className="rx-crates__row"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const crate = String(new FormData(e.currentTarget).get("crate") ?? "");
+                      start(async () => show(await addCrate(m.id, crate)));
+                    }}
+                  >
+                    <label className="rx-field">
+                      <span className="rx-field__label">{t.addCrate}</span>
+                      <select className="rx-input rx-select rx-ltr" name="crate">
+                        {fits.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.code} · {t.seal} {c.seal}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button type="submit" className="rx-btn rx-btn--secondary" disabled={pending}>
+                      {t.add}
+                    </button>
+                  </form>
+                )}
+                <p className="rx-field__hint">{t.lockWarn}</p>
+                <button
+                  type="button"
+                  className="rx-btn rx-btn--primary"
+                  disabled={pending || m.crates.length === 0}
+                  onClick={() => {
+                    if (window.confirm(t.lockWarn))
+                      start(async () => show(await lockManifest(m.id)));
+                  }}
+                >
+                  {t.lock}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="rx-card rx-crates__box">
+        <h2>{t.departed}</h2>
+        {departed.length === 0 ? <p className="rx-field__hint">{t.noDeparted}</p> : null}
+        <ul className="rx-crates__list">
+          {departed.map((m) => (
+            <li key={m.id} className="rx-crates__crate">
+              <p className="rx-crates__head">
+                <strong className="rx-ltr">{m.code}</strong> {m.route} ·{" "}
+                <span className="rx-ltr">{m.vehicle}</span>
+                {m.driver ? ` · ${m.driver}` : ""}
+              </p>
+              <p className="rx-ltr">
+                {m.crates.map((c) => `${c.code} (${t.seal} ${c.seal})`).join(", ")}
+              </p>
+              <button type="button" className="rx-btn rx-btn--ghost" onClick={() => window.print()}>
+                {t.print}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
