@@ -12,7 +12,12 @@ begin
     (u_out, 'Outsider');
   insert into public.role_assignments (profile_id, role, node_id) values
     (u_mgr, 'hub_manager', isb), (u_staff, 'hub_staff', isb);
-  insert into public.riders (profile_id, home_node_id, kind, active) values (u_rider, isb, 'employee', true);
+  insert into public.riders (profile_id, home_node_id, kind) values (u_rider, isb, 'employee');
+  insert into public.rider_documents (rider_id, kind, file_path, expires_on, status, reviewed_by, reviewed_at)
+  select rd.profile_id, k, rd.profile_id || '/' || k || '.jpg', current_date + 365, 'VERIFIED', u_mgr, now()
+  from public.riders rd cross join lateral unnest(private.required_rider_docs(rd.vehicle)) k
+  where rd.profile_id = u_rider;
+  update public.riders set active = true where profile_id = u_rider;
 
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', u_staff, 'role', 'authenticated')::text, true);
