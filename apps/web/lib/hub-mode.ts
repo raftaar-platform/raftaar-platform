@@ -15,6 +15,7 @@ export type Workflow =
   | "zones"
   | "returns"
   | "count"
+  | "collect"
   | "counter";
 
 export interface WorkflowInfo {
@@ -47,6 +48,7 @@ const WORKFLOWS: Record<HubMode, readonly WorkflowInfo[]> = {
     { id: "zones", ready: true },
     { id: "returns", ready: true },
     { id: "count", ready: true },
+    { id: "collect", ready: true },
     { id: "crate", ready: true },
     { id: "manifest", ready: true },
     { id: "incidents", ready: true },
@@ -58,7 +60,10 @@ const WORKFLOWS: Record<HubMode, readonly WorkflowInfo[]> = {
     { id: "count", ready: true },
     { id: "incidents", ready: true },
   ],
-  counter: [{ id: "counter", ready: true }],
+  counter: [
+    { id: "counter", ready: true },
+    { id: "collect", ready: true },
+  ],
   warehouse: [{ id: "receive", ready: true }],
 };
 

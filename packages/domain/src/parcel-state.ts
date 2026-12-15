@@ -44,7 +44,8 @@ const TRANSITIONS: Readonly<Record<ParcelState, readonly ParcelState[]>> = {
   PICKED: ["IN_HUB", "LOST_DAMAGED"],
   IN_HUB: ["IN_TRANSIT", "OUT_FOR_DELIVERY", "ON_HOLD", "RTO_INITIATED", "LOST_DAMAGED"],
   IN_TRANSIT: ["DEST_HUB", "LOST_DAMAGED"],
-  DEST_HUB: ["OUT_FOR_DELIVERY", "ON_HOLD", "RTO_INITIATED", "LOST_DAMAGED"],
+  // DEST_HUB -> DELIVERED: buyer collects at the counter (T-138, ADR 0024, founder 16 Dec 2026).
+  DEST_HUB: ["OUT_FOR_DELIVERY", "DELIVERED", "ON_HOLD", "RTO_INITIATED", "LOST_DAMAGED"],
   OUT_FOR_DELIVERY: ["DELIVERED", "ATTEMPT_FAILED", "LOST_DAMAGED"],
   ATTEMPT_FAILED: ["OUT_FOR_DELIVERY", "ON_HOLD", "RTO_INITIATED"],
   ON_HOLD: ["IN_HUB", "DEST_HUB", "OUT_FOR_DELIVERY", "RTO_INITIATED", "LOST_DAMAGED"],
@@ -67,11 +68,19 @@ export type DeliveryVerification =
       readonly method: "HUB_CALL";
       readonly callLogId: string;
       readonly receiverName: string;
+    }
+  | {
+      /** Collection at an outlet or hub counter (T-138, ADR 0024): no rider GPS. */
+      readonly method: "COUNTER_OTP";
+      readonly codeVerified: boolean;
+      readonly receiverName: string;
+      readonly nodeId: string;
     };
 
 export interface DeliveryProof {
   readonly photoId: string;
-  readonly gps: { readonly lat: number; readonly lng: number; readonly accuracyM: number };
+  /** Required for EMAIL_OTP and HUB_CALL (door delivery); not used for COUNTER_OTP. */
+  readonly gps?: { readonly lat: number; readonly lng: number; readonly accuracyM: number };
   readonly verification: DeliveryVerification;
 }
 
@@ -130,9 +139,29 @@ function fail(code: TransitionErrorCode, message: string): TransitionResult {
   return { ok: false, code, message };
 }
 
-function validateProof(proof: DeliveryProof | undefined): TransitionResult | null {
+function validateProof(
+  from: ParcelState,
+  proof: DeliveryProof | undefined,
+): TransitionResult | null {
   if (!proof) return fail("PROOF_REQUIRED", "Photo, GPS and buyer verification are required");
   if (!proof.photoId) return fail("PROOF_INVALID", "Delivery photo is missing");
+  const counter = proof.verification.method === "COUNTER_OTP";
+  if (counter !== (from === "DEST_HUB")) {
+    return fail(
+      "PROOF_INVALID",
+      counter
+        ? "Counter collection is only for parcels waiting at a hub"
+        : "At the hub, use counter collection",
+    );
+  }
+  if (proof.verification.method === "COUNTER_OTP") {
+    const v = proof.verification;
+    if (!v.codeVerified) return fail("PROOF_INVALID", "Collection code has not been verified");
+    if (!v.receiverName.trim() || !v.nodeId)
+      return fail("PROOF_INVALID", "Receiver name and hub are required");
+    return null;
+  }
+  if (!proof.gps) return fail("PROOF_INVALID", "GPS is required for door delivery");
   const { lat, lng, accuracyM } = proof.gps;
   if (Math.abs(lat) > 90 || Math.abs(lng) > 180) {
     return fail("PROOF_INVALID", "GPS coordinates are out of range");
@@ -171,7 +200,7 @@ export function transition(
     );
   }
   if (to === "DELIVERED") {
-    const proofError = validateProof(ctx.proof);
+    const proofError = validateProof(from, ctx.proof);
     if (proofError) return proofError;
   }
   return { ok: true, to };

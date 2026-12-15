@@ -36,9 +36,24 @@ describe("TypeScript ↔ SQL parity", () => {
   it("has exactly the same allowed transitions", () => {
     const block = /-- parity:transitions:start([\s\S]*?)-- parity:transitions:end/.exec(sql)?.[1];
     expect(block).toBeDefined();
-    const sqlEdges = [...(block ?? "").matchAll(/\('([A-Z_]+)', '([A-Z_]+)'\)/g)]
-      .map((m) => `${m[1]}->${m[2]}`)
-      .sort();
+    // Later migrations may add edges with a founder decision (e.g. T-138 DEST_HUB -> DELIVERED).
+    const added = readdirSync(migrationsDir)
+      .sort()
+      .map((f) => readFileSync(join(migrationsDir, f), "utf8"))
+      .flatMap((text) => [
+        ...text.matchAll(
+          /insert into public\.parcel_transitions \(from_state, to_state\) values \('([A-Z_]+)', '([A-Z_]+)'\)/g,
+        ),
+      ])
+      .map((m) => `${m[1]}->${m[2]}`);
+    const sqlEdges = [
+      ...new Set([
+        ...[...(block ?? "").matchAll(/\('([A-Z_]+)', '([A-Z_]+)'\)/g)].map(
+          (m) => `${m[1]}->${m[2]}`,
+        ),
+        ...added,
+      ]),
+    ].sort();
     const tsEdges = PARCEL_STATES.flatMap((from) =>
       allowedNextStates(from).map((to) => `${from}->${to}`),
     ).sort();
