@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { JsonLd } from "../components/JsonLd";
+import { ErrorFocus } from "../components/ui/ErrorFocus";
 import { organizationLd, websiteLd } from "../lib/seo";
 import "./globals.css";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${urdu.variable}`}>
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
+        <ErrorFocus />
         {children}
       </body>
     </html>
