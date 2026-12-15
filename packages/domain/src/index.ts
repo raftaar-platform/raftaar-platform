@@ -8,3 +8,4 @@ export * from "./pricing.js";
 export * from "./payout.js";
 export * from "./partner-terms.js";
 export * from "./freelance-limits.js";
+export * from "./operator-score.js";

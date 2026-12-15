@@ -87,6 +87,10 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
                 <Link href={`/cash?lang=${lang}&node=${chosen.id}`}>{CASH_TEXT[lang].title}</Link>
               ) : f.id === "crate" ? (
                 <Link href={`/hub/crates?lang=${lang}&node=${chosen.id}`}>{t.flows.crate}</Link>
+              ) : f.id === "incidents" ? (
+                <Link href={`/hub/incidents?lang=${lang}&node=${chosen.id}`}>
+                  {t.flows.incidents}
+                </Link>
               ) : f.id === "manifest" ? (
                 <Link href={`/hub/manifests?lang=${lang}&node=${chosen.id}`}>
                   {t.flows.manifest}
