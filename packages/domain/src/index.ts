@@ -11,3 +11,4 @@ export * from "./freelance-limits.js";
 export * from "./operator-score.js";
 export * from "./sort-plan.js";
 export * from "./rto.js";
+export * from "./stock-count.js";
