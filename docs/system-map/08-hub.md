@@ -59,3 +59,17 @@ Parcels received and dispatched per day; time in hub; first-attempt delivery rat
 ## Tests
 
 `supabase/tests/hub_receive_dispatch.test.sql`, `phase1_fifty_parcels.test.sql`.
+
+## Sort by zone and rider room (T-135, FL-14)
+
+```mermaid
+flowchart LR
+  A[Parcels ready at hub] -->|zoneFor: address keywords| B[Grouped by delivery area]
+  C[hub_rider_room] -->|riderRoom| D[Cash and parcel room per rider]
+  B --> E[Fill run for chosen rider]
+  D --> E
+  E -->|planRun: fits room, max 100| F[Parcels ticked]
+  F -->|dispatch_to_rider checks again| G[OUT_FOR_DELIVERY]
+```
+
+Areas are set up at `/hub/zones` by the hub manager. Parcels with no matching word go under "Other areas". A rider whose cash is locked or overdue gets nothing ("settle cash first"). Tests: `packages/domain/test/sort-plan.test.ts`, `supabase/tests/delivery_zones.test.sql`.

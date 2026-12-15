@@ -9,6 +9,7 @@ import { Banner } from "../../components/ui/Feedback";
 import { parseBoard } from "../../lib/hub";
 import { HUB_TEXT } from "../../lib/hub-text";
 import { hubMode, showsDesk, workflowsFor } from "../../lib/hub-mode";
+import { parseRooms, parseZones } from "../../lib/hub-sort";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Hub", robots: { index: false } };
@@ -41,6 +42,18 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
     ? await supabase.rpc("hub_board", { p_node: chosen.id })
     : { data: null };
   const board = parseBoard(data);
+  const [{ data: zoneRows }, { data: roomRows }] = showsDesk(mode)
+    ? await Promise.all([
+        supabase
+          .from("delivery_zones")
+          .select("id, name, keywords, usual_rider_id")
+          .eq("node_id", chosen.id)
+          .eq("active", true)
+          .order("sort_order")
+          .order("name"),
+        supabase.rpc("hub_rider_room", { p_node: chosen.id }),
+      ])
+    : [{ data: null }, { data: null }];
 
   return (
     <>
@@ -87,6 +100,8 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
                 <Link href={`/cash?lang=${lang}&node=${chosen.id}`}>{CASH_TEXT[lang].title}</Link>
               ) : f.id === "crate" ? (
                 <Link href={`/hub/crates?lang=${lang}&node=${chosen.id}`}>{t.flows.crate}</Link>
+              ) : f.id === "zones" ? (
+                <Link href={`/hub/zones?lang=${lang}&node=${chosen.id}`}>{t.flows.zones}</Link>
               ) : f.id === "incidents" ? (
                 <Link href={`/hub/incidents?lang=${lang}&node=${chosen.id}`}>
                   {t.flows.incidents}
@@ -107,7 +122,14 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
         {mode === "counter" ? (
           <Banner tone="info">{t.counterHint}</Banner>
         ) : (
-          <HubDesk key={chosen.id} lang={lang} board={board} canDispatch={mode !== "gateway"} />
+          <HubDesk
+            key={chosen.id}
+            lang={lang}
+            board={board}
+            canDispatch={mode !== "gateway"}
+            zones={parseZones(zoneRows)}
+            rooms={parseRooms(roomRows)}
+          />
         )}
       </main>
       <SiteFooter />
