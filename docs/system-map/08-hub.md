@@ -73,3 +73,15 @@ flowchart LR
 ```
 
 Areas are set up at `/hub/zones` by the hub manager. Parcels with no matching word go under "Other areas". A rider whose cash is locked or overdue gets nothing ("settle cash first"). Tests: `packages/domain/test/sort-plan.test.ts`, `supabase/tests/delivery_zones.test.sql`.
+
+## Returns to seller (T-136, FL-17, ADR 0023)
+
+```mermaid
+flowchart LR
+  A[Parcel at hub or failed 3 times] -->|start_return + reason| B[RTO_INITIATED, 48 h clock]
+  B -->|batch_returns per seller| C[Return batch RT-…]
+  C -->|hand_over_return_batch, receiver name| D[RTO_DELIVERED]
+  B -.->|12 h left: amber, late: red| E[Hub returns screen]
+```
+
+Screen: `/hub/returns`. Tests: `packages/domain/test/rto.test.ts`, `supabase/tests/returns_rto.test.sql`.

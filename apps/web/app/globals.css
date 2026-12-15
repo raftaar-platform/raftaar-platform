@@ -3410,3 +3410,25 @@ body:has(> .rx-footer) > .rx-footer {
 .rx-hub__zonehead .rx-h3 {
   margin: 0;
 }
+
+/* returns to seller (T-136) */
+.rx-returns__rows {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.rx-sla--ok {
+  background: #e9f8ef;
+  color: #11703b;
+}
+.rx-sla--due_soon {
+  background: #fff4e0;
+  color: #8a4b00;
+}
+.rx-sla--overdue {
+  background: #fdecec;
+  color: #a10000;
+  font-weight: 700;
+}
