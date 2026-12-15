@@ -6,6 +6,7 @@ import { SiteFooter, SiteHeader } from "../../../../components/SiteChrome";
 import { SellerNav } from "../../../../components/seller/SellerNav";
 import { BOOKING_TEXT } from "../../../../lib/booking-text";
 import { rs } from "../../../../lib/seller-dashboard";
+import { supabaseServer } from "../../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Booked", robots: { index: false } };
 
@@ -23,6 +24,12 @@ export default async function BookedPage({
   const awb = one(sp.awb);
   if (!isValidAwb(awb)) redirect(`/seller/book?lang=${lang}`);
   const t = BOOKING_TEXT[lang].done;
+  // T-168: seller pages are for signed-in sellers only.
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   return (
     <>
