@@ -55,6 +55,10 @@ flowchart LR
 
 Screens: `/hub/manifests` (Conductor link button), `/m/[token]` (conductor page). Tests: `supabase/tests/manifest_handover.test.sql`.
 
+## Incidents and bus operator score (T-134)
+
+Seal mismatches and missing or extra parcels found by `receive_crate` are listed at `/hub/incidents`. The hub manager closes each with a note (`resolve_linehaul_exception`). The same page shows each bus operator's last 30 days from `linehaul_operator_counts`, scored by `operatorScore` in `packages/domain` (seal problems 40, missing parcels 40, late arrivals 20 with a 2-hour grace; "new" under 3 trips). Tests: `supabase/tests/linehaul_incidents.test.sql`, `packages/domain/test/operator-score.test.ts`.
+
 ## When things go wrong
 
 | Situation      | What happens                                  |
