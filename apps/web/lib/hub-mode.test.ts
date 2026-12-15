@@ -26,6 +26,7 @@ describe("workflowsFor", () => {
       "cash",
       "zones",
       "returns",
+      "count",
       "crate",
       "manifest",
       "incidents",

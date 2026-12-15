@@ -85,3 +85,17 @@ flowchart LR
 ```
 
 Screen: `/hub/returns`. Tests: `packages/domain/test/rto.test.ts`, `supabase/tests/returns_rto.test.sql`.
+
+## Daily blind stock count and day close (T-137, FL-32)
+
+```mermaid
+flowchart LR
+  A[Staff: start today's count] --> B[Scan every shelf parcel]
+  B -->|scan_stock returns only own total| B
+  B --> C[Hub manager: close the day]
+  C -->|close_stock_count| D{Same as system?}
+  D -->|yes| E[Closed: matches]
+  D -->|no| F[Note required, missing and extra stored]
+```
+
+Screen: `/hub/count`. Tests: `packages/domain/test/stock-count.test.ts`, `supabase/tests/stock_count.test.sql`.
