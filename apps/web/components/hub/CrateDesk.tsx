@@ -8,7 +8,9 @@ import {
   receiveCrate,
   sealCrate,
 } from "../../app/hub/crates/actions";
+import { appendScan } from "../../lib/camera-scan";
 import { CRATE_TEXT, needsAttention, type ReceiveSummary } from "../../lib/crates";
+import { CameraScan } from "../ui/CameraScan";
 
 export interface CrateRow {
   readonly id: string;
@@ -114,6 +116,15 @@ export function CrateDesk({
                       {t.add}
                     </button>
                   </form>
+                  <CameraScan
+                    lang={lang}
+                    onCode={(awb) =>
+                      start(async () => {
+                        const r = await addToCrate(c.id, awb);
+                        show(r, t.added(awb));
+                      })
+                    }
+                  />
                   <form
                     className="rx-crates__row"
                     onSubmit={(e) => {
@@ -174,10 +185,20 @@ export function CrateDesk({
                   <input className="rx-input rx-ltr" name="seal" autoComplete="off" />
                 </label>
                 <textarea
+                  id={`awbs-${c.id}`}
                   className="rx-input rx-ltr"
                   name="awbs"
                   rows={4}
                   aria-label={t.receiveHint}
+                />
+                <CameraScan
+                  lang={lang}
+                  onCode={(awb) => {
+                    const box = document.getElementById(
+                      `awbs-${c.id}`,
+                    ) as HTMLTextAreaElement | null;
+                    if (box) box.value = appendScan(box.value, awb);
+                  }}
                 />
                 <button type="submit" className="rx-btn rx-btn--primary" disabled={pending}>
                   {t.receiveBtn}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { CameraScan } from "../ui/CameraScan";
+import { appendScan } from "../../lib/camera-scan";
 import { useRef, useState, useTransition } from "react";
 import { dispatchParcels, type HubResult, receiveParcels, recordCall } from "../../app/hub/actions";
 import { type HubBoard, type ScanResult, scannedAwbs } from "../../lib/hub";
@@ -87,6 +89,7 @@ export function HubDesk({
           autoCapitalize="characters"
           onChange={(e) => setText(e.target.value)}
         />
+        <CameraScan lang={lang} onCode={(awb) => setText((v) => appendScan(v, awb))} />
         {scan.invalid.length ? (
           <p className="rx-bulk__errors">{t.invalid(scan.invalid.join(", "))}</p>
         ) : null}
