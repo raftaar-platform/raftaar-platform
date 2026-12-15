@@ -35,11 +35,12 @@ const WORKFLOWS: Record<HubMode, readonly WorkflowInfo[]> = {
     { id: "dispatch", ready: true },
     { id: "cash", ready: true },
     { id: "crate", ready: true },
+    { id: "manifest", ready: true },
   ],
   gateway: [
     { id: "receive", ready: true },
     { id: "crate", ready: true },
-    { id: "manifest", ready: false, task: "T-132" },
+    { id: "manifest", ready: true },
   ],
   counter: [{ id: "counter", ready: true }],
   warehouse: [{ id: "receive", ready: true }],
