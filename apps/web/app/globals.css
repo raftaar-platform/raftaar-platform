@@ -3394,3 +3394,19 @@ body:has(> .rx-footer) > .rx-footer {
   font-weight: 700;
   color: #7dffb0;
 }
+
+/* hub zones (T-135) */
+.rx-hub__zone {
+  margin-bottom: 14px;
+}
+.rx-hub__zonehead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+}
+.rx-hub__zonehead .rx-h3 {
+  margin: 0;
+}

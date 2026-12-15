@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { CameraScan } from "../ui/CameraScan";
 import { appendScan } from "../../lib/camera-scan";
+import { planRun, type RiderRoom, zoneFor } from "@raftaar/domain";
+import type { Zone } from "../../lib/hub-sort";
 import { useRef, useState, useTransition } from "react";
 import { dispatchParcels, type HubResult, receiveParcels, recordCall } from "../../app/hub/actions";
 import { type HubBoard, type ScanResult, scannedAwbs } from "../../lib/hub";
@@ -15,11 +17,16 @@ export function HubDesk({
   lang,
   board,
   canDispatch = true,
+  zones = [],
+  rooms = {},
 }: {
   readonly lang: HubLang;
   readonly board: HubBoard;
   /** Gateways (T-130) do not hand parcels to riders. */
   readonly canDispatch?: boolean;
+  /** T-135: delivery zones of this hub and each rider's room right now. */
+  readonly zones?: readonly Zone[];
+  readonly rooms?: Readonly<Record<string, RiderRoom>>;
 }) {
   const t = HUB_TEXT[lang];
   const router = useRouter();
@@ -31,6 +38,7 @@ export function HubDesk({
   const [rider, setRider] = useState(board.riders[0]?.id ?? "");
   const [pending, start] = useTransition();
   const [callMsg, setCallMsg] = useState<"ok" | "bad" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const scan = scannedAwbs(text);
 
@@ -63,6 +71,40 @@ export function HubDesk({
       else n.add(awb);
       return n;
     });
+
+  const groups = (() => {
+    const by = new Map<string, HubBoard["ready"][number][]>();
+    for (const p of board.ready) {
+      const z = zoneFor(p.area, zones) ?? "";
+      by.set(z, [...(by.get(z) ?? []), p]);
+    }
+    const ordered = [
+      ...zones.map((z) => ({ id: z.id, name: z.name })),
+      { id: "", name: t.zoneOther },
+    ];
+    return ordered
+      .map((z) => ({ ...z, parcels: by.get(z.id) ?? [] }))
+      .filter((g) => g.parcels.length > 0);
+  })();
+  const roomText = (id: string) => {
+    const r = rooms[id];
+    if (!r) return "";
+    if (r.blocked) return ` · ${t.blocked}`;
+    const bits = [
+      r.cashRoomMinor === null ? null : t.roomCash(rs(r.cashRoomMinor)),
+      r.parcelRoom === null ? null : t.roomParcels(r.parcelRoom),
+    ].filter(Boolean);
+    return bits.length ? ` · ${bits.join(", ")}` : "";
+  };
+  const fill = (parcels: HubBoard["ready"][number][]) => {
+    const room = rooms[rider] ?? { blocked: false, cashRoomMinor: null, parcelRoom: null };
+    const plan = planRun(
+      parcels.map((p) => ({ awb: p.awb, codMinor: p.codMinor })),
+      room,
+    );
+    setPicked(new Set(plan.take));
+    setNotice(plan.take.length === 0 ? t.noRoom : null);
+  };
 
   return (
     <div className="rx-settings">
@@ -201,34 +243,55 @@ export function HubDesk({
           <p className="rx-field__hint">{t.none}</p>
         ) : (
           <>
-            <ul className="rx-hub__ready">
-              {board.ready.map((p) => (
-                <li key={p.awb}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={picked.has(p.awb)}
-                      onChange={() => toggle(p.awb)}
-                    />
-                    <span className="rx-ltr" dir="ltr">
-                      {p.awb}
-                    </span>
-                  </label>
-                  <span className="rx-hub__area" dir="auto">
-                    {p.area}
-                  </span>
-                  <span className="rx-ltr">{p.codMinor ? rs(p.codMinor) : "—"}</span>
-                  {p.attempts ? (
-                    <span className="rx-chip rx-chip--warning">{t.attempts(p.attempts)}</span>
-                  ) : null}
-                  {p.retryOn ? (
-                    <span className="rx-chip rx-chip--progress">
-                      <span className="rx-ltr">{t.retryOn(p.retryOn)}</span>
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            {notice ? <p className="rx-bulk__errors">{notice}</p> : null}
+            {groups.map((g) => (
+              <div key={g.id || "other"} className="rx-hub__zone">
+                {zones.length ? (
+                  <div className="rx-hub__zonehead">
+                    <h3 className="rx-h3">
+                      {g.name} · {g.parcels.length}
+                    </h3>
+                    {canDispatch && rider ? (
+                      <button
+                        type="button"
+                        className="rx-btn rx-btn--ghost"
+                        onClick={() => fill(g.parcels)}
+                      >
+                        {t.fillRun}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+                <ul className="rx-hub__ready">
+                  {g.parcels.map((p) => (
+                    <li key={p.awb}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={picked.has(p.awb)}
+                          onChange={() => toggle(p.awb)}
+                        />
+                        <span className="rx-ltr" dir="ltr">
+                          {p.awb}
+                        </span>
+                      </label>
+                      <span className="rx-hub__area" dir="auto">
+                        {p.area}
+                      </span>
+                      <span className="rx-ltr">{p.codMinor ? rs(p.codMinor) : "—"}</span>
+                      {p.attempts ? (
+                        <span className="rx-chip rx-chip--warning">{t.attempts(p.attempts)}</span>
+                      ) : null}
+                      {p.retryOn ? (
+                        <span className="rx-chip rx-chip--progress">
+                          <span className="rx-ltr">{t.retryOn(p.retryOn)}</span>
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
             {!canDispatch ? null : board.riders.length === 0 ? (
               <p className="rx-field__hint">{t.noRiders}</p>
             ) : (
@@ -243,6 +306,7 @@ export function HubDesk({
                     {board.riders.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.name} · {t.out(r.outNow)}
+                        {roomText(r.id)}
                       </option>
                     ))}
                   </select>
