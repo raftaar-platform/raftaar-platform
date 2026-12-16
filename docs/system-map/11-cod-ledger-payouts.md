@@ -80,3 +80,9 @@ Payout rules → `create_seller_payout` (founder decision for any money rule). F
 `/cash`: a deposit needs the slip number and a slip photo. `/admin/bank`: finance pastes the
 bank or Raast statement; slip number + same amount matches automatically, the rest by hand with
 a note. The same page lists late deposits, open shorts and nodes that did not close yesterday.
+
+## Morning payout queue (T-140, ADR 0026)
+
+06:00 PKT: drafts for every seller with money due. `/admin/payouts`: approve, then a second
+finance person pays with transaction ID, source account last 4 and slip photo. `/seller/payouts`
+shows each payout with its proof and the seller gets an email.
