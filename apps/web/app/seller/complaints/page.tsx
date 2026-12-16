@@ -12,12 +12,15 @@ import {
   CATEGORIES,
   COMPLAINT_SELECT,
   isComplaintError,
+  canAppeal,
   isOpen,
   parseComplaints,
 } from "../../../lib/complaints";
 import { COMPLAINTS_TEXT } from "../../../lib/complaints-text";
 import { supabaseServer } from "../../../lib/supabase/server";
-import { addComplaintNote, openComplaint } from "./actions";
+import { addComplaintNote, appealComplaint, openComplaint } from "./actions";
+import { PhotoPick } from "../../../components/ui/PhotoPick";
+import { rs } from "../../../lib/cash-desk";
 
 export const metadata: Metadata = { title: "Complaints", robots: { index: false } };
 
@@ -72,7 +75,9 @@ export default async function ComplaintsPage({
             </div>
             <p className="rx-lead">{t.lead}</p>
             {isComplaintError(err) ? <Banner tone="danger">{t.errors[err]}</Banner> : null}
-            {ok === "opened" || ok === "note" ? <Banner tone="success">{t.ok[ok]}</Banner> : null}
+            {ok === "opened" || ok === "note" || ok === "appealed" ? (
+              <Banner tone="success">{t.ok[ok]}</Banner>
+            ) : null}
 
             <section className="rx-card" aria-labelledby="new-h">
               <h2 id="new-h" className="rx-h3" style={{ marginTop: 0 }}>
@@ -144,10 +149,53 @@ export default async function ComplaintsPage({
                       placeholder={t.addNote}
                       required
                     />
+                    <div className="rx-field">
+                      <span className="rx-field__label">{t.photo}</span>
+                      <PhotoPick
+                        lang={lang}
+                        name="evidence"
+                        accept="image/jpeg,image/png"
+                        primary={false}
+                      />
+                    </div>
                     <button type="submit" className="rx-btn rx-btn--secondary">
                       {t.noteSend}
                     </button>
                   </form>
+                ) : null}
+                {c.compensationMinor > 0 ? (
+                  <p className="rx-field__hint">{t.compensation(rs(c.compensationMinor))}</p>
+                ) : null}
+                {c.appeal ? (
+                  <p className="rx-field__hint">
+                    {t.appealStatus[c.appeal.status] ?? c.appeal.status}
+                    {c.appeal.note ? `: ${c.appeal.note}` : ""}
+                  </p>
+                ) : null}
+                {canAppeal(c) ? (
+                  <details>
+                    <summary className="rx-btn rx-btn--secondary">{t.appeal}</summary>
+                    <form
+                      action={appealComplaint}
+                      className="rx-kyc__form"
+                      style={{ marginTop: 12 }}
+                    >
+                      {hidden}
+                      <input type="hidden" name="dispute" value={c.id} />
+                      <p className="rx-field__hint">{t.appealHint}</p>
+                      <textarea
+                        name="reason"
+                        className="rx-input"
+                        rows={3}
+                        minLength={10}
+                        maxLength={2000}
+                        required
+                      />
+                      <button type="submit" className="rx-btn rx-btn--primary">
+                        {t.appealSend}
+                      </button>
+                    </form>
+                  </details>
                 ) : null}
               </ComplaintThread>
             ))}

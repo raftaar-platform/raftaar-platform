@@ -49,3 +49,10 @@ Complaints per 1,000 parcels; time to resolve; outcomes by type.
 ## Tests
 
 `supabase/tests/complaints.test.sql`.
+
+## Evidence, compensation and appeal (T-141, ADR 0027)
+
+Sellers complain within 7 days of delivery or return and can attach photos. `/admin/complaints/<id>`
+is the evidence pack. Compensated or partial decisions carry an amount (up to the parcel's value;
+over Rs 5,000 a second person approves) that goes into the seller's next payout. One appeal within
+7 days, decided by someone else, final.
