@@ -78,7 +78,9 @@ begin
 
   execute 'reset role';
   select id into payable_acc from public.ledger_accounts where type = 'SELLER_PAYABLE' and seller_id = s_id;
-  assert private.account_balance(payable_acc) <= -600000, 'C: seller is owed the compensation';
+  assert (select e.amount_minor from public.ledger_entries e
+          join public.dispute_compensations c on c.journal_id = e.journal_id
+          where c.id = comp and e.account_id = payable_acc) = -600000, 'C: seller is owed the compensation';
   -- D. the morning payout includes it once
   pay := private.make_seller_payout(s_id);
   assert pay.amount_minor >= 600000, 'D: payout includes compensation';
