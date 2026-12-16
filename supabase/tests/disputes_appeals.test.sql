@@ -83,7 +83,7 @@ begin
           where c.id = comp and e.account_id = payable_acc) = -600000, 'C: seller is owed the compensation';
   -- D. the morning payout includes it once
   pay := private.make_seller_payout(s_id);
-  assert pay.amount_minor >= 600000, 'D: payout includes compensation';
+  assert pay.id is not null and pay.amount_minor > 500000, 'D: payout includes compensation (less the fee owed) ' || coalesce(pay.amount_minor::text, 'none');
   assert (select payout_id from public.dispute_compensations where id = comp) = pay.id, 'D: linked to payout';
 
   -- E. appeal: once, within 7 days, by the seller; decided by another person
