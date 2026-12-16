@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SellerPayoutList } from "../../../components/seller/SellerPayoutList";
+import { parseSellerPayouts } from "../../../lib/payouts";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
@@ -27,6 +29,20 @@ export default async function PayoutsPage({
   if (!user) redirect("/login");
   const { data, error } = await supabase.rpc("my_cod_summary");
   if (error) redirect(`/seller/onboarding?lang=${lang}`);
+  const { data: rawPayouts } = await supabase.rpc("my_payouts");
+  const payouts = parseSellerPayouts(rawPayouts);
+  const slipUrls: Record<string, string> = {};
+  await Promise.all(
+    payouts
+      .filter((p) => p.status === "PAID" && p.slipPath)
+      .slice(0, 20)
+      .map(async (p) => {
+        const { data: signed } = await supabase.storage
+          .from("payout-slips")
+          .createSignedUrl(p.slipPath ?? "", 600);
+        if (signed?.signedUrl) slipUrls[p.id] = signed.signedUrl;
+      }),
+  );
   const other = lang === "ur" ? "en" : "ur";
 
   return (
@@ -46,6 +62,7 @@ export default async function PayoutsPage({
             </div>
             <p className="rx-lead">{t.lead}</p>
             <CodPayouts data={parseCodSummary(data)} lang={lang} />
+            <SellerPayoutList lang={lang} payouts={payouts} slipUrls={slipUrls} />
           </div>
         </div>
       </main>

@@ -11,6 +11,7 @@ declare
   payable_acc uuid; rider_acc uuid; node_acc uuid;
   pr public.payouts%rowtype;
 begin
+  insert into storage.objects (bucket_id, name) values ('payout-slips', 'slips/pay-1.jpg');
   execute 'set constraints all immediate';
   select id, city_id into isb, isb_city from public.nodes where code = 'ISB-HUB-01';
 
