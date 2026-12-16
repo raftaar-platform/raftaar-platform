@@ -22,6 +22,9 @@ export interface BuyerView {
   readonly landmark: string | null;
   readonly canChange: boolean;
   readonly canCancel: boolean;
+  /** T-138: code to give at the counter while the parcel waits there for collection. */
+  readonly collectionCode: string | null;
+  readonly collectAt: string | null;
 }
 
 export type LinkError =
@@ -57,6 +60,11 @@ export function parseView(raw: unknown): BuyerView | null {
     landmark: typeof r.landmark === "string" && r.landmark ? r.landmark : null,
     canChange: r.can_change === true,
     canCancel: r.can_cancel === true,
+    collectionCode:
+      typeof r.collection_code === "string" && /^[0-9]{6}$/.test(r.collection_code)
+        ? r.collection_code
+        : null,
+    collectAt: typeof r.collect_at === "string" && r.collect_at ? r.collect_at : null,
   };
 }
 

@@ -99,3 +99,8 @@ flowchart LR
 ```
 
 Screen: `/hub/count`. Tests: `packages/domain/test/stock-count.test.ts`, `supabase/tests/stock_count.test.sql`.
+
+## Counter collection (T-138, ADR 0024)
+
+`/hub/collect`: staff send the collection code (email + buyer link), then hand over with the
+code, the receiver's name and a photo. COD collected here goes to the hub's cash, not a rider's.

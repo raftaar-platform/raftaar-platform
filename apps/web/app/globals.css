@@ -3432,3 +3432,21 @@ body:has(> .rx-footer) > .rx-footer {
   color: #a10000;
   font-weight: 700;
 }
+
+/* counter collection (T-138) */
+.rx-collect-code {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff7ef;
+  border: 2px solid #ff7705;
+}
+.rx-collect-code p {
+  margin: 0 0 6px;
+}
+.rx-collect-code__code {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 8px;
+  color: #ec0702;
+}

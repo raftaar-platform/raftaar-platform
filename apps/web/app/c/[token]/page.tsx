@@ -67,7 +67,24 @@ export default async function BuyerLinkPage({
         {typeof view === "string" ? (
           <Banner tone="danger">{t.errors[view]}</Banner>
         ) : (
-          <BuyerLink lang={lang} token={token} view={view} />
+          <>
+            {view.collectionCode ? (
+              <div className="rx-collect-code" role="status">
+                <p>
+                  {lang === "ur"
+                    ? `آپ کا پارسل ${view.collectAt ?? ""} پر وصولی کے لیے تیار ہے۔ کاؤنٹر پر یہ کوڈ بتائیں:`
+                    : `Your parcel is ready to collect at ${view.collectAt ?? "the counter"}. Give this code at the counter:`}
+                </p>
+                <p className="rx-collect-code__code rx-ltr">{view.collectionCode}</p>
+                <p className="rx-field__hint">
+                  {lang === "ur"
+                    ? "کوڈ صرف تب بتائیں جب پارسل آپ کے ہاتھ میں ہو۔ یہ 7 دن کارآمد ہے۔"
+                    : "Give the code only when the parcel is in your hands. It works for 7 days."}
+                </p>
+              </div>
+            ) : null}
+            <BuyerLink lang={lang} token={token} view={view} />
+          </>
         )}
         <p className="rx-field__hint" style={{ marginTop: 16 }}>
           {t.privacy}
