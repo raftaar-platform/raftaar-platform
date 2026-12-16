@@ -74,3 +74,9 @@ time; open COD shortages; sellers overdue.
 
 Payout rules → `create_seller_payout` (founder decision for any money rule). Fee and tax →
 `cod_fee_tax_posting`. Wording → seller payout page texts.
+
+## Bank and Raast matching (T-139, ADR 0025)
+
+`/cash`: a deposit needs the slip number and a slip photo. `/admin/bank`: finance pastes the
+bank or Raast statement; slip number + same amount matches automatically, the rest by hand with
+a note. The same page lists late deposits, open shorts and nodes that did not close yesterday.

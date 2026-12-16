@@ -203,6 +203,9 @@ export default async function AdminHome({
           <Link href="/admin/pricing" className="rx-btn rx-btn--secondary">
             Pricing and tax
           </Link>
+          <Link href="/admin/bank" className="rx-btn rx-btn--secondary">
+            Bank matching
+          </Link>
           <Link href="/admin/news" className="rx-btn rx-btn--secondary">
             Newsroom
           </Link>

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { pickedFile } from "../../components/ui/PhotoPick";
+import { imageType } from "../../lib/rider";
 import { type CashFailure, cashErrorFrom, cleanSlip, countedToMinor } from "../../lib/cash-desk";
 import { supabaseServer } from "../../lib/supabase/server";
 
@@ -37,11 +39,23 @@ export async function bankDeposit(_prev: CashState, form: FormData): Promise<Cas
   if (!UUID.test(node)) return { failure: { error: "not_staff" }, saved: false };
   if (amount === null || amount <= 0) return { failure: { error: "amount" }, saved: false };
   if (!slip) return { failure: { error: "slip" }, saved: false };
+  const photo = pickedFile(form, "slip_photo");
+  if (!photo || photo.size === 0 || photo.size > 5_000_000)
+    return { failure: { error: "photo" }, saved: false };
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  const type = imageType(bytes);
+  if (!type) return { failure: { error: "photo" }, saved: false };
   const supabase = await supabaseServer();
+  const path = `${node}/${crypto.randomUUID()}.${type === "image/png" ? "png" : "jpg"}`;
+  const up = await supabase.storage
+    .from("deposit-slips")
+    .upload(path, bytes, { contentType: type, upsert: false });
+  if (up.error) return { failure: { error: "photo" }, saved: false };
   const { error } = await supabase.rpc("record_bank_deposit", {
     p_node: node,
     p_amount_minor: amount,
     p_slip_no: slip,
+    p_slip_path: path,
   });
   if (error) return { failure: cashErrorFrom(error.message, error.hint), saved: false };
   revalidatePath("/cash");

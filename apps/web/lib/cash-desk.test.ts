@@ -17,6 +17,7 @@ describe("cash desk", () => {
     expect(cashErrorFrom("MORE_THAN_CASH_HELD").error).toBe("more_than_held");
     expect(cashErrorFrom("SLIP_ALREADY_USED").error).toBe("slip_used");
     expect(cashErrorFrom("SLIP_REQUIRED").error).toBe("slip");
+    expect(cashErrorFrom("SLIP_PHOTO_MISSING").error).toBe("photo");
     expect(cashErrorFrom("COUNT_REQUIRED").error).toBe("count");
     expect(cashErrorFrom("boom").error).toBe("failed");
   });

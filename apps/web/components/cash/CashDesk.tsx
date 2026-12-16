@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { bankDeposit, type CashState, closeDay } from "../../app/cash/actions";
 import { CASH_TEXT, rs } from "../../lib/cash-desk";
 import { Banner } from "../ui/Feedback";
+import { PhotoPick } from "../ui/PhotoPick";
 
 const START: CashState = { failure: null, saved: false };
 
@@ -96,6 +97,10 @@ export function CashDesk({
               autoComplete="off"
             />
           </label>
+          <div className="rx-field">
+            <span className="rx-field__label">{t.slipPhoto}</span>
+            <PhotoPick lang={lang} name="slip_photo" accept="image/jpeg,image/png" />
+          </div>
           <button className="rx-btn rx-btn--primary" type="submit" disabled={depositing}>
             {depositing ? t.working : t.depositSubmit}
           </button>
