@@ -66,7 +66,8 @@ begin
   failed := false;
   begin perform public.open_dispute(p1, 'LATE', 'Also arrived late by two days'); exception when unique_violation then failed := true; end;
   assert failed, 'one open dispute per parcel';
-  perform public.add_dispute_note(d.id, 'Photo of the crushed box attached', 'disputes/photo-1.jpg');
+  insert into storage.objects (bucket_id, name) values ('dispute-evidence', d.id::text || '/photo-1.jpg');
+  perform public.add_dispute_note(d.id, 'Photo of the crushed box attached', d.id::text || '/photo-1.jpg');
 
   -- seller B cannot see it
   perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated', 'aal', 'aal2')::text, true);

@@ -91,6 +91,7 @@ create table public.dispute_compensations (
   constraint posted_has_journal check ((status = 'POSTED') = (journal_id is not null))
 );
 alter table public.dispute_compensations enable row level security;
+grant select on public.dispute_compensations to authenticated;
 create policy dispute_compensations_read on public.dispute_compensations for select to authenticated using (
   seller_id in (select private.my_seller_ids())
   or (select private.has_any_role(array['super_admin', 'admin', 'finance']::public.app_role[])));
@@ -260,6 +261,7 @@ create table public.dispute_appeals (
   constraint decided_complete check (status = 'OPEN' or (outcome is not null and note is not null and decided_at is not null))
 );
 alter table public.dispute_appeals enable row level security;
+grant select on public.dispute_appeals to authenticated;
 create policy dispute_appeals_read on public.dispute_appeals for select to authenticated using (
   (select private.can_see_dispute(dispute_id::text)));
 
