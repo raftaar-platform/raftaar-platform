@@ -4,7 +4,15 @@
  */
 
 export type CashError =
-  "count" | "amount" | "slip" | "short" | "more_than_held" | "slip_used" | "not_staff" | "failed";
+  | "count"
+  | "amount"
+  | "slip"
+  | "photo"
+  | "short"
+  | "more_than_held"
+  | "slip_used"
+  | "not_staff"
+  | "failed";
 
 export interface CashFailure {
   readonly error: CashError;
@@ -26,6 +34,7 @@ export function cashErrorFrom(
   if (m.includes("MORE_THAN_CASH_HELD")) return { error: "more_than_held" };
   if (m.includes("SLIP_ALREADY_USED")) return { error: "slip_used" };
   if (m.includes("SLIP_REQUIRED")) return { error: "slip" };
+  if (m.includes("SLIP_PHOTO_MISSING")) return { error: "photo" };
   if (m.includes("COUNT_REQUIRED")) return { error: "count" };
   return { error: "failed" };
 }
@@ -74,6 +83,7 @@ export const CASH_TEXT = {
     depositHint: "Deposit the day's cash in the company account and enter the slip number.",
     amount: "Amount deposited (Rs)",
     slip: "Bank slip / transaction number",
+    slipPhoto: "Photo of the slip or Raast receipt",
     depositSubmit: "Save deposit",
     working: "Saving…",
     saved: "Saved.",
@@ -81,6 +91,7 @@ export const CASH_TEXT = {
       count: "Enter the cash you counted, in whole rupees",
       amount: "Enter the amount deposited, in whole rupees",
       slip: "Enter the bank slip or transaction number",
+      photo: "Take a clear photo of the deposit slip",
       short: "Cash is short. The day cannot close until the full amount is in the drawer.",
       more_than_held: "That is more than the cash held here",
       slip_used: "This slip number is already used",
@@ -110,6 +121,7 @@ export const CASH_TEXT = {
     depositHint: "دن کا کیش کمپنی اکاؤنٹ میں جمع کرائیں اور سلپ نمبر لکھیں۔",
     amount: "جمع کی گئی رقم (روپے)",
     slip: "بینک سلپ / ٹرانزیکشن نمبر",
+    slipPhoto: "سلپ یا راست رسید کی تصویر",
     depositSubmit: "ڈپازٹ محفوظ کریں",
     working: "محفوظ ہو رہا ہے…",
     saved: "محفوظ ہو گیا۔",
@@ -117,6 +129,7 @@ export const CASH_TEXT = {
       count: "گنا ہوا کیش پورے روپوں میں لکھیں",
       amount: "جمع کی گئی رقم پورے روپوں میں لکھیں",
       slip: "بینک سلپ یا ٹرانزیکشن نمبر لکھیں",
+      photo: "جمع کرانے کی سلپ کی واضح تصویر لیں",
       short: "کیش کم ہے۔ جب تک پوری رقم دراز میں نہ ہو، دن بند نہیں ہوگا۔",
       more_than_held: "یہ یہاں موجود کیش سے زیادہ ہے",
       slip_used: "یہ سلپ نمبر پہلے استعمال ہو چکا ہے",
