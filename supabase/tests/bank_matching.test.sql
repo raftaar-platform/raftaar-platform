@@ -38,7 +38,7 @@ begin
   assert failed, 'B: staff cannot import';
 
   -- C. finance imports; slip in reference + same amount auto-matches; repeats skipped
-  perform set_config('request.jwt.claims', json_build_object('sub', fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   r := public.import_bank_lines(jsonb_build_array(
     jsonb_build_object('channel', 'BANK', 'value_date', today, 'amount_minor', 50000, 'reference', 'Cash dep hbl-1001 ISB'),
     jsonb_build_object('channel', 'RAAST', 'value_date', today, 'amount_minor', 70000, 'reference', 'RAAST TRF 99887766')));
