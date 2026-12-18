@@ -218,6 +218,12 @@ export default async function AdminHome({
           <Link href="/admin/network" className="rx-btn rx-btn--secondary">
             Network
           </Link>
+          <Link href="/admin/incidents" className="rx-btn rx-btn--secondary">
+            Incidents
+          </Link>
+          <Link href="/admin/audit" className="rx-btn rx-btn--secondary">
+            Audit log
+          </Link>
           <Link href="/admin/news" className="rx-btn rx-btn--secondary">
             Newsroom
           </Link>
