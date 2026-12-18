@@ -3463,3 +3463,29 @@ body:has(> .rx-footer) > .rx-footer {
   min-width: 4.5em;
   padding: 4px 6px;
 }
+
+/* KPI dashboard (T-147) */
+.rx-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.rx-kpi {
+  border-top: 6px solid #c9c9c9;
+}
+.rx-kpi--good {
+  border-top-color: #1a9e55;
+}
+.rx-kpi--bad {
+  border-top-color: #ec0702;
+}
+.rx-kpi__title {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.rx-kpi__value {
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
