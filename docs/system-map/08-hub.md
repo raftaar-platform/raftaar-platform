@@ -104,3 +104,9 @@ Screen: `/hub/count`. Tests: `packages/domain/test/stock-count.test.ts`, `supaba
 
 `/hub/collect`: staff send the collection code (email + buyer link), then hand over with the
 code, the receiver's name and a photo. COD collected here goes to the hub's cash, not a rider's.
+
+## Network admin (T-144)
+
+`/admin/network`: admins add or edit cities, hubs, gateways and outlets (outlet under its city's hub),
+transport operators and corridors, and open or close them, without code. Closing is refused while
+parcels or cash are still at the node.

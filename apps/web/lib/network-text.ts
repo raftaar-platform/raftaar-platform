@@ -1,0 +1,37 @@
+/** Messages for the network admin screen (T-144). */
+export const NETWORK_MSG: Record<string, string> = {
+  ok: "Saved.",
+  ADMIN_ONLY: "Only admins with 2-step sign-in can change the network.",
+  CITY_NAME: "City name must be 2-60 characters.",
+  CITY_HAS_ACTIVE_NODES: "Close the city's hubs and outlets first.",
+  CITY_NOT_ACTIVE: "Choose an open city.",
+  NODE_CODE: "Code must look like ISB-OUT-07 (city, kind, two digits).",
+  NODE_CODE_TAKEN: "That code is already used.",
+  NODE_NAME: "Name must be 3-80 characters.",
+  PARENT_REQUIRED: "An outlet must belong to a hub or gateway.",
+  PARENT_TYPE: "The parent must be a hub or gateway.",
+  PARENT_CITY: "The parent hub must be in the same city.",
+  NODE_PHONE: "Phone must be in +92 format, e.g. +923001234567.",
+  NODE_LOCATION: "Give both latitude and longitude, or neither.",
+  TYPE_IN_USE: "This node has parcels or outlets; its type cannot change.",
+  NODE_HAS_PARCELS: "Parcels are still at this node. Move them before closing it.",
+  NODE_HOLDS_CASH: "This node still holds cash. Close the day and deposit first.",
+  NODE_HAS_ACTIVE_OUTLETS: "Close this hub's outlets first.",
+  OPERATOR_NAME: "Operator name must be 2-80 characters.",
+  OPERATOR_NAME_TAKEN: "That operator already exists.",
+  OPERATOR_PHONE: "Phone must be in +92 format.",
+  CORRIDOR_SAME_NODE: "Origin and destination must differ.",
+  CORRIDOR_ENDPOINT: "Corridors run between hubs or gateways only.",
+  CORRIDOR_HOURS: "Planned transit must be more than 0 and at most 72 hours.",
+  CORRIDOR_EXISTS: "This corridor already exists for that operator.",
+  NOT_FOUND: "Not found.",
+  failed: "Could not save. Try again.",
+};
+
+export const NODE_TYPE_LABEL: Record<string, string> = {
+  outlet: "Outlet (company)",
+  franchise_outlet: "Outlet (partner)",
+  city_hub: "City hub",
+  gateway: "Gateway",
+  warehouse: "Warehouse",
+};
