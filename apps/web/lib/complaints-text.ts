@@ -22,7 +22,13 @@ interface Text {
   readonly addNote: string;
   readonly noteSend: string;
   readonly decision: string;
-  readonly ok: { readonly opened: string; readonly note: string };
+  readonly ok: { readonly opened: string; readonly note: string; readonly appealed: string };
+  readonly photo: string;
+  readonly appeal: string;
+  readonly appealHint: string;
+  readonly appealSend: string;
+  readonly appealStatus: Readonly<Record<string, string>>;
+  readonly compensation: (rs: string) => string;
   readonly errors: Readonly<Record<ComplaintError, string>>;
 }
 
@@ -66,7 +72,22 @@ export const COMPLAINTS_TEXT: Readonly<Record<"en" | "ur", Text>> = {
     addNote: "Add a message",
     noteSend: "Send",
     decision: "Our decision",
-    ok: { opened: "Complaint received. Our team will reply here.", note: "Message added." },
+    ok: {
+      opened: "Complaint received. Our team will reply here.",
+      note: "Message added.",
+      appealed: "Appeal received. A different team member will decide.",
+    },
+    photo: "Photo (optional)",
+    appeal: "Appeal this decision",
+    appealHint:
+      "One appeal, within 7 days of the decision. A different team member decides, and that decision is final.",
+    appealSend: "Send appeal",
+    appealStatus: {
+      OPEN: "Appeal under review",
+      UPHELD: "Appeal decided: decision kept",
+      CHANGED: "Appeal decided: decision changed",
+    },
+    compensation: (rs: string) => `Compensation ${rs} is added to your next payout.`,
     errors: {
       awb: "Enter a valid tracking number.",
       category: "Choose what happened.",
@@ -75,6 +96,11 @@ export const COMPLAINTS_TEXT: Readonly<Record<"en" | "ur", Text>> = {
       already: "This parcel already has an open complaint. Add a message to it instead.",
       not_found: "We could not find that parcel on your account.",
       closed: "This complaint is closed.",
+      window: "Complaints can be opened up to 7 days after delivery or return.",
+      photo: "The photo could not be added. Use a JPG or PNG under 5 MB.",
+      appeal_reason: "Explain your appeal in at least 10 characters.",
+      appeal_late: "The 7 days to appeal have passed.",
+      appeal_done: "This complaint has already been appealed.",
       failed: "Could not save. Please try again.",
     },
   },
@@ -112,7 +138,22 @@ export const COMPLAINTS_TEXT: Readonly<Record<"en" | "ur", Text>> = {
     addNote: "پیغام شامل کریں",
     noteSend: "بھیجیں",
     decision: "ہمارا فیصلہ",
-    ok: { opened: "شکایت موصول ہو گئی۔ ہماری ٹیم یہیں جواب دے گی۔", note: "پیغام شامل ہو گیا۔" },
+    ok: {
+      opened: "شکایت موصول ہو گئی۔ ہماری ٹیم یہیں جواب دے گی۔",
+      note: "پیغام شامل ہو گیا۔",
+      appealed: "اپیل موصول ہو گئی۔ ٹیم کا کوئی دوسرا رکن فیصلہ کرے گا۔",
+    },
+    photo: "تصویر (اختیاری)",
+    appeal: "اس فیصلے کے خلاف اپیل کریں",
+    appealHint:
+      "فیصلے کے 7 دن کے اندر صرف ایک اپیل۔ ٹیم کا کوئی دوسرا رکن فیصلہ کرے گا، جو حتمی ہوگا۔",
+    appealSend: "اپیل بھیجیں",
+    appealStatus: {
+      OPEN: "اپیل زیرِ غور ہے",
+      UPHELD: "اپیل کا فیصلہ: پہلا فیصلہ برقرار",
+      CHANGED: "اپیل کا فیصلہ: فیصلہ تبدیل",
+    },
+    compensation: (rs: string) => `ہرجانہ ${rs} آپ کی اگلی ادائیگی میں شامل ہے۔`,
     errors: {
       awb: "درست ٹریکنگ نمبر لکھیں۔",
       category: "چنیں کہ کیا ہوا۔",
@@ -121,6 +162,11 @@ export const COMPLAINTS_TEXT: Readonly<Record<"en" | "ur", Text>> = {
       already: "اس پارسل پر پہلے سے شکایت کھلی ہے۔ اسی میں پیغام شامل کریں۔",
       not_found: "یہ پارسل آپ کے اکاؤنٹ میں نہیں ملا۔",
       closed: "یہ شکایت بند ہو چکی ہے۔",
+      window: "شکایت ڈیلیوری یا واپسی کے 7 دن کے اندر کھولی جا سکتی ہے۔",
+      photo: "تصویر شامل نہیں ہو سکی۔ 5 MB سے چھوٹی JPG یا PNG استعمال کریں۔",
+      appeal_reason: "اپیل کی وجہ کم از کم 10 حروف میں لکھیں۔",
+      appeal_late: "اپیل کے 7 دن گزر چکے ہیں۔",
+      appeal_done: "اس شکایت پر اپیل پہلے ہی ہو چکی ہے۔",
       failed: "محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     },
   },

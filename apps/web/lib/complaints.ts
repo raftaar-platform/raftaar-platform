@@ -42,6 +42,27 @@ export interface Complaint {
   readonly createdAt: string;
   readonly seller?: string;
   readonly notes: readonly ComplaintNote[];
+  /** T-141 */
+  readonly resolvedAt: string | null;
+  readonly appeal: { readonly status: string; readonly note: string | null } | null;
+  readonly compensationMinor: number;
+}
+
+/** Appeal result from the database (T-141). */
+export function appealErrorFrom(v: unknown): ComplaintError | null {
+  if (v === "ok") return null;
+  if (v === "reason") return "appeal_reason";
+  if (v === "too_late") return "appeal_late";
+  if (v === "already") return "appeal_done";
+  if (v === "not_closed" || v === "withdrawn") return "closed";
+  return "failed";
+}
+
+/** A closed complaint can be appealed once, within 7 days of the decision. */
+export function canAppeal(c: Complaint, now: number = Date.now()): boolean {
+  if (c.status !== "RESOLVED" && c.status !== "REJECTED") return false;
+  if (c.outcome === "WITHDRAWN" || c.appeal || !c.resolvedAt) return false;
+  return now - Date.parse(c.resolvedAt) < 7 * 24 * 3600 * 1000;
 }
 
 const STATUSES: readonly ComplaintStatus[] = ["OPEN", "UNDER_REVIEW", "RESOLVED", "REJECTED"];
@@ -88,16 +109,42 @@ export function parseComplaints(rows: unknown, me: string): Complaint[] {
             at: typeof n.created_at === "string" ? n.created_at : "",
           }))
           .sort((a, b) => a.id - b.id),
+        resolvedAt: typeof r.resolved_at === "string" ? r.resolved_at : null,
+        appeal: (() => {
+          const a = (
+            Array.isArray(r.dispute_appeals) ? r.dispute_appeals[0] : r.dispute_appeals
+          ) as Record<string, unknown> | null | undefined;
+          return a && typeof a.status === "string"
+            ? { status: a.status, note: typeof a.note === "string" ? a.note : null }
+            : null;
+        })(),
+        compensationMinor: (Array.isArray(r.dispute_compensations) ? r.dispute_compensations : [])
+          .filter((x: Record<string, unknown>) => x.status === "POSTED")
+          .reduce((s: number, x: Record<string, unknown>) => s + (Number(x.amount_minor) || 0), 0),
       },
     ];
   });
 }
 
 export type ComplaintError =
-  "awb" | "category" | "description" | "note" | "already" | "not_found" | "closed" | "failed";
+  | "awb"
+  | "category"
+  | "description"
+  | "note"
+  | "already"
+  | "not_found"
+  | "closed"
+  | "window"
+  | "photo"
+  | "appeal_reason"
+  | "appeal_late"
+  | "appeal_done"
+  | "failed";
 
 export function complaintErrorFrom(message: string): ComplaintError {
   if (message.includes("DISPUTE_ALREADY_OPEN")) return "already";
+  if (message.includes("DISPUTE_WINDOW_CLOSED")) return "window";
+  if (message.includes("EVIDENCE_MISSING")) return "photo";
   if (message.includes("NOT_ALLOWED")) return "not_found";
   if (message.includes("DISPUTE_CLOSED") || message.includes("DISPUTE_NOT_OPEN")) return "closed";
   if (message.includes("description") || message.includes("check constraint")) return "description";
@@ -112,6 +159,11 @@ export const COMPLAINT_ERRORS: readonly ComplaintError[] = [
   "already",
   "not_found",
   "closed",
+  "window",
+  "photo",
+  "appeal_reason",
+  "appeal_late",
+  "appeal_done",
   "failed",
 ];
 export const isComplaintError = (v: unknown): v is ComplaintError =>
@@ -119,4 +171,4 @@ export const isComplaintError = (v: unknown): v is ComplaintError =>
 
 /** The select used by both pages (RLS limits rows to what the caller may see). */
 export const COMPLAINT_SELECT =
-  "id, ref, category, description, status, outcome, resolution_note, created_at, parcels(awb, sellers(business_name)), dispute_notes(id, author_id, note, created_at)";
+  "id, ref, category, description, status, outcome, resolution_note, created_at, resolved_at, parcels(awb, sellers(business_name)), dispute_notes(id, author_id, note, created_at), dispute_appeals(status, note), dispute_compensations(amount_minor, status)";

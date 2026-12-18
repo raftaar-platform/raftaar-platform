@@ -80,7 +80,7 @@ begin
   assert failed, 'review only once';
 
   -- 5. admin resolves; the seller sees the outcome and can no longer add notes
-  perform public.resolve_dispute(d.id, 'SELLER_COMPENSATED', 'Damage confirmed; Rs 500 added to the next payout.');
+  perform public.resolve_dispute(d.id, 'SELLER_COMPENSATED', 'Damage confirmed; Rs 500 added to the next payout.', 50000);
   perform set_config('request.jwt.claims', json_build_object('sub', ok_u, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   assert (select status || '|' || outcome from public.disputes where id = d.id) = 'RESOLVED|SELLER_COMPENSATED', 'resolved';
   assert (select count(*) from public.dispute_notes where dispute_id = d.id) = 1, 'seller reads the notes';

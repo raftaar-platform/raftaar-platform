@@ -8,11 +8,17 @@ const UUID = /^[0-9a-f-]{36}$/;
 const back = (p: Record<string, string>): never =>
   redirect(`/admin/complaints?${new URLSearchParams(p).toString()}`);
 const failed = (m: string) =>
-  m.includes("ONLY")
-    ? "not_allowed"
-    : m.includes("NOT_OPEN") || m.includes("CLOSED")
-      ? "closed"
-      : "failed";
+  m.includes("AMOUNT_REQUIRED")
+    ? "amount"
+    : m.includes("AMOUNT_OVER_CAP")
+      ? "cap"
+      : m.includes("NO_AMOUNT")
+        ? "no_amount"
+        : m.includes("ONLY")
+          ? "not_allowed"
+          : m.includes("NOT_OPEN") || m.includes("CLOSED")
+            ? "closed"
+            : "failed";
 
 /** Take an open complaint into review (admin or finance with 2FA). */
 export async function takeComplaint(form: FormData): Promise<void> {
@@ -42,12 +48,53 @@ export async function resolveComplaint(form: FormData): Promise<void> {
   const note = String(form.get("note") ?? "").trim();
   if (!UUID.test(id) || !isOutcome(outcome)) back({ error: "failed" });
   if (note.length < 5 || note.length > 2000) back({ error: "reason" });
+  const amount = rupeesToMinor(form.get("amount"));
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("resolve_dispute", {
     p_dispute: id,
     p_outcome: outcome,
     p_note: note,
+    p_amount_minor: amount,
   });
   if (error) back({ error: failed(error.message) });
   back({ ok: "resolved" });
+}
+
+/** Whole rupees typed by staff to paisa, or null when empty. */
+function rupeesToMinor(v: FormDataEntryValue | null): number | null {
+  const s = String(v ?? "").replace(/[,\s]/g, "");
+  if (s === "") return null;
+  return /^[0-9]{1,9}$/.test(s) && Number(s) > 0 ? Number(s) * 100 : -1;
+}
+
+const packBack = (id: string, p: Record<string, string>): never =>
+  redirect(`/admin/complaints/${id}?${new URLSearchParams(p).toString()}`);
+
+/** Second person approves compensation above Rs 5,000 (maker-checker). */
+export async function approveCompensation(form: FormData): Promise<void> {
+  const id = String(form.get("dispute") ?? "");
+  const comp = String(form.get("comp") ?? "");
+  if (!UUID.test(id) || !UUID.test(comp)) back({ error: "failed" });
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("approve_compensation", { p_comp: comp });
+  if (error) packBack(id, { error: failed(error.message) });
+  packBack(id, data === "ok" || data === "posted" ? { ok: "approved" } : { error: String(data) });
+}
+
+/** Decide a seller's appeal; final. Someone other than the first resolver must decide. */
+export async function decideAppeal(form: FormData): Promise<void> {
+  const id = String(form.get("dispute") ?? "");
+  const outcome = String(form.get("outcome") ?? "");
+  const note = String(form.get("note") ?? "").trim();
+  if (!UUID.test(id) || !isOutcome(outcome)) back({ error: "failed" });
+  const amount = rupeesToMinor(form.get("amount"));
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("decide_appeal", {
+    p_dispute: id,
+    p_outcome: outcome,
+    p_note: note,
+    p_amount_minor: amount,
+  });
+  if (error) packBack(id, { error: failed(error.message) });
+  packBack(id, data === "ok" ? { ok: "appeal" } : { error: String(data) });
 }

@@ -18,6 +18,12 @@ const MESSAGES: Record<string, { tone: "success" | "danger"; text: string }> = {
   note: { tone: "success", text: "Reply sent to the seller." },
   resolved: { tone: "success", text: "Complaint closed; the seller can see the decision." },
   reason: { tone: "danger", text: "Write the decision for the seller (at least 5 characters)." },
+  amount: { tone: "danger", text: "Enter the compensation amount in whole rupees." },
+  cap: {
+    tone: "danger",
+    text: "Compensation cannot be more than the parcel's value (see the evidence pack).",
+  },
+  no_amount: { tone: "danger", text: "Only a compensated or partial outcome takes an amount." },
   closed: { tone: "danger", text: "This complaint is already closed." },
   not_allowed: { tone: "danger", text: "Only admin or finance (with 2FA) can do this." },
   failed: { tone: "danger", text: "Could not save. Refresh and try again." },
@@ -50,8 +56,21 @@ export default async function AdminComplaints({
       .order("resolved_at", { ascending: false })
       .limit(20),
   ]);
+  const { data: appeals } = await supabase
+    .from("dispute_appeals")
+    .select("dispute_id")
+    .eq("status", "OPEN");
+  const appealIds = (appeals ?? []).map((a: { dispute_id: string }) => a.dispute_id);
+  const appealed = appealIds.length
+    ? (await supabase.from("disputes").select(COMPLAINT_SELECT).in("id", appealIds)).data
+    : [];
   const meId = user?.id ?? "";
-  const list = [...parseComplaints(open.data, meId), ...parseComplaints(closed.data, meId)];
+  const seen = new Set<string>();
+  const list = [
+    ...parseComplaints(appealed, meId),
+    ...parseComplaints(open.data, meId),
+    ...parseComplaints(closed.data, meId),
+  ].filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)));
   const msg = MESSAGES[one(sp.ok) || one(sp.error)];
   const when = (iso: string) => shortDate(iso, "en");
 
@@ -67,7 +86,8 @@ export default async function AdminComplaints({
         </h1>
         <p className="rx-lead">
           While a complaint is open, that parcel&apos;s payout is held. Close with a decision the
-          seller can read; any compensation is paid by finance through the normal payout steps.
+          seller can read. Compensation is added to the seller&apos;s next payout; above Rs 5,000 a
+          second person approves it in the evidence pack. Sellers can appeal once within 7 days.
         </p>
         {msg ? <Banner tone={msg.tone}>{msg.text}</Banner> : null}
         {list.length === 0 ? <p className="rx-field__hint">No complaints.</p> : null}
@@ -85,6 +105,14 @@ export default async function AdminComplaints({
               ...(c.outcome ? { outcome: t.outcomes[c.outcome] } : {}),
             }}
           >
+            <p>
+              <Link href={`/admin/complaints/${c.id}`}>Evidence pack</Link>
+              {c.appeal?.status === "OPEN" ? (
+                <span className="rx-chip rx-chip--danger" style={{ marginInlineStart: 8 }}>
+                  Appeal waiting
+                </span>
+              ) : null}
+            </p>
             {isOpen(c.status) ? (
               <div className="rx-complaint__admin">
                 {c.status === "OPEN" ? (
@@ -132,6 +160,17 @@ export default async function AdminComplaints({
                           </option>
                         ))}
                       </select>
+                    </label>
+                    <label className="rx-field">
+                      <span className="rx-field__label">
+                        Compensation (whole rupees; for compensated or partial only)
+                      </span>
+                      <input
+                        name="amount"
+                        className="rx-input rx-ltr"
+                        dir="ltr"
+                        inputMode="numeric"
+                      />
                     </label>
                     <label className="rx-field">
                       <span className="rx-field__label">Decision for the seller</span>

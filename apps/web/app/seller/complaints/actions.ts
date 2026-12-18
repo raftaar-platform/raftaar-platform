@@ -2,12 +2,22 @@
 
 import { isValidAwb } from "@raftaar/domain";
 import { redirect } from "next/navigation";
-import { type ComplaintError, complaintErrorFrom, isCategory } from "../../../lib/complaints";
+import { pickedFile } from "../../../components/ui/PhotoPick";
+import {
+  appealErrorFrom,
+  type ComplaintError,
+  complaintErrorFrom,
+  isCategory,
+} from "../../../lib/complaints";
+import { imageType } from "../../../lib/rider";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/;
 
-function back(form: FormData, extra: { error?: ComplaintError; ok?: "opened" | "note" }): never {
+function back(
+  form: FormData,
+  extra: { error?: ComplaintError; ok?: "opened" | "note" | "appealed" },
+): never {
   const p = new URLSearchParams({ lang: form.get("lang") === "en" ? "en" : "ur" });
   if (extra.error) p.set("error", extra.error);
   if (extra.ok) p.set("ok", extra.ok);
@@ -44,7 +54,38 @@ export async function addComplaintNote(form: FormData): Promise<void> {
   if (!UUID.test(id)) back(form, { error: "failed" });
   if (note.length < 1 || note.length > 2000) back(form, { error: "note" });
   const supabase = await supabaseServer();
-  const { error } = await supabase.rpc("add_dispute_note", { p_dispute: id, p_note: note });
+  let path: string | null = null;
+  const photo = pickedFile(form, "evidence");
+  if (photo && photo.size > 0) {
+    if (photo.size > 5_000_000) back(form, { error: "photo" });
+    const bytes = new Uint8Array(await photo.arrayBuffer());
+    const type = imageType(bytes);
+    if (!type) back(form, { error: "photo" });
+    path = `${id}/${crypto.randomUUID()}.${type === "image/png" ? "png" : "jpg"}`;
+    const up = await supabase.storage
+      .from("dispute-evidence")
+      .upload(path, bytes, { contentType: type ?? "image/jpeg", upsert: false });
+    if (up.error) back(form, { error: "photo" });
+  }
+  const { error } = await supabase.rpc("add_dispute_note", {
+    p_dispute: id,
+    p_note: note,
+    p_evidence_path: path,
+  });
   if (error) back(form, { error: complaintErrorFrom(error.message) });
   back(form, { ok: "note" });
+}
+
+/** One appeal within 7 days of the decision (T-141, ADR 0027). */
+export async function appealComplaint(form: FormData): Promise<void> {
+  const id = String(form.get("dispute") ?? "");
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!UUID.test(id)) back(form, { error: "failed" });
+  if (reason.length < 10 || reason.length > 2000) back(form, { error: "appeal_reason" });
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("appeal_dispute", { p_dispute: id, p_reason: reason });
+  if (error) back(form, { error: complaintErrorFrom(error.message) });
+  const e = appealErrorFrom(data);
+  if (e) back(form, { error: e });
+  back(form, { ok: "appealed" });
 }
