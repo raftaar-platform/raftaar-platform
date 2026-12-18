@@ -11,6 +11,8 @@ begin
   select id into isb from public.cities where name = 'Islamabad';
   select id into v2 from public.pricing_rule_sets where country_code = 'PK' and version = 2;
   update public.pricing_rule_sets set status = 'RETIRED', retired_at = now() where country_code = 'PK' and status = 'ACTIVE';
+  delete from public.pricing_rates where rule_set_id in (select id from public.pricing_rule_sets where country_code = 'PK' and status = 'DRAFT' and id <> v2);
+  delete from public.pricing_rule_sets where country_code = 'PK' and status = 'DRAFT' and id <> v2;
 
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', a1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
