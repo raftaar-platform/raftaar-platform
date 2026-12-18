@@ -3450,3 +3450,16 @@ body:has(> .rx-footer) > .rx-footer {
   letter-spacing: 8px;
   color: #ec0702;
 }
+
+/* pricing draft editor (T-145) */
+.rx-rate-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.rx-rate-edit .rx-input {
+  width: auto;
+  min-width: 4.5em;
+  padding: 4px 6px;
+}

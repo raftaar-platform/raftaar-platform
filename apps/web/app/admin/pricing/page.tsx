@@ -17,7 +17,7 @@ export default async function PricingAdminPage() {
     supabase
       .from("pricing_rule_sets")
       .select(
-        "id, version, name, status, pricing_rates(tier, service, weight_from_g, weight_to_g, base_minor, per_extra_kg_minor, cod_fee_bps, cod_fee_min_minor)",
+        "id, version, name, status, note, source_rule_set_id, pricing_rates(id, tier, service, weight_from_g, weight_to_g, base_minor, per_extra_kg_minor, cod_fee_bps, cod_fee_min_minor)",
       )
       .eq("country_code", "PK")
       .order("version", { ascending: false }),
@@ -35,7 +35,10 @@ export default async function PricingAdminPage() {
       version: number;
       name: string;
       status: string;
+      note: string | null;
+      source_rule_set_id: string | null;
       pricing_rates: {
+        id: string;
         tier: string;
         service: string;
         weight_from_g: number;
@@ -51,6 +54,10 @@ export default async function PricingAdminPage() {
     version: s.version,
     name: s.name,
     status: s.status,
+    note: s.note,
+    sourceVersion:
+      ((sets ?? []) as { id: string; version: number }[]).find((x) => x.id === s.source_rule_set_id)
+        ?.version ?? null,
     rates: [...(s.pricing_rates ?? [])]
       .sort(
         (a, b) =>
@@ -59,6 +66,7 @@ export default async function PricingAdminPage() {
           a.weight_from_g - b.weight_from_g,
       )
       .map((r) => ({
+        id: r.id,
         tier: r.tier,
         service: r.service,
         from: r.weight_from_g,

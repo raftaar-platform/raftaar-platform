@@ -69,3 +69,96 @@ export async function addTaxRule(form: FormData): Promise<PricingResult> {
   revalidatePath("/admin/pricing");
   return { ok: true };
 }
+
+const MSG: Record<string, string> = {
+  ADMIN_ONLY: "Only an admin can change rates.",
+  DRAFT_EXISTS: "There is already a draft. Activate or delete it first.",
+  NAME: "Give the new list a name of 3-120 characters.",
+  NOT_FOUND: "Rate list not found.",
+  not_found: "Not found.",
+  not_draft: "Only a draft can be changed.",
+  in_use: "Parcels were booked with this list; it cannot be deleted.",
+  base: "Price must be a whole rupee amount up to Rs 100,000.",
+  extra: "Extra-kg price must be a whole rupee amount up to Rs 100,000.",
+  cod_bps: "COD fee must be 0-20%.",
+  cod_min: "COD minimum must be Rs 0-10,000.",
+};
+const message = (m: string) =>
+  MSG[Object.keys(MSG).find((k) => m.includes(k)) ?? ""] ?? "Could not save. Try again.";
+
+/** Copy a list into a new draft. Copying a retired list is how a rollback starts (T-145). */
+export async function cloneRuleSet(form: FormData): Promise<PricingResult> {
+  const id = String(form.get("source") ?? "");
+  if (!UUID.test(id)) return { ok: false, message: "Unknown rate list" };
+  const supabase = await supabaseServer();
+  await requireVerifiedStaff(supabase, "/admin/pricing");
+  const { error } = await supabase.rpc("clone_rule_set", {
+    p_source: id,
+    p_name: String(form.get("name") ?? "").trim(),
+    p_note: String(form.get("note") ?? "").trim() || null,
+  });
+  if (error) return { ok: false, message: message(error.message) };
+  revalidatePath("/admin/pricing");
+  return { ok: true };
+}
+
+const rupees = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "").replace(/[,\s]/g, "");
+  return /^\d{1,6}$/.test(s) ? Number(s) * 100 : -1;
+};
+
+/** Edit one row of a draft. Prices are typed in whole rupees; COD fee in percent. */
+export async function updateDraftRate(form: FormData): Promise<PricingResult> {
+  const id = String(form.get("rate") ?? "");
+  if (!UUID.test(id)) return { ok: false, message: "Unknown row" };
+  const pct = Number(String(form.get("cod_pct") ?? "").replace(",", "."));
+  const supabase = await supabaseServer();
+  await requireVerifiedStaff(supabase, "/admin/pricing");
+  const { data, error } = await supabase.rpc("update_draft_rate", {
+    p_rate: id,
+    p_base_minor: rupees(form.get("base")),
+    p_per_extra_kg_minor: rupees(form.get("per_kg")),
+    p_cod_fee_bps: Number.isFinite(pct) ? Math.round(pct * 100) : -1,
+    p_cod_fee_min_minor: rupees(form.get("cod_min")),
+  });
+  if (error) return { ok: false, message: message(error.message) };
+  if (data !== "ok") return { ok: false, message: message(String(data)) };
+  revalidatePath("/admin/pricing");
+  return { ok: true };
+}
+
+export async function deleteDraft(id: string): Promise<PricingResult> {
+  if (!UUID.test(id)) return { ok: false, message: "Unknown rate list" };
+  const supabase = await supabaseServer();
+  await requireVerifiedStaff(supabase, "/admin/pricing");
+  const { data, error } = await supabase.rpc("delete_draft_rule_set", { p_rule_set: id });
+  if (error) return { ok: false, message: message(error.message) };
+  if (data !== "ok") return { ok: false, message: message(String(data)) };
+  revalidatePath("/admin/pricing");
+  return { ok: true };
+}
+
+export interface PreviewRow {
+  readonly tier: string;
+  readonly service: string;
+  readonly weightG: number;
+  readonly priceMinor: number | null;
+  readonly liveMinor: number | null;
+}
+
+/** Sample prices of a list against the live list (before tax). */
+export async function previewRuleSet(id: string): Promise<PreviewRow[] | null> {
+  if (!UUID.test(id)) return null;
+  const supabase = await supabaseServer();
+  await requireVerifiedStaff(supabase, "/admin/pricing");
+  const { data, error } = await supabase.rpc("preview_rule_set", { p_rule_set: id });
+  if (error || !Array.isArray(data)) return null;
+  const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  return (data as Record<string, unknown>[]).map((r) => ({
+    tier: String(r.tier),
+    service: String(r.service),
+    weightG: Number(r.weight_g),
+    priceMinor: n(r.price_minor),
+    liveMinor: n(r.live_minor),
+  }));
+}
