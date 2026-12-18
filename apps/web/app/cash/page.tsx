@@ -67,6 +67,13 @@ export default async function CashPage({
           </Link>
         </p>
         <h1 className="rx-h2">{t.title}</h1>
+        {node ? (
+          <p>
+            <Link href={`/cash/report?lang=${lang}&node=${node.id}`}>
+              {lang === "ur" ? "دن کی کیش رپورٹ" : "Day cash report"}
+            </Link>
+          </p>
+        ) : null}
         {node && p ? (
           <>
             {nodes.length > 1 ? (
