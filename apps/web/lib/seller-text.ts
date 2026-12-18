@@ -1,6 +1,14 @@
 export const SELLER_TEXT = {
   en: {
-    nav: ["Overview", "Book a pickup", "Parcels", "COD and payouts", "Complaints", "Settings"],
+    nav: [
+      "Overview",
+      "Book a pickup",
+      "Rider now",
+      "Parcels",
+      "COD and payouts",
+      "Complaints",
+      "Settings",
+    ],
     help: "Need help? Your hub is open 9 am to 9 pm.",
     hello: "Assalam-o-Alaikum",
     book: "+ Book a pickup",
@@ -28,7 +36,15 @@ export const SELLER_TEXT = {
     lang: "اردو",
   },
   ur: {
-    nav: ["جائزہ", "پک اپ بک کریں", "پارسل", "COD اور ادائیگیاں", "شکایات", "سیٹنگز"],
+    nav: [
+      "جائزہ",
+      "پک اپ بک کریں",
+      "ابھی رائیڈر",
+      "پارسل",
+      "COD اور ادائیگیاں",
+      "شکایات",
+      "سیٹنگز",
+    ],
     help: "مدد چاہیے؟ آپ کا ہب صبح 9 سے رات 9 بجے تک کھلا ہے۔",
     hello: "السلام علیکم",
     book: "+ پک اپ بک کریں",

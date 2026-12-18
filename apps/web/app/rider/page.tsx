@@ -59,6 +59,11 @@ export default async function RiderPage({
         </div>
         <OutboxSync lang={lang} />
         <RiderWallet lang={lang} wallet={parseWallet(walletData)} />
+        <p>
+          <Link className="rx-btn rx-btn--secondary" href={`/rider/local?lang=${lang}`}>
+            {lang === "ur" ? "دکانوں کی فوری ڈیلیوری" : "Shop deliveries now"}
+          </Link>
+        </p>
         <RiderPickups lang={lang} pickups={parsePickups(pickupData)} />
         <RiderRun lang={lang} run={parseRun(data)} />
       </main>
