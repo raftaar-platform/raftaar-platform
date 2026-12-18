@@ -92,3 +92,9 @@ shows each payout with its proof and the seller gets an email.
 `/admin/wallets` (finance, admins, hub managers): riders near the cash limit. Hub manager asks for
 an unlock until midnight (up to Rs 40,000, twice in 7 days), another person approves. Finance can
 lock a rider at once; releasing needs two people.
+
+## Outlet day report and partner settlement screens (T-143 step 6)
+
+`/cash/report`: one day's cash at a hub or outlet, receipts checked against the books. `/admin/settlements`:
+partner commission owed, shortages to recover, monthly statements (maker, approver and payer are three
+different finance people). COD hand-over at a partner outlet now earns its Rs 20.

@@ -212,6 +212,9 @@ export default async function AdminHome({
           <Link href="/admin/wallets" className="rx-btn rx-btn--secondary">
             Rider wallets
           </Link>
+          <Link href="/admin/settlements" className="rx-btn rx-btn--secondary">
+            Partner settlement
+          </Link>
           <Link href="/admin/news" className="rx-btn rx-btn--secondary">
             Newsroom
           </Link>
