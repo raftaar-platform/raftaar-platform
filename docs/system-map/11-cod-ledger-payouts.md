@@ -86,3 +86,9 @@ a note. The same page lists late deposits, open shorts and nodes that did not cl
 06:00 PKT: drafts for every seller with money due. `/admin/payouts`: approve, then a second
 finance person pays with transaction ID, source account last 4 and slip photo. `/seller/payouts`
 shows each payout with its proof and the seller gets an email.
+
+## Rider wallet overrides (T-142, ADR 0028)
+
+`/admin/wallets` (finance, admins, hub managers): riders near the cash limit. Hub manager asks for
+an unlock until midnight (up to Rs 40,000, twice in 7 days), another person approves. Finance can
+lock a rider at once; releasing needs two people.
