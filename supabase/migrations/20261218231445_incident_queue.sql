@@ -163,9 +163,9 @@ begin
     raise exception 'ADMIN_ONLY' using errcode = 'insufficient_privilege';
   end if;
   return coalesce((
-    select jsonb_agg(jsonb_build_object('at', a.created_at, 'actor', coalesce(p.full_name, 'system'),
+    select jsonb_agg(jsonb_build_object('at', a.recorded_at, 'actor', coalesce(p.full_name, 'system'),
       'actor_email', p.email, 'action', a.action, 'entity_type', a.entity_type, 'entity_id', a.entity_id,
-      'old', a.old_value, 'new', a.new_value) order by a.created_at desc)
+      'old', a.old_value, 'new', a.new_value) order by a.recorded_at desc, a.id desc)
     from (
       select a0.* from public.audit_log a0
       left join public.profiles p0 on p0.id = a0.actor_id
@@ -173,9 +173,9 @@ begin
         and (p_entity_id is null or a0.entity_id = p_entity_id)
         and (p_action is null or a0.action ilike '%' || p_action || '%')
         and (p_actor_email is null or p0.email ilike p_actor_email)
-        and (p_from is null or a0.created_at >= (p_from::timestamp at time zone 'Asia/Karachi'))
-        and (p_to is null or a0.created_at < ((p_to + 1)::timestamp at time zone 'Asia/Karachi'))
-      order by a0.created_at desc
+        and (p_from is null or a0.recorded_at >= (p_from::timestamp at time zone 'Asia/Karachi'))
+        and (p_to is null or a0.recorded_at < ((p_to + 1)::timestamp at time zone 'Asia/Karachi'))
+      order by a0.recorded_at desc
       limit least(greatest(coalesce(p_limit, 100), 1), 500)
     ) a
     left join public.profiles p on p.id = a.actor_id), '[]'::jsonb);
