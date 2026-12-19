@@ -17,3 +17,4 @@ export * from "./network.js";
 export * from "./pricing-change.js";
 export * from "./incident.js";
 export * from "./kpi.js";
+export * from "./local-delivery.js";

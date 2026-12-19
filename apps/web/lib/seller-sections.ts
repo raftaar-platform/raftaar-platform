@@ -2,6 +2,7 @@
 export const SELLER_SECTIONS = [
   "",
   "book",
+  "local",
   "parcels",
   "payouts",
   "complaints",
@@ -21,6 +22,10 @@ export const SECTION_TEXT = {
     book: {
       title: "Book a pickup",
       body: "Online booking opens as soon as the Pakistan rate card is switched on. Until then, call or WhatsApp your hub and we book it for you.",
+    },
+    local: {
+      title: "Rider now",
+      body: "A rider comes to your shop and takes the parcel straight to your buyer in the same city.",
     },
     parcels: {
       title: "Parcels",
@@ -45,6 +50,10 @@ export const SECTION_TEXT = {
     book: {
       title: "پک اپ بک کریں",
       body: "پاکستان ریٹ کارڈ آن ہوتے ہی آن لائن بکنگ کھل جائے گی۔ تب تک اپنے ہب کو کال یا واٹس ایپ کریں، ہم آپ کی بکنگ کر دیں گے۔",
+    },
+    local: {
+      title: "ابھی رائیڈر",
+      body: "رائیڈر آپ کی دکان سے پارسل لے کر اسی شہر میں سیدھا خریدار تک پہنچاتا ہے۔",
     },
     parcels: {
       title: "پارسل",
