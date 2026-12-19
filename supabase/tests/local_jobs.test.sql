@@ -2,7 +2,7 @@
 do $$
 declare
   u_shop uuid := gen_random_uuid(); r_near uuid := gen_random_uuid(); r_far uuid := gen_random_uuid(); adm uuid := gen_random_uuid();
-  isb uuid; city uuid; s_id uuid; res jsonb; jid uuid; off uuid; code text; failed boolean; v text; n int;
+  isb uuid; city uuid; s_id uuid; res jsonb; jid uuid; off uuid; v_code text; failed boolean; v text; n int;
 begin
   select id, city_id into isb, city from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email) values (u_shop, 'lj1@example.test'), (r_near, 'lj2@example.test'), (r_far, 'lj3@example.test'), (adm, 'lj4@example.test');
@@ -37,8 +37,8 @@ begin
   res := public.request_local_delivery(s_id, city, 'Shop 3, F-10 Markaz', 33.700, 73.050, 'House 9, Street 4, F-11', 33.736, 73.050,
       'Ahmed', '+923001234500', 800, 0);
   jid := (res ->> 'id')::uuid;
-  code := res ->> 'handover_code';
-  assert code ~ '^[0-9]{4}$' and public.local_job_code(jid) = code, 'A: shop gets the code';
+  v_code := res ->> 'handover_code';
+  assert v_code ~ '^[0-9]{4}$' and public.local_job_code(jid) = v_code, 'A: shop gets the code';
 
   -- B. only the near rider got an offer; the rider cannot read the code
   execute 'reset role';
@@ -57,14 +57,11 @@ begin
   assert jsonb_array_length(public.rider_local_feed() -> 'offers') = 1, 'C: offer in feed';
   assert public.respond_local_offer(off, true) = 'ok', 'C: accepted';
   assert public.rider_local_feed() -> 'job' ->> 'id' = jid::text, 'C: job in hand';
-  assert public.local_job_delivered(jid, code, 33.736, 73.050) = 'not_picked_up', 'C: pick up first';
+  assert public.local_job_delivered(jid, v_code, 33.736, 73.050) = 'not_picked_up', 'C: pick up first';
   assert public.local_job_picked_up(jid) = 'ok', 'C: picked up';
-  assert public.local_job_delivered(jid, '0000', 33.736, 73.050) in ('wrong_code', 'ok') or code = '0000', 'C: code check';
-  if code <> '0000' then
-    assert public.local_job_delivered(jid, '0000', 33.736, 73.050) = 'wrong_code', 'C: wrong code';
-  end if;
-  assert public.local_job_delivered(jid, code, 33.700, 73.050) = 'too_far_from_drop', 'C: must be at the drop';
-  v := public.local_job_delivered(jid, code, 33.7361, 73.0501);
+  assert public.local_job_delivered(jid, case when v_code = '0000' then '1111' else '0000' end, 33.736, 73.050) = 'wrong_code', 'C: wrong code';
+  assert public.local_job_delivered(jid, v_code, 33.700, 73.050) = 'too_far_from_drop', 'C: must be at the drop';
+  v := public.local_job_delivered(jid, v_code, 33.7361, 73.0501);
   assert v = 'ok', 'C: delivered ' || v;
 
   execute 'reset role';
