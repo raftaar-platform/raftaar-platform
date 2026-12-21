@@ -7,6 +7,8 @@ declare
   s_a uuid; isb uuid; isb_city uuid; rwp_city uuid; v1 uuid; v2 uuid; empty_set uuid; p1 uuid;
   q jsonb; n int; failed boolean; st public.rule_set_status;
 begin
+  -- Tax rules are real data on the live database (T-173); this test sets its own (rolled back).
+  delete from public.tax_rules;
   select id, city_id into isb, isb_city from public.nodes where code = 'ISB-HUB-01';
   select id into rwp_city from public.cities where name = 'Rawalpindi';
   insert into auth.users (id, email)

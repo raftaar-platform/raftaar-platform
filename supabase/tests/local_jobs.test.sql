@@ -4,6 +4,8 @@ declare
   u_shop uuid := gen_random_uuid(); r_near uuid := gen_random_uuid(); r_far uuid := gen_random_uuid(); adm uuid := gen_random_uuid();
   isb uuid; city uuid; s_id uuid; res jsonb; jid uuid; off uuid; v_code text; failed boolean; v text; n int;
 begin
+  -- Tax rules are real data on the live database (T-173); this test sets its own (rolled back).
+  delete from public.tax_rules;
   select id, city_id into isb, city from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email) values (u_shop, 'lj1@example.test'), (r_near, 'lj2@example.test'), (r_far, 'lj3@example.test'), (adm, 'lj4@example.test');
   insert into public.profiles (id, full_name) values (u_shop, 'LJ Shop'), (r_near, 'LJ Near'), (r_far, 'LJ Far'), (adm, 'LJ Admin') on conflict (id) do nothing;
