@@ -8,6 +8,7 @@ import {
   lockManifest,
   type ManifestResult,
   newManifest,
+  setCarrier,
 } from "../../app/hub/manifests/actions";
 import { MANIFEST_TEXT } from "../../lib/manifests";
 
@@ -31,6 +32,14 @@ export interface ManifestRow {
   readonly crates: readonly { code: string; seal: string }[];
   /** Conductor who confirmed the handover (T-133), if any. */
   readonly conductor: string | null;
+  /** Carrier contract label (T-149), if set. */
+  readonly carrier?: string | null;
+}
+export interface ContractOption {
+  readonly id: string;
+  readonly label: string;
+  readonly corridor: string | null;
+  readonly perTrip: boolean;
 }
 
 export function ManifestDesk({
@@ -39,12 +48,14 @@ export function ManifestDesk({
   sealed,
   drafts,
   departed,
+  contracts = [],
 }: {
   readonly lang: "en" | "ur";
   readonly corridors: readonly Corridor[];
   readonly sealed: readonly SealedCrate[];
   readonly drafts: readonly ManifestRow[];
   readonly departed: readonly ManifestRow[];
+  readonly contracts?: readonly ContractOption[];
 }) {
   const t = MANIFEST_TEXT[lang];
   const [pending, start] = useTransition();
@@ -169,6 +180,53 @@ export function ManifestDesk({
                   <strong className="rx-ltr">{m.code}</strong> {m.route} ·{" "}
                   <span className="rx-ltr">{m.vehicle}</span> · {t.crates(m.crates.length)}
                 </p>
+                {(() => {
+                  const fit = contracts.filter((c) => !c.corridor || c.corridor === m.corridor);
+                  return fit.length ? (
+                    <form
+                      className="rx-crates__row"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.currentTarget);
+                        start(async () => {
+                          const err = await setCarrier(
+                            m.id,
+                            String(fd.get("contract") ?? ""),
+                            String(fd.get("trip") ?? ""),
+                          );
+                          setMsg(err ? { tone: "bad", text: err } : { tone: "ok", text: "✓" });
+                        });
+                      }}
+                    >
+                      <label className="rx-field">
+                        <span className="rx-field__label">
+                          {lang === "ur" ? "کیریئر معاہدہ" : "Carrier contract"}
+                        </span>
+                        <select className="rx-input rx-select" name="contract" defaultValue="">
+                          <option value="" disabled>
+                            {m.carrier ?? "—"}
+                          </option>
+                          {fit.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="rx-field">
+                        <span className="rx-field__label">
+                          {lang === "ur"
+                            ? "طے شدہ کرایہ (فی ٹرپ، روپے)"
+                            : "Agreed fare (per trip, Rs)"}
+                        </span>
+                        <input className="rx-input rx-ltr" name="trip" inputMode="numeric" />
+                      </label>
+                      <button type="submit" className="rx-btn rx-btn--secondary" disabled={pending}>
+                        {lang === "ur" ? "محفوظ" : "Save"}
+                      </button>
+                    </form>
+                  ) : null;
+                })()}
                 {m.crates.length ? (
                   <p className="rx-ltr">
                     {m.crates.map((c) => `${c.code} (${c.seal})`).join(", ")}

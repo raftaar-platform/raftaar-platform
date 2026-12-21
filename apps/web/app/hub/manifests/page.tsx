@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   type Corridor,
+  type ContractOption,
   ManifestDesk,
   type ManifestRow,
   type SealedCrate,
@@ -24,6 +25,7 @@ interface DbManifest {
   corridor_id: string;
   vehicle_number: string;
   driver_name: string | null;
+  carrier_contracts: { type: string; transport_operators: { name: string } | null } | null;
   manifest_crates: { crates: { code: string; seal_number: string | null } | null }[] | null;
   manifest_handovers:
     | { confirmed_at: string | null; conductor_name: string | null }
@@ -85,7 +87,7 @@ export default async function ManifestsPage({
       ? supabase
           .from("manifests")
           .select(
-            "id, code, status, corridor_id, vehicle_number, driver_name, manifest_crates(crates(code, seal_number)), manifest_handovers(confirmed_at, conductor_name)",
+            "id, code, status, corridor_id, vehicle_number, driver_name, trip_amount_minor, carrier_contracts(type, transport_operators(name)), manifest_crates(crates(code, seal_number)), manifest_handovers(confirmed_at, conductor_name)",
           )
           .in("corridor_id", ids)
           .in("status", ["DRAFT", "LOCKED"])
@@ -121,6 +123,9 @@ export default async function ManifestsPage({
       .map((x) => x.crates)
       .filter((c): c is { code: string; seal_number: string | null } => Boolean(c))
       .map((c) => ({ code: c.code, seal: c.seal_number ?? "" })),
+    carrier: m.carrier_contracts
+      ? `${m.carrier_contracts.transport_operators?.name ?? ""} · ${m.carrier_contracts.type}`
+      : null,
     conductor: (() => {
       const h = Array.isArray(m.manifest_handovers)
         ? m.manifest_handovers[0]
@@ -133,6 +138,29 @@ export default async function ManifestsPage({
     id: c.id,
     label: label.get(c.id) ?? c.id,
   }));
+  const { data: cons } = await supabase
+    .from("carrier_contracts")
+    .select(
+      "id, type, corridor_id, monthly_rent_minor, box_rate_minor, terms, transport_operators(name)",
+    )
+    .eq("status", "ACTIVE");
+  const contracts: ContractOption[] = (
+    (cons ?? []) as unknown as {
+      id: string;
+      type: string;
+      corridor_id: string | null;
+      box_rate_minor: number | null;
+      terms: string | null;
+      transport_operators: { name: string } | null;
+    }[]
+  )
+    .filter((c) => !c.corridor_id || ids.includes(c.corridor_id))
+    .map((c) => ({
+      id: c.id,
+      corridor: c.corridor_id,
+      perTrip: c.type === "PER_TRIP",
+      label: `${c.transport_operators?.name ?? "?"} · ${c.type === "PER_BOX" ? `Rs ${(c.box_rate_minor ?? 0) / 100}/crate` : c.type === "MONTHLY_HOLD" ? "monthly hold" : "per trip"}${c.terms ? ` · ${c.terms}` : ""}`,
+    }));
   const other = lang === "ur" ? "en" : "ur";
 
   return (
@@ -166,6 +194,7 @@ export default async function ManifestsPage({
           sealed={sealed}
           drafts={all.filter((m) => m.status === "DRAFT").map(toRow)}
           departed={all.filter((m) => m.status === "LOCKED").map(toRow)}
+          contracts={contracts}
         />
       </main>
       <SiteFooter />

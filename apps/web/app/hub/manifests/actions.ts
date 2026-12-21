@@ -68,3 +68,31 @@ export async function issueHandover(manifest: string): Promise<HandoverIssue> {
   revalidatePath("/hub/manifests");
   return { ok: true, token: o.token, code: o.code };
 }
+
+const CARRIER_RESULTS: Record<string, string> = {
+  locked: "This manifest has left already.",
+  contract_not_active: "This contract is not active.",
+  other_corridor: "This contract is for another route.",
+  trip_amount: "A per-trip contract needs the agreed amount; other contracts take none.",
+  not_found: "Not found.",
+};
+
+/** Tie a draft manifest to the carrier contract it travels under (T-149). Amount in whole rupees. */
+export async function setCarrier(
+  manifest: string,
+  contract: string,
+  tripRupees: string,
+): Promise<string | null> {
+  if (!UUID.test(manifest) || !UUID.test(contract)) return "Choose a contract.";
+  const s = tripRupees.replace(/[,\s]/g, "");
+  const amount = s === "" ? null : /^\d{1,7}$/.test(s) ? Number(s) * 100 : -1;
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("set_manifest_carrier", {
+    p_manifest: manifest,
+    p_contract: contract,
+    p_trip_amount_minor: amount,
+  });
+  if (error) return "Could not save. Try again.";
+  revalidatePath("/hub/manifests");
+  return data === "ok" ? null : (CARRIER_RESULTS[String(data)] ?? "Could not save. Try again.");
+}

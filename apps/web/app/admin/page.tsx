@@ -221,6 +221,9 @@ export default async function AdminHome({
           <Link href="/admin/kpis" className="rx-btn rx-btn--secondary">
             KPIs
           </Link>
+          <Link href="/admin/carriers" className="rx-btn rx-btn--secondary">
+            Carriers
+          </Link>
           <Link href="/admin/incidents" className="rx-btn rx-btn--secondary">
             Incidents
           </Link>

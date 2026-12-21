@@ -105,6 +105,9 @@ export async function saveOperator(form: FormData): Promise<void> {
       p_name: text(form.get("name")),
       p_phone: text(form.get("phone")) || null,
       p_active: form.get("active") === "on",
+      p_kind: ["bus_company", "truck_owner", "van_owner", "other"].includes(text(form.get("kind")))
+        ? text(form.get("kind"))
+        : "bus_company",
     },
     "#operators",
   );
