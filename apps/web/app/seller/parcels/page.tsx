@@ -43,11 +43,16 @@ export default async function ParcelsPage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  // Filter by the user's own sellers explicitly so the database uses the seller index
+  // instead of checking every parcel against the access policy (T-151 load test).
+  const { data: mine } = await supabase.from("sellers").select("id");
+  const sellerIds = (mine ?? []).map((r) => String(r.id));
   let query = supabase
     .from("parcels")
     .select(
       "id, awb, state, receiver_name, cod_amount_minor, created_at, cities:receiver_city_id(name)",
     )
+    .in("seller_id", sellerIds.length ? sellerIds : ["00000000-0000-0000-0000-000000000000"])
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE); // one extra row tells us there is a next page
   const states = FILTER_STATES[filter];
