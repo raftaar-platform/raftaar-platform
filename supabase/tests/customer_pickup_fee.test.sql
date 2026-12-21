@@ -8,6 +8,8 @@ declare
   isb uuid; mux uuid; isb_node uuid; mux_node uuid; rs uuid; r jsonb; x jsonb; v_awb text; v_awb2 text; failed boolean;
   d date := (private.pk_now())::date + 1;
 begin
+  -- Tax rules are real data on the live database (T-173); this test sets its own (rolled back).
+  delete from public.tax_rules;
   select id into isb from public.cities where name = 'Islamabad';
   select id into mux from public.cities where name = 'Multan';
   select id into isb_node from public.nodes where code = 'ISB-HUB-01';
