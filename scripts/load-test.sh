@@ -55,3 +55,15 @@ psql "$DB_URL" -v ON_ERROR_STOP=1 -qAt <<'SQL'
 select count(*) from private.slo_checks();
 select public.system_status() is not null;
 SQL
+
+# Query plan for the seller list, as seller 1 (evidence that the seller index is used).
+psql "$DB_URL" -qAt <<'SQL'
+begin;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-b000-000000000001","role":"authenticated","aal":"aal1"}', true) \g /dev/null
+set local role authenticated;
+explain (analyze, costs off, timing off, summary on)
+select p.id, p.awb from public.parcels p
+where p.seller_id = any (array(select id from public.sellers))
+order by p.created_at desc limit 26;
+rollback;
+SQL
