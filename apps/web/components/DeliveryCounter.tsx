@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { countUp, goalProgress } from "../lib/delivery-goal";
+import { countUp, FIRST_GOAL, goalProgress } from "../lib/delivery-goal";
 
-/** Live delivered-parcel counter with progress to the 1,000+ goal (T-167). */
+/** Live delivered-parcel counter since 22 Jan 2020 with progress to the next goal (T-167, T-173). */
 export function DeliveryCounter() {
   const [target, setTarget] = useState<number | null>(null);
   const [shown, setShown] = useState(0);
@@ -44,9 +44,9 @@ export function DeliveryCounter() {
       <div className="rx-container rx-counter__inner">
         <div>
           <p className="rx-counter__label">
-            Parcels delivered so far{" "}
+            Alhamdulillah: parcels delivered since 22 January 2020{" "}
             <span className="rx-urdu" lang="ur">
-              اب تک پہنچائے گئے پارسل
+              الحمدللہ، 22 جنوری 2020 سے اب تک پہنچائے گئے پارسل
             </span>
           </p>
           {target === 0 ? (
@@ -64,10 +64,12 @@ export function DeliveryCounter() {
         </div>
         <div className="rx-counter__goal">
           <p>
-            Our first goal: <strong>{g.goal.toLocaleString("en-PK")}+ deliveries</strong>
+            {g.goal > FIRST_GOAL ? "Our next goal" : "Our first goal"}:{" "}
+            <strong>{g.goal.toLocaleString("en-PK")}+ deliveries</strong>
           </p>
           <p className="rx-urdu" lang="ur" dir="rtl">
-            ہمارا پہلا ہدف: {g.goal.toLocaleString("en-PK")}+ ڈیلیوریز
+            {g.goal > FIRST_GOAL ? "ہمارا اگلا ہدف" : "ہمارا پہلا ہدف"}:{" "}
+            {g.goal.toLocaleString("en-PK")}+ ڈیلیوریز
           </p>
           <div
             className="rx-counter__bar"
