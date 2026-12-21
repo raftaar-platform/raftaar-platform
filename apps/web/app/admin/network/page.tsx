@@ -286,7 +286,10 @@ export default async function NetworkPage({
       .from("nodes")
       .select("id, code, type, name, city_id, parent_node_id, address, lat, lng, phone, active")
       .order("code"),
-    supabase.from("transport_operators").select("id, name, contact_phone, active, kind").order("name"),
+    supabase
+      .from("transport_operators")
+      .select("id, name, contact_phone, active, kind")
+      .order("name"),
     supabase
       .from("corridors")
       .select(
