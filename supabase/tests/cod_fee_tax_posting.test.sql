@@ -6,7 +6,7 @@ declare
   payable_acc uuid; tax_acc uuid; revenue_acc uuid; rev_before bigint;
 begin
   -- COD income tax withholding (T-175) is tested in cod_withholding.test.sql; this test checks the amounts without it (rolled back).
-  delete from public.withholding_rules;
+  update public.withholding_rules set effective_from = date '2000-01-01', effective_to = date '2000-01-02';
   execute 'set constraints all immediate';
   select id, city_id into isb, isb_city from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email)
