@@ -11,6 +11,9 @@ begin
   select id into isb from public.cities where name = 'Islamabad';
   select id into v2 from public.pricing_rule_sets where country_code = 'PK' and version = 2;
   update public.pricing_rule_sets set status = 'RETIRED', retired_at = now() where country_code = 'PK' and status = 'ACTIVE';
+  -- On the live database v2 is already active: put it back to a draft for this test (rolled back).
+  update public.pricing_rule_sets set status = 'DRAFT', approved_by = null, approved_at = null, effective_from = null, retired_at = null
+  where id = v2;
   delete from public.pricing_rates where rule_set_id in (select id from public.pricing_rule_sets where country_code = 'PK' and status = 'DRAFT' and id <> v2);
   delete from public.pricing_rule_sets where country_code = 'PK' and status = 'DRAFT' and id <> v2;
 

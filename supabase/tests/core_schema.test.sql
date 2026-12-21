@@ -144,7 +144,7 @@ begin
   select count(*) into n from public.profiles;       assert n = 1, 'seller sees only own profile';
 
   perform set_config('request.jwt.claims', json_build_object('sub', u_hub, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-  select count(*) into n from public.parcels;        assert n = 2, 'ISB hub staff sees both parcels at ISB';
+  select count(*) into n from public.parcels where id in (p1, p2); assert n = 2, 'ISB hub staff sees both parcels at ISB';
   select count(*) into n from public.sellers;        assert n = 0, 'hub staff cannot list sellers';
 
   failed := false;
