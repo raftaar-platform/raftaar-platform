@@ -73,6 +73,13 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       "Jobs and freelance work at Raftaar Express: riders, hub and outlet staff, office and support, shop partners.",
   },
   {
+    path: "/status",
+    priority: 0.3,
+    changeFrequency: "weekly",
+    description:
+      "Live system status of Raftaar Express: bookings, website, tracking updates, emails and seller payouts.",
+  },
+  {
     path: "/newsroom",
     priority: 0.7,
     changeFrequency: "weekly",

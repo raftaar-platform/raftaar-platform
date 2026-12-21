@@ -14,6 +14,26 @@ export function ErrorScreen({
   const stale = isStaleDeployError(error);
   const [reloading, setReloading] = useState(false);
 
+  // Report once to /admin/health (T-150); a stale deploy is expected, not a fault.
+  useEffect(() => {
+    if (stale) return;
+    try {
+      const digest = (error as Error & { digest?: string }).digest;
+      void fetch("/api/report-error", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          path: window.location.pathname,
+          message: String(error?.message ?? "").slice(0, 300),
+          digest: digest ?? null,
+        }),
+        keepalive: true,
+      }).catch(() => undefined);
+    } catch {
+      // never let reporting fail the screen
+    }
+  }, [error, stale]);
+
   useEffect(() => {
     if (!stale) return;
     let last: number | null = null;
