@@ -34,6 +34,7 @@ interface Node {
 interface Operator {
   id: string;
   name: string;
+  kind?: string;
   contact_phone: string | null;
   active: boolean;
 }
@@ -191,6 +192,12 @@ function OperatorForm({ o }: { readonly o?: Operator }) {
         defaultValue={s(o?.name)}
         required
       />
+      <select className="rx-input rx-select" name="kind" defaultValue={o?.kind ?? "bus_company"}>
+        <option value="bus_company">Bus company</option>
+        <option value="truck_owner">Truck owner</option>
+        <option value="van_owner">Van owner</option>
+        <option value="other">Other</option>
+      </select>
       <input
         className="rx-input rx-ltr"
         dir="ltr"
@@ -279,7 +286,10 @@ export default async function NetworkPage({
       .from("nodes")
       .select("id, code, type, name, city_id, parent_node_id, address, lat, lng, phone, active")
       .order("code"),
-    supabase.from("transport_operators").select("id, name, contact_phone, active").order("name"),
+    supabase
+      .from("transport_operators")
+      .select("id, name, contact_phone, active, kind")
+      .order("name"),
     supabase
       .from("corridors")
       .select(
