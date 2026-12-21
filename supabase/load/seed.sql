@@ -52,7 +52,7 @@ values ('00000000-0000-4000-c000-000000000001', 'hub_staff', (select id from pub
 set session_replication_role = replica;
 create table public.load_awbs (n int primary key, awb text not null);
 insert into public.load_awbs
-select i, 'REPK' || lpad(i::text, 9, '0') || private.luhn_check_digit(lpad(i::text, 9, '0'))
+select i, 'REZZ' || lpad(i::text, 9, '0') || private.luhn_check_digit(lpad(i::text, 9, '0'))
 from generate_series(1, :parcels) i;
 
 insert into public.parcels (awb, country_code, seller_id, booked_via, service, state, origin_node_id,
@@ -81,7 +81,7 @@ insert into public.parcel_events (parcel_id, event_type, from_state, to_state, n
 select p.id, 'transition', null, s.st, p.current_node_id, p.created_at + s.k * interval '6 hours', p.created_at + s.k * interval '6 hours'
 from public.parcels p
 cross join lateral (values (0, 'BOOKED'::public.parcel_state), (1, 'IN_HUB'), (2, 'IN_TRANSIT'), (3, p.state)) s(k, st)
-where p.awb like 'REPK%';
+where p.awb like 'REZZ%';
 
 insert into public.notifications (channel, recipient_email, template, locale, payload, dedupe_key, status, sent_at, created_at, send_after)
 select 'EMAIL', 'buyer' || n || '@example.test', 'parcel_booked', 'en', '{}', 'load:' || n, 'SENT', now(), now() - n * interval '30 seconds', now() - n * interval '30 seconds'
