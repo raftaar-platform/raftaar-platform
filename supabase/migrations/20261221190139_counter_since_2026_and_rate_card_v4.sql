@@ -22,3 +22,8 @@ begin
            to_jsonb(src) || jsonb_build_object('id', gen_random_uuid(), 'rule_set_id', rs, 'cod_fee_min_minor', 5000))).*
   from public.pricing_rates src where src.rule_set_id = v3;
 end $$;
+
+-- 3. Parcel numbers continue after the 1,026 earlier deliveries (founder, 22 Dec 2026):
+--    the next booking gets serial 1027 (REPK000001027 + check digit). Numbers already issued
+--    are kept, because their labels and delivery codes are already out.
+update private.awb_counters set last_serial = greatest(last_serial, 1026) where country_code = 'PK';
