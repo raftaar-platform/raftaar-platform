@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { countUp, FIRST_GOAL, goalProgress } from "../lib/delivery-goal";
 
-/** Live delivered-parcel counter since 22 Jan 2020 with progress to the next goal (T-167, T-173). */
+/** Live delivered-parcel counter since 22 Jan 2026 with progress to the next goal (T-167, T-173). */
 export function DeliveryCounter() {
   const [target, setTarget] = useState<number | null>(null);
   const [shown, setShown] = useState(0);
@@ -44,9 +44,9 @@ export function DeliveryCounter() {
       <div className="rx-container rx-counter__inner">
         <div>
           <p className="rx-counter__label">
-            Alhamdulillah: parcels delivered since 22 January 2020{" "}
+            Alhamdulillah: parcels delivered since 22 January 2026{" "}
             <span className="rx-urdu" lang="ur">
-              الحمدللہ، 22 جنوری 2020 سے اب تک پہنچائے گئے پارسل
+              الحمدللہ، 22 جنوری 2026 سے اب تک پہنچائے گئے پارسل
             </span>
           </p>
           {target === 0 ? (
