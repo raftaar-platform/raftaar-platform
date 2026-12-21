@@ -1,4 +1,4 @@
--- T-173: the public counter shows all Raftaar Express deliveries since 22 January 2020.
+-- T-173: the public counter shows all Raftaar Express deliveries since 22 January 2026.
 -- Founder, 21 Dec 2026: 1,026 deliveries made before this platform; new ones add on top.
 create table public.site_counters (
   key        text primary key check (key ~ '^[a-z_]{3,40}$'),
@@ -13,8 +13,8 @@ create policy site_counters_admin on public.site_counters for all to authenticat
 grant select, insert, update on public.site_counters to authenticated;
 
 insert into public.site_counters (key, value, since, note)
-values ('deliveries_before_platform', 1026, date '2020-01-22',
-        'Deliveries from 22 Jan 2020 until the platform went live (founder, 21 Dec 2026).');
+values ('deliveries_before_platform', 1026, date '2026-01-22',
+        'Deliveries from 22 Jan 2026 until the platform went live (founder, 21 Dec 2026).');
 
 create or replace function public.public_delivery_count()
 returns bigint language sql stable security definer set search_path = '' as $$
