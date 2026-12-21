@@ -29,6 +29,8 @@ jobs:
         run: |
           sudo apt-get install -y -qq postgresql-client >/dev/null
           time psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -q -f supabase/load/seed.sql
+      - name: Get pgbench
+        run: docker pull -q postgres:17
       - name: Run load test
         env:
           DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres

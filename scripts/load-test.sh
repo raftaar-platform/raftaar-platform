@@ -23,7 +23,7 @@ echo "Mixed run: ${RATE}/s for ${SECONDS_RUN}s, ${CLIENTS} clients"
 $PGBENCH -n -c "$CLIENTS" -j 2 -R "$RATE" -T "$SECONDS_RUN" -l --log-prefix="$OUT/pgbench_log" \
   "${ARGS[@]}" "$DB_URL" > "$OUT/summary.txt" 2> "$OUT/errors.txt" || true
 grep -E "number of (transactions|failed)|latency average|tps" "$OUT/summary.txt" || true
-if [ -s "$OUT/errors.txt" ]; then echo "pgbench errors:"; head -20 "$OUT/errors.txt"; fi
+if grep -qiE "error|abort" "$OUT/errors.txt"; then echo "pgbench errors:"; grep -iE "error|abort" "$OUT/errors.txt" | sort | uniq -c | sort -rn | head -10; fi
 
 python3 - "$OUT" "$BUDGET_MS" "${SCRIPTS[@]}" <<'PY'
 import glob, os, sys
