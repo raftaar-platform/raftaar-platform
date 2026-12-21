@@ -6,6 +6,8 @@ import { SUPABASE_URL, supabaseKey } from "./config";
 export async function supabaseServer() {
   const store = await cookies();
   return createServerClient(SUPABASE_URL, supabaseKey(), {
+    // No browser code reads the session, so its cookies are HttpOnly (ASVS 3.4.2, T-152).
+    cookieOptions: { httpOnly: true, secure: true, sameSite: "lax", path: "/" },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {
