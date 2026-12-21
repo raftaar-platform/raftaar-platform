@@ -9,11 +9,16 @@ begin
   insert into public.profiles (id, full_name) values (a1, 'Price A'), (a2, 'Price B'), (fin, 'Price F') on conflict (id) do nothing;
   insert into public.role_assignments (profile_id, role) values (a1, 'admin'), (a2, 'admin'), (fin, 'finance');
   select id into isb from public.cities where name = 'Islamabad';
-  select id into v2 from public.pricing_rule_sets where country_code = 'PK' and version = 2;
+  -- Work on a fresh draft copy of the v2 rates, so the test also runs on the live database
+  -- where v2 is already active (everything here is rolled back).
+  select id into rate from public.pricing_rule_sets where country_code = 'PK' and version = 2;
+  insert into public.pricing_rule_sets (country_code, version, name) values ('PK', 902, 'Test copy of v2') returning id into v2;
+  insert into public.pricing_rates
+  select (jsonb_populate_record(null::public.pricing_rates,
+           to_jsonb(r) || jsonb_build_object('id', gen_random_uuid(), 'rule_set_id', v2))).*
+  from public.pricing_rates r where r.rule_set_id = rate;
+  rate := null;
   update public.pricing_rule_sets set status = 'RETIRED', retired_at = now() where country_code = 'PK' and status = 'ACTIVE';
-  -- On the live database v2 is already active: put it back to a draft for this test (rolled back).
-  update public.pricing_rule_sets set status = 'DRAFT', approved_by = null, approved_at = null, effective_from = null, retired_at = null
-  where id = v2;
   delete from public.pricing_rates where rule_set_id in (select id from public.pricing_rule_sets where country_code = 'PK' and status = 'DRAFT' and id <> v2);
   delete from public.pricing_rule_sets where country_code = 'PK' and status = 'DRAFT' and id <> v2;
 
