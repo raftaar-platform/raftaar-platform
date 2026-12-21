@@ -15,8 +15,8 @@ begin
   insert into public.pricing_rule_sets (country_code, version, name) values ('PK', 902, 'Test copy of v2') returning id into v2;
   insert into public.pricing_rates
   select (jsonb_populate_record(null::public.pricing_rates,
-           to_jsonb(r) || jsonb_build_object('id', gen_random_uuid(), 'rule_set_id', v2))).*
-  from public.pricing_rates r where r.rule_set_id = rate;
+           to_jsonb(src_rate) || jsonb_build_object('id', gen_random_uuid(), 'rule_set_id', v2))).*
+  from public.pricing_rates src_rate where src_rate.rule_set_id = rate;
   rate := null;
   update public.pricing_rule_sets set status = 'RETIRED', retired_at = now() where country_code = 'PK' and status = 'ACTIVE';
   delete from public.pricing_rates where rule_set_id in (select id from public.pricing_rule_sets where country_code = 'PK' and status = 'DRAFT' and id <> v2);
