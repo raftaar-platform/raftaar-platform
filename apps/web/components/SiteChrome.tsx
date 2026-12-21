@@ -78,6 +78,7 @@ export function SiteFooter() {
           <Link href="/coverage">Cities</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/careers">Careers</Link>
+          <Link href="/status">Status</Link>
           <Link href="/newsroom">Newsroom</Link>
           <Link href="/join">Work with us</Link>
           <Link href="/investors">Investors</Link>

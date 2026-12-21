@@ -50,7 +50,20 @@ No secret is involved: the monitors only call public URLs.
 5. Write what happened in `incident-response.md` format; close the `site-down` issue with
    the cause.
 
-## Next slices of T-150 (not in this change)
+## Built-in checks and alerts (T-150 slice 2)
 
-- Error tracking (Sentry free plan) for the web app — needs an account and a DSN secret.
-- SLO alerts: time from booking email to send, sync lag, dead jobs > 0, payout queue by 06:00.
+| Piece          | Where                                                | What it does                                                                                                                                                                           |
+| -------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App error log  | `public.app_errors`, `/api/report-error`             | Error screens report path, a short masked message and the server ref (digest). Grouped and counted; no stack traces or personal data.                                                  |
+| Service checks | `private.slo_checks()`, cron `slo-watch` every 5 min | Oldest unsent email ≤ 15 min, failed emails ≤ 5 a day, oldest waiting job ≤ 15 min, no dead jobs in 24 h, phone sync lag ≤ 15 min, no late seller payouts, ≤ 5 new app errors an hour. |
+| Alerts         | `public.system_alerts`                               | One open alert per failing check; every admin is emailed when it opens and when it clears.                                                                                             |
+| Admin view     | `/admin/health`                                      | Checks, recent alerts, app errors, and **Send a test alert** (proves the email path; clears itself within 5 minutes).                                                                  |
+| Public status  | `/status`                                            | Up or slow per area, no numbers; linked in the footer.                                                                                                                                 |
+
+Thresholds live in `packages/domain/src/slo.ts` and the migration; change both together.
+
+## Still open in T-150
+
+- Optional external error tracker (e.g. Sentry free plan) for stack traces — needs an account
+  and a DSN secret; the built-in log covers the pilot.
+- Founder: the external uptime monitor above (Better Stack), pointed at `/api/health`.

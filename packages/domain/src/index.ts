@@ -19,3 +19,4 @@ export * from "./incident.js";
 export * from "./kpi.js";
 export * from "./local-delivery.js";
 export * from "./carrier-cost.js";
+export * from "./slo.js";
