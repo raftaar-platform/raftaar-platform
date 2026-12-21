@@ -1,0 +1,38 @@
+name: Load test
+
+# T-151: seed a throwaway local database with a year of data at 10x the pilot peak,
+# then run mixed traffic at 10x peak. Never touches production.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 22 * * 0" # weekly, Monday 03:17 PKT
+  pull_request:
+    paths: ["supabase/load/**", "scripts/load-test.sh", ".github/workflows/load-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.122.0
+      - name: Start local Supabase (applies all migrations)
+        run: supabase start
+      - name: Seed load data
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          time psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -q -f supabase/load/seed.sql
+      - name: Run load test
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: PGBENCH="docker run --rm --network host -v $PWD:$PWD -w $PWD postgres:17 pgbench" scripts/load-test.sh
+      - name: Stop
+        if: always()
+        run: supabase stop --no-backup

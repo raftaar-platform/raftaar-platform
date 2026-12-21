@@ -33,3 +33,4 @@ tools/progress-video/public/voice/
 .open-next/
 .wrangler/
 .dev.vars
+.load-out/
