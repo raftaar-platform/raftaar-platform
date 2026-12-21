@@ -11,6 +11,8 @@ declare
   payable_acc uuid; rider_acc uuid; node_acc uuid;
   pr public.payouts%rowtype;
 begin
+  -- COD income tax withholding (T-175) is tested in cod_withholding.test.sql; this test checks the amounts without it (rolled back).
+  delete from public.withholding_rules;
   insert into storage.objects (bucket_id, name) values ('payout-slips', 'slips/pay-1.jpg');
   execute 'set constraints all immediate';
   select id, city_id into isb, isb_city from public.nodes where code = 'ISB-HUB-01';
