@@ -95,16 +95,16 @@ empty production database. Fixed in T-151; green since.
 
 ## 5. Founder actions before the pilot
 
-| #   | Action                                                                                                                | Where                                                                      |
-| --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1   | Delete the old rate card v1 draft (v2 is live)                                                                        | https://raftaarexpress.pk/admin/pricing                                    |
-| 2   | Add provincial tax rules (none set): Punjab 16%, ICT 15% (one source says 16%, confirm), KP / Sindh / Balochistan 15% | https://raftaarexpress.pk/admin/pricing                                    |
-| 3   | Give two people the finance role (none today): payouts and compensation need maker and checker                        | https://raftaarexpress.pk/admin/staff                                      |
-| 4   | Confirm Supabase Auth: email code expiry ≤ 10 minutes, rate limits on                                                 | https://supabase.com/dashboard/project/uurgtecyndrotvfzczkv/auth/providers |
-| 5   | Confirm the pilot peak (~1,500 parcels a day) used for the load test                                                  | Reply in chat                                                              |
-| 6   | Confirm KPI targets (T+1 ≥ 95%, first attempt ≥ 85%, RTO ≤ 10%, cash variance ≤ 0.5%)                                 | `docs/kpi-definitions.md`                                                  |
-| 7   | Check on-demand local rates against Bykea / inDrive before switching them on                                          | https://raftaarexpress.pk/admin/pricing                                    |
-| 8   | Decide: COD on on-demand local jobs (now off) and intercity return transit (ADR 0023)                                 | Reply in chat                                                              |
+| #   | Action                                                                                                          | Where                                                                      |
+| --- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1   | ~~Delete the old rate card v1 draft~~ Founder: keep it as a draft (21 Dec)                                      | https://raftaarexpress.pk/admin/pricing                                    |
+| 2   | Provincial tax rules: entered at founder request (PR #178): Punjab 16%, ICT 15%, KP 15%; tax adviser to confirm | https://raftaarexpress.pk/admin/pricing                                    |
+| 3   | Give two people the finance role (none today): payouts and compensation need maker and checker                  | https://raftaarexpress.pk/admin/staff                                      |
+| 4   | Supabase Auth: email code expiry confirmed 10 minutes by the founder (21 Dec)                                   | https://supabase.com/dashboard/project/uurgtecyndrotvfzczkv/auth/providers |
+| 5   | Confirm the pilot peak (~1,500 parcels a day) used for the load test                                            | Reply in chat                                                              |
+| 6   | Confirm KPI targets (T+1 ≥ 95%, first attempt ≥ 85%, RTO ≤ 10%, cash variance ≤ 0.5%)                           | `docs/kpi-definitions.md`                                                  |
+| 7   | Check on-demand local rates against Bykea / inDrive before switching them on                                    | https://raftaarexpress.pk/admin/pricing                                    |
+| 8   | Decide: COD on on-demand local jobs (now off) and intercity return transit (ADR 0023)                           | Reply in chat                                                              |
 
 ## 6. Phase 3 (paid pilot) starts with
 
