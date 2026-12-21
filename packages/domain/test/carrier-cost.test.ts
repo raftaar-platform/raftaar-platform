@@ -21,6 +21,23 @@ describe("carrier contracts (T-149)", () => {
     expect(
       contractProblem({ type: "PER_TRIP", monthlyRentMinor: null, boxRateMinor: null }),
     ).toBeNull();
+    expect(contractProblem({ type: "MONTHLY_HOLD", monthlyRentMinor: 5, boxRateMinor: 1 })).toBe(
+      "extra_terms",
+    );
+    expect(contractProblem({ type: "PER_TRIP", monthlyRentMinor: 5, boxRateMinor: null })).toBe(
+      "extra_terms",
+    );
+    expect(contractProblem({ type: "PER_TRIP", monthlyRentMinor: null, boxRateMinor: 5 })).toBe(
+      "extra_terms",
+    );
+  });
+  it("guards empty months and missing rates", () => {
+    expect(proratedRentMinor(3000, 0, 31)).toBe(0);
+    expect(proratedRentMinor(3000, 5, 0)).toBe(0);
+    expect(proratedRentMinor(3100, 40, 31)).toBe(3100);
+    expect(tripCostMinor("PER_BOX", 2, null, null)).toBe(0);
+    expect(tripCostMinor("PER_TRIP", 2, null, null)).toBe(0);
+    expect(tripCostMinor("MONTHLY_HOLD", 2, 5, 5)).toBe(0);
   });
   it("pro-rates monthly rent", () => {
     expect(proratedRentMinor(3_000_000, 31, 31)).toBe(3_000_000);
