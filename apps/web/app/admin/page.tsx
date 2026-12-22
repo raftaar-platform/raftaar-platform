@@ -227,6 +227,9 @@ export default async function AdminHome({
           <Link href="/admin/health" className="rx-btn rx-btn--secondary">
             System health
           </Link>
+          <Link href="/admin/withholding" className="rx-btn rx-btn--secondary">
+            Tax withheld
+          </Link>
           <Link href="/admin/incidents" className="rx-btn rx-btn--secondary">
             Incidents
           </Link>

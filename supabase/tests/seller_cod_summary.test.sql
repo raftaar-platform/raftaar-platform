@@ -7,6 +7,8 @@ declare
   s_id uuid; isb uuid; isb_city uuid; p1 uuid; p2 uuid; p3 uuid; p4 uuid;
   po public.payouts%rowtype; n int; payable_acc uuid; owed bigint; j jsonb; u_other uuid := gen_random_uuid();
 begin
+  -- COD income tax withholding (T-175) is tested in cod_withholding.test.sql; this test checks the amounts without it (rolled back).
+  update public.withholding_rules set effective_from = date '2000-01-01', effective_to = date '2000-01-02';
   execute 'set constraints all immediate';
   select id, city_id into isb, isb_city from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email)

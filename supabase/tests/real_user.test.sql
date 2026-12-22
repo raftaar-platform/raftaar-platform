@@ -7,6 +7,8 @@ declare
   hub_u uuid := gen_random_uuid(); rider_u uuid := gen_random_uuid(); rider2 uuid := gen_random_uuid(); agent uuid := gen_random_uuid();
   isb uuid; rs uuid; s_ok uuid; isb_node uuid; r jsonb; j jsonb; awb1 text; awb2 text; awb3 text; pid uuid; x jsonb; failed boolean;
 begin
+  -- COD income tax withholding (T-175) is tested in cod_withholding.test.sql; this test checks the amounts without it (rolled back).
+  update public.withholding_rules set effective_from = date '2000-01-01', effective_to = date '2000-01-02';
   select id into isb from public.cities where name = 'Islamabad';
   select id into isb_node from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email) select u, 'rq' || i || '@example.test' from unnest(array[a1, a2, ok_u, hub_u, rider_u, rider2, agent]) with ordinality t(u, i);
