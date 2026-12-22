@@ -16,6 +16,9 @@ export interface OnboardingState {
   readonly cnicLast4: string | null;
   readonly docs: { readonly cnic_front: boolean; readonly cnic_back: boolean };
   readonly payout: { readonly method: string; readonly last4: string } | null;
+  /** FBR registration (T-177): NTN and sales tax registration number. */
+  readonly ntn: string;
+  readonly strn: string;
   readonly cities: readonly { readonly id: string; readonly name: string }[];
 }
 
@@ -23,12 +26,13 @@ export interface OnboardingState {
 export const localPhone = (e164: string | null | undefined): string =>
   e164?.startsWith("+92") ? `0${e164.slice(3)}` : (e164 ?? "");
 
-/** Which steps are done, in order: profile, CNIC (number and both photos), payout. */
-export function stepsDone(s: OnboardingState): readonly [boolean, boolean, boolean] {
+/** Which steps are done, in order: profile, CNIC (number and both photos), payout, tax registration. */
+export function stepsDone(s: OnboardingState): readonly [boolean, boolean, boolean, boolean] {
   return [
     Boolean(s.sellerId && s.pickupAddress && s.phone && s.cityId),
     Boolean(s.cnicLast4 && s.docs.cnic_front && s.docs.cnic_back),
     Boolean(s.payout),
+    Boolean(s.ntn && s.strn),
   ];
 }
 
@@ -64,7 +68,7 @@ export async function loadOnboarding(supabase: SupabaseClient): Promise<Onboardi
       ? supabase
           .from("sellers")
           .select(
-            "application_ref, business_name, pickup_city_id, pickup_address, phone, kyc_status, kyc_note",
+            "application_ref, business_name, pickup_city_id, pickup_address, phone, kyc_status, kyc_note, ntn, strn",
           )
           .eq("id", sellerId)
           .maybeSingle()
@@ -98,6 +102,8 @@ export async function loadOnboarding(supabase: SupabaseClient): Promise<Onboardi
     phone: string | null;
     kyc_status: KycStatus;
     kyc_note: string | null;
+    ntn: string | null;
+    strn: string | null;
   } | null;
   const p = payout.data as { method: string; account_last4: string } | null;
   return {
@@ -112,6 +118,8 @@ export async function loadOnboarding(supabase: SupabaseClient): Promise<Onboardi
     cnicLast4: (cnic.data as { number_last4: string } | null)?.number_last4 ?? null,
     docs: { cnic_front: kinds.has("cnic_front"), cnic_back: kinds.has("cnic_back") },
     payout: p ? { method: p.method, last4: p.account_last4 } : null,
+    ntn: s?.ntn ?? "",
+    strn: s?.strn ?? "",
     cities: (cities.data ?? []) as { id: string; name: string }[],
   };
 }

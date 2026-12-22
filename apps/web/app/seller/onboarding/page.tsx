@@ -10,7 +10,14 @@ import { whatsapp } from "../../../lib/contact";
 import { canEdit, loadOnboarding, stepsDone } from "../../../lib/onboarding-data";
 import { isOnboardingError, ONBOARDING_TEXT } from "../../../lib/onboarding-text";
 import { supabaseServer } from "../../../lib/supabase/server";
-import { saveCnic, saveProfile, savePayout, submitForReview, uploadDocument } from "./actions";
+import {
+  saveCnic,
+  saveProfile,
+  savePayout,
+  saveTaxIds,
+  submitForReview,
+  uploadDocument,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Open your seller account", robots: { index: false } };
 
@@ -67,7 +74,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
   const err = one(sp.error);
   const ok = one(sp.ok);
   const s = await loadOnboarding(supabase);
-  const [p1, p2, p3] = stepsDone(s);
+  const [p1, p2, p3, p4] = stepsDone(s);
   const editable = canEdit(s);
   const locked = !editable;
   const hidden = <input type="hidden" name="lang" value={lang} />;
@@ -275,8 +282,45 @@ export default async function OnboardingPage({ searchParams }: Props) {
             </form>
           </Step>
 
+          <Step n={4} title={t.tax.title} done={p4} doneLabel={t.done} stepLabel={t.step}>
+            <p className="rx-field__hint">{t.tax.body}</p>
+            <form action={saveTaxIds} className="rx-kyc__form">
+              {hidden}
+              <fieldset disabled={locked}>
+                <Field id="ntn" label={t.tax.ntn} hint={t.tax.ntnHint}>
+                  <input
+                    id="ntn"
+                    name="ntn"
+                    className="rx-input rx-ltr"
+                    inputMode="numeric"
+                    defaultValue={s.ntn}
+                    required
+                  />
+                </Field>
+                <Field id="strn" label={t.tax.strn} hint={t.tax.strnHint}>
+                  <input
+                    id="strn"
+                    name="strn"
+                    className="rx-input rx-ltr"
+                    inputMode="numeric"
+                    defaultValue={s.strn}
+                    required
+                  />
+                </Field>
+                <button type="submit" className="rx-btn rx-btn--primary">
+                  {t.tax.save}
+                </button>
+              </fieldset>
+            </form>
+            <p>
+              <a href="https://iris.fbr.gov.pk/" target="_blank" rel="noreferrer">
+                {t.tax.register}
+              </a>
+            </p>
+          </Step>
+
           <Step
-            n={4}
+            n={5}
             title={t.submit.title}
             done={s.kycStatus === "submitted" || s.kycStatus === "approved"}
             doneLabel={t.done}
@@ -288,7 +332,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
               <button
                 type="submit"
                 className="rx-btn rx-btn--brand rx-btn--lg"
-                disabled={!editable || !p1 || !p2 || !p3}
+                disabled={!editable || !p1 || !p2 || !p3 || !p4}
               >
                 {t.submit.button}
               </button>
