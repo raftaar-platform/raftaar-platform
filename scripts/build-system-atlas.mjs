@@ -1,3 +1,5 @@
+/* eslint-env node */
+/* global process, console */
 #!/usr/bin/env node
 // Builds the System Atlas: one interactive HTML page from docs/system-map/*.md.
 // Every feature page, its Mermaid flow, and a 9-dimension matrix (who, status, screens,
@@ -262,4 +264,4 @@ route();
 `;
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
-console.log(`System atlas: ${features.length} features -> ${out}`);
+console.warn(`System atlas: ${features.length} features -> ${out}`);
