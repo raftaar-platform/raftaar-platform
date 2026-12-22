@@ -100,8 +100,8 @@ begin
                  and x ->> 'kind' = 'income_tax' and x ->> 'ntn' = '1234567-8'), 'D: 2% income tax row with NTN';
 
   -- E. deposit with FBR: one finance person records, another approves; the payable comes down
-  assert public.record_wht_deposit('income_tax', current_date - 1, current_date, 'CPR-1', 999999999, current_date) = 'more_than_withheld', 'E: cannot deposit more than withheld';
-  assert public.record_wht_deposit('income_tax', current_date, current_date - 1, 'CPR-1', 1000, current_date) = 'dates', 'E: dates';
+  assert public.record_wht_deposit('income_tax', current_date - 1, current_date, 'CPR-0001', 999999999, current_date) = 'more_than_withheld', 'E: cannot deposit more than withheld';
+  assert public.record_wht_deposit('income_tax', current_date, current_date - 1, 'CPR-0001', 1000, current_date) = 'dates', 'E: dates';
   assert public.record_wht_deposit('income_tax', current_date - 1, current_date, 'x', 1000, current_date) = 'cpr', 'E: CPR shape';
   assert public.record_wht_deposit('income_tax', current_date - 1, current_date, 'IT-2026-000123', 11000, current_date) = 'ok', 'E: recorded';
   assert public.record_wht_deposit('income_tax', current_date - 1, current_date, 'IT-2026-000123', 1000, current_date) = 'duplicate', 'E: one CPR once';
