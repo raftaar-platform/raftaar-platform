@@ -70,7 +70,7 @@ begin
         when q.kyc_status = 'changes_requested' then 'changes_requested'
         when q.seller_id is not null then 'profile'
         when q.profile_id is not null then 'signed_up'
-        else 'invited' end) order by q.invited_at), '[]'::jsonb)
+        else 'invited' end) order by q.invited_at)
     from (
       select ps.id, ps.email, ps.business_name, ps.contact_phone, c.name as city, ps.notes, ps.invited_at,
              pr.id as profile_id, s.id as seller_id, s.seller_no, s.status, s.kyc_status::text as kyc_status,
@@ -83,7 +83,7 @@ begin
         select s.* from public.role_assignments ra join public.sellers s on s.id = ra.seller_id
         where ra.profile_id = pr.id and ra.role = 'seller_owner' and ra.revoked_at is null
         order by s.created_at limit 1) s on true
-      where ps.removed_at is null) q);
+      where ps.removed_at is null) q), '[]'::jsonb);
 end $$;
 
 revoke all on function public.add_pilot_seller(text, text, text, uuid, text), public.remove_pilot_seller(uuid), public.pilot_funnel() from public, anon;
