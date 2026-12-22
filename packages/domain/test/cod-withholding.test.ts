@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { codWithholdingMinor, isValidNtn, withholdingRateBps } from "../src/cod-withholding.js";
+import {
+  codWithholdingMinor,
+  isValidNtn,
+  whtDepositProblem,
+  withholdingRateBps,
+} from "../src/cod-withholding.js";
 
 const INCOME_TAX = { atlRateBps: 200, nonAtlRateBps: 400 };
 
@@ -32,5 +37,25 @@ describe("COD withholding (T-175)", () => {
     expect(isValidNtn("1234567-8")).toBe(true);
     expect(isValidNtn("3520212345671")).toBe(true);
     expect(isValidNtn("12345")).toBe(false);
+  });
+});
+
+describe("deposits of withheld tax (T-176)", () => {
+  const base = {
+    amountMinor: 11000,
+    outstandingMinor: 19000,
+    cpr: "IT-2026-000123",
+    recordedBy: "a",
+  };
+  it("accepts a valid deposit approved by someone else", () => {
+    expect(whtDepositProblem(base)).toBeNull();
+    expect(whtDepositProblem({ ...base, approver: "b" })).toBeNull();
+  });
+  it("refuses bad amounts, CPRs, over-deposits and self-approval", () => {
+    expect(whtDepositProblem({ ...base, amountMinor: 0 })).toBe("amount");
+    expect(whtDepositProblem({ ...base, amountMinor: 1.5 })).toBe("amount");
+    expect(whtDepositProblem({ ...base, cpr: "x" })).toBe("cpr");
+    expect(whtDepositProblem({ ...base, amountMinor: 20000 })).toBe("more_than_withheld");
+    expect(whtDepositProblem({ ...base, approver: "a" })).toBe("same_person");
   });
 });
