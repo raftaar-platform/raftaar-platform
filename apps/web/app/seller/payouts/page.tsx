@@ -63,6 +63,11 @@ export default async function PayoutsPage({
             <p className="rx-lead">{t.lead}</p>
             <CodPayouts data={parseCodSummary(data)} lang={lang} />
             <SellerPayoutList lang={lang} payouts={payouts} slipUrls={slipUrls} />
+            <p style={{ marginTop: 16 }}>
+              <Link href="/seller/tax-certificate">
+                {lang === "ur" ? "ٹیکس کٹوتی کا سرٹیفکیٹ" : "Tax deduction certificate"}
+              </Link>
+            </p>
           </div>
         </div>
       </main>
