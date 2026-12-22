@@ -5,7 +5,7 @@
 export const SITE_URL = "https://raftaarexpress.pk";
 
 /** Last time public page content changed; bump when the copy changes (sitemap lastmod). */
-export const SITE_UPDATED = "2026-12-14";
+export const SITE_UPDATED = "2026-12-23";
 
 export interface PublicPage {
   readonly path: string;
@@ -113,6 +113,27 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     changeFrequency: "monthly",
     description:
       "Run a Raftaar Express hub in your city: sort parcels, manage riders and grow with a Pakistani courier network.",
+  },
+  {
+    path: "/our-story",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Why Raftaar Express started: a seller's late parcels, field research with couriers and sellers, the first parcels on 22 January 2026, and work for every home.",
+  },
+  {
+    path: "/guides",
+    priority: 0.8,
+    changeFrequency: "weekly",
+    description:
+      "Guides for online sellers, buyers and riders in Pakistan: tax deducted from COD, reducing returns, the delivery code, packing, bulk booking and rider work.",
+  },
+  {
+    path: "/press",
+    priority: 0.5,
+    changeFrequency: "monthly",
+    description:
+      "Raftaar Express press kit: quick facts, company description, logo download, media contact and a ready link or badge for your website.",
   },
   {
     path: "/investors",

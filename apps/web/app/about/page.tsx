@@ -59,6 +59,9 @@ export default function AboutPage() {
         <Link className="rx-btn rx-btn--primary" href="/coverage">
           Where we are
         </Link>
+        <Link className="rx-btn rx-btn--ghost" href="/our-story">
+          Our story
+        </Link>
         <Link className="rx-btn rx-btn--ghost" href="/investors">
           Team and investors
         </Link>

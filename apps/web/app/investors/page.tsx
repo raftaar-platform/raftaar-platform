@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SocialLinks } from "../../components/SocialLinks";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { CONTACT, TEAM, initials, mailto, whatsapp } from "../../lib/contact";
+import { DELIVERIES_BEFORE_PLATFORM, FOUNDED, TRANSPORT_PARTNERS } from "../../lib/story";
 
 export const metadata: Metadata = pageMeta("/investors", "Investors and partners");
 
@@ -74,17 +75,65 @@ const PHASES = [
   [
     "Phase 1",
     "Sellers, riders and counters",
-    "In progress",
-    "Booking, pickups, rider app and counters.",
+    "Complete",
+    "Seller accounts, single and bulk booking, pickups, rider app with delivery code, counters and cash desk.",
   ],
   [
     "Phase 2",
     "Hubs, linehaul and money",
-    "Next",
-    "City hubs, sealed crates between cities, payouts.",
+    "Complete",
+    "City hubs, sealed crates on intercity buses, carrier payments, seller payouts and tax withheld on COD.",
   ],
-  ["Phase 3", "Paid pilot", "Planned", "The first paying sellers in the pilot cities."],
-  ["Phase 4", "Scale", "Planned", "More cities and new delivery models."],
+  [
+    "Phase 3",
+    "Paid pilot",
+    "In progress",
+    "Staff trained, first pilot sellers onboarding, go-live between Islamabad and Rawalpindi, daily KPI review.",
+  ],
+  [
+    "Phase 4",
+    "Scale",
+    "Planned",
+    "More cities, city warehouses for sellers and new delivery models.",
+  ],
+] as const;
+
+/** Market context, with sources (checked Dec 2026). */
+const MARKET = [
+  {
+    figure: "$7.7bn",
+    text: "Pakistan's e-commerce volume in 2024, of which retail e-commerce was $5.4bn.",
+    source: "PCMI, via Profit (Pakistan Today), Mar 2025",
+    href: "https://profit.pakistantoday.com.pk/2025/03/29/pakistans-e-commerce-sector-hits-7-7bn-in-2024-smes-face-challenges-in-tapping-global-market-report/",
+  },
+  {
+    figure: "75%",
+    text: "of Pakistani online shoppers prefer cash on delivery, so every order needs a courier that handles cash honestly.",
+    source: "PCMI, via Business Recorder, Mar 2025",
+    href: "https://www.brecorder.com/news/40356129",
+  },
+  {
+    figure: "$2.95bn",
+    text: "Pakistan courier, express and parcel market in 2025, forecast at $3.74bn by 2031; business-to-consumer parcels are about half.",
+    source: "Mordor Intelligence",
+    href: "https://www.mordorintelligence.com/industry-reports/pakistan-courier-express-and-parcel-cep-market",
+  },
+] as const;
+
+const MODEL = [
+  [
+    "Delivery fee",
+    "Per parcel by distance and weight, all charges included; same city from Rs 157 for 0.5 kg.",
+  ],
+  ["COD service fee", "A small fee on cash collected for the seller, with a published minimum."],
+  [
+    "Business accounts",
+    "Scheduled pickups, bulk booking and one monthly statement for regular shippers.",
+  ],
+  [
+    "Next: fulfilment",
+    "City warehouses where sellers keep stock, packed in their brand and delivered within hours.",
+  ],
 ] as const;
 
 const STEPS = [
@@ -128,7 +177,7 @@ export default function InvestorsPage() {
           <div className="rx-container">
             <span className="rx-tag rx-tag--brand">Investors and partners</span>
             <h1 className="rx-h1" style={{ maxWidth: 820 }}>
-              Build Pakistan&apos;s most trusted parcel network with us
+              A delivery network built from a seller&apos;s own problem
             </h1>
             <p className="rx-lead" style={{ maxWidth: 720 }}>
               Raftaar Express is a courier made for online sellers and the people they ship to:
@@ -137,6 +186,97 @@ export default function InvestorsPage() {
               it goes live.
             </p>
             <ContactButtons subject="Raftaar Express partnership" />
+          </div>
+        </section>
+
+        <section className="rx-section">
+          <div className="rx-container">
+            <div className="rx-inv-grid rx-inv-grid--4">
+              <div className="rx-inv-built">
+                <strong>{FOUNDED}</strong>
+                <span>Operating since</span>
+              </div>
+              <div className="rx-inv-built">
+                <strong>{DELIVERIES_BEFORE_PLATFORM.toLocaleString("en-PK")}+</strong>
+                <span>Deliveries before our own platform went live</span>
+              </div>
+              <div className="rx-inv-built">
+                <strong>Islamabad ↔ Rawalpindi</strong>
+                <span>First pilot corridor, then city by city</span>
+              </div>
+              <div className="rx-inv-built">
+                <strong>Founder-operated</strong>
+                <span>Run by the founder from the first parcel</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-section rx-inv-band">
+          <div className="rx-container">
+            <h2 className="rx-h2">Why Raftaar Express exists</h2>
+            <p className="rx-lead" style={{ maxWidth: 820 }}>
+              Our founder ran an online business and saw parcels paid for in advance arrive late,
+              refunds never returned and sellers left without answers. Before building, we consulted
+              people who run courier operations, met sellers, riders and transporters in the field
+              and surveyed online sellers. Raftaar Express is the answer to what they told us: not
+              one more courier, but a problem solver for sellers, and honest work for riders on a
+              motorcycle, a bicycle, public transport or on foot.
+            </p>
+            <Link href="/our-story" className="rx-inv-link">
+              Read the full story →
+            </Link>
+          </div>
+        </section>
+
+        <section className="rx-section">
+          <div className="rx-container">
+            <h2 className="rx-h2">The market</h2>
+            <div className="rx-inv-grid">
+              {MARKET.map((m) => (
+                <article key={m.figure} className="rx-card rx-inv-card">
+                  <h3 className="rx-h2" style={{ margin: 0 }}>
+                    {m.figure}
+                  </h3>
+                  <p>{m.text}</p>
+                  <a
+                    href={m.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rx-field__hint"
+                  >
+                    Source: {m.source}
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-section rx-inv-band">
+          <div className="rx-container">
+            <h2 className="rx-h2">Business model</h2>
+            <div className="rx-inv-grid rx-inv-grid--4">
+              {MODEL.map(([title, body]) => (
+                <div key={title} className="rx-inv-built">
+                  <strong>{title}</strong>
+                  <span>{body}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="rx-section">
+          <div className="rx-container">
+            <h2 className="rx-h2">Transport partners we have worked with</h2>
+            <ul className="rx-pills" style={{ gap: 12, listStyle: "none", padding: 0 }}>
+              {TRANSPORT_PARTNERS.map((p) => (
+                <li key={p} className="rx-chip rx-chip--neutral">
+                  {p}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

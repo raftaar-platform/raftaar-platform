@@ -1,4 +1,5 @@
 import { CONTACT } from "../../lib/contact";
+import { GUIDES } from "../../lib/guides";
 import { SERVED_CITIES } from "../../lib/seo";
 import { PUBLIC_PAGES, SITE_URL } from "../../lib/site-map";
 
@@ -17,12 +18,17 @@ export function GET(): Response {
     "Launch: Islamabad and Rawalpindi hub by end of January 2027; Sadiqabad from mid-February 2027.",
     `Network being built in: ${SERVED_CITIES.join(", ")}.`,
     `Contact: ${CONTACT.email}${CONTACT.phone ? `, ${CONTACT.phoneDisplay} (call or WhatsApp)` : ""}.`,
+    "Founded: 22 January 2026 by Muhammad Yousuf Umar (Founder & Chairman); story at /our-story.",
     "Languages: English and Urdu.",
     "Rates: same city from Rs 157 for 0.5 kg, all charges included (see /rates).",
     "",
     "## Pages",
     "",
     ...pages,
+    "",
+    "## Guides",
+    "",
+    ...GUIDES.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.description}`),
     "",
   ].join("\n");
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
