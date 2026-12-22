@@ -113,9 +113,9 @@ go-live on two corridors with WhatsApp in parallel for week 1.
 
 ## 7. Sign-off
 
-| Check                     | Result                         | By     | Date       |
-| ------------------------- | ------------------------------ | ------ | ---------- |
-| Corridor-day simulation   | Passed (automated)             | Claude | 2026-12-21 |
-| Load test at 10x peak     | Passed (automated, weekly)     | Claude | 2026-12-21 |
-| Security review (ASVS L2) | Passed, items in §3.3 accepted |        |            |
-| **Phase 2 gate**          |                                |        |            |
+| Check                     | Result                         | By      | Date       |
+| ------------------------- | ------------------------------ | ------- | ---------- |
+| Corridor-day simulation   | Passed (automated)             | Claude  | 2026-12-21 |
+| Load test at 10x peak     | Passed (automated, weekly)     | Claude  | 2026-12-21 |
+| Security review (ASVS L2) | Passed, items in §3.3 accepted | Founder | 2026-12-22 |
+| **Phase 2 gate**          | **Approved** ("منظور فیز 2")   | Founder | 2026-12-22 |

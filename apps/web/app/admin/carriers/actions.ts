@@ -63,3 +63,45 @@ export async function endContract(form: FormData): Promise<void> {
   });
   done(error ? "failed" : String(data));
 }
+
+const METHODS = ["bank_transfer", "raast", "jazzcash", "easypaisa", "cheque"];
+
+/** Record a payment to a carrier from the company account; a second person approves (T-155). */
+export async function recordCarrierPayment(form: FormData): Promise<void> {
+  const operator = String(form.get("operator") ?? "");
+  const method = String(form.get("method") ?? "");
+  const on = String(form.get("on") ?? "");
+  const rupees = String(form.get("amount") ?? "").replace(/[,\s]/g, "");
+  if (
+    !UUID.test(operator) ||
+    !METHODS.includes(method) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(on) ||
+    !/^\d{1,9}$/.test(rupees)
+  )
+    done("pay_input");
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("record_carrier_payment", {
+    p_operator: operator,
+    p_amount_minor: Number(rupees) * 100,
+    p_method: method,
+    p_reference: String(form.get("reference") ?? "").trim(),
+    p_paid_on: on,
+  });
+  done(error ? "failed" : `pay_${String(data)}`);
+}
+
+export async function approveCarrierPayment(form: FormData): Promise<void> {
+  const id = String(form.get("id") ?? "");
+  if (!UUID.test(id)) done("failed");
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("approve_carrier_payment", { p_payment: id });
+  done(error ? "failed" : `pay_${String(data)}`);
+}
+
+export async function releaseCarrierLine(form: FormData): Promise<void> {
+  const id = String(form.get("id") ?? "");
+  if (!UUID.test(id)) done("failed");
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("release_carrier_line", { p_line: id });
+  done(error ? "failed" : `line_${String(data)}`);
+}

@@ -48,3 +48,27 @@ export const tripCostMinor = (
   tripMinor: number | null,
 ) =>
   type === "PER_BOX" ? boxes * (boxRateMinor ?? 0) : type === "PER_TRIP" ? (tripMinor ?? 0) : 0;
+
+/**
+ * What we still owe a carrier (T-155, ADR 0034): booked lines that are not held, minus payments
+ * already posted or waiting for approval. Mirrors private.carrier_payable_minor().
+ */
+export function carrierPayableMinor(
+  lines: readonly { readonly amountMinor: number; readonly held: boolean }[],
+  payments: readonly { readonly amountMinor: number }[],
+): number {
+  const owed = lines.filter((l) => !l.held).reduce((s, l) => s + l.amountMinor, 0);
+  return owed - payments.reduce((s, p) => s + p.amountMinor, 0);
+}
+
+/** Why a carrier payment cannot be recorded, or null. */
+export function carrierPaymentProblem(
+  amountMinor: number,
+  payableMinor: number,
+  reference: string,
+): "amount" | "reference" | "more_than_owed" | null {
+  if (!Number.isInteger(amountMinor) || amountMinor <= 0) return "amount";
+  if (!/^[A-Za-z0-9/ -]{4,40}$/.test(reference)) return "reference";
+  if (amountMinor > payableMinor) return "more_than_owed";
+  return null;
+}
