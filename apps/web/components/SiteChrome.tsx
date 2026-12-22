@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeaderLinks, HeaderLogo, HeaderMenu } from "./HeaderNav";
 
 const NAV = [
   { href: "/track", label: "Track parcel" },
@@ -14,7 +15,7 @@ export function SiteHeader() {
   return (
     <header className="rx-header">
       <div className="rx-container rx-header__inner">
-        <Link href="/" className="rx-header__logo" aria-label="Raftaar Express home">
+        <HeaderLogo>
           <Image
             src="/brand/logo-light.png"
             alt="Raftaar Express"
@@ -22,38 +23,10 @@ export function SiteHeader() {
             height={297}
             priority
           />
-        </Link>
-        <nav className="rx-header__nav" aria-label="Main">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href}>
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        </HeaderLogo>
+        <HeaderLinks items={NAV} />
         <div className="rx-header__actions">
-          <details className="rx-menu">
-            <summary aria-label="Open menu">
-              <svg
-                aria-hidden="true"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#2E0970"
-                strokeWidth="2"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </summary>
-            <nav className="rx-menu__panel" aria-label="Menu">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href}>
-                  {n.label}
-                </Link>
-              ))}
-              <Link href="/login">Seller login</Link>
-            </nav>
-          </details>
+          <HeaderMenu items={[...NAV, { href: "/login", label: "Seller login" }]} />
           <Link href="/login" className="rx-btn rx-btn--secondary rx-header__login">
             Seller login
           </Link>
