@@ -1,5 +1,5 @@
 /**
- * Content for the public /rates, /coverage, /faq and /about pages (T-165 part 2). Text only.
+ * Content for the public /rates, /cities, /faq and /about pages (T-165 part 2). Text only.
  * Booking prices come from the active pricing rule set in the database; this published card
  * must match it (founder decision 14 Dec 2026: same charges as PostEx's public calculator).
  */
@@ -24,44 +24,126 @@ export const COD_FEE = { percent: 1, minRs: 50 } as const;
 
 export const RATE_WEIGHTS = ["0.5 kg", "1 kg", "2 kg"] as const;
 
-export type LaunchStatus = "soon" | "next" | "planned";
+export type LaunchStatus = "live" | "next" | "planned";
+
+export interface PlaceText {
+  readonly en: string;
+  readonly ur: string;
+}
 
 export interface CityLaunch {
-  readonly city: { readonly en: string; readonly ur: string };
+  readonly city: PlaceText;
   readonly status: LaunchStatus;
-  readonly when: { readonly en: string; readonly ur: string };
+  readonly when: PlaceText;
+  /** Pickup and drop-off points (founder list, 23 Dec 2026). */
+  readonly points?: readonly PlaceText[];
 }
+
+const LIVE_NOTE: PlaceText = {
+  en: "Live: pickup and drop-off points",
+  ur: "لائیو: پک اپ اور ڈراپ آف پوائنٹس",
+};
 
 export const LAUNCHES: readonly CityLaunch[] = [
   {
     city: { en: "Islamabad", ur: "اسلام آباد" },
-    status: "soon",
-    when: { en: "Hub opens by end of January 2027", ur: "ہب جنوری 2027 کے آخر تک" },
+    status: "live",
+    when: {
+      en: "Live; city hub opens by end of January 2027",
+      ur: "لائیو؛ شہری ہب جنوری 2027 کے آخر تک",
+    },
+    points: [{ en: "Bhara Kahu", ur: "بھارہ کہو" }],
   },
   {
     city: { en: "Rawalpindi", ur: "راولپنڈی" },
-    status: "soon",
-    when: { en: "Served from the Islamabad hub", ur: "اسلام آباد ہب سے سروس" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [
+      { en: "Commercial Market, Sixth Road", ur: "کمرشل مارکیٹ، سکستھ روڈ" },
+      { en: "Gulzar-e-Quaid", ur: "گلزارِ قائد" },
+    ],
+  },
+  {
+    city: { en: "Wah Cantt", ur: "واہ کینٹ" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [
+      { en: "Aslam Market", ur: "اسلم مارکیٹ" },
+      { en: "New City Phase II", ur: "نیو سٹی فیز 2" },
+    ],
+  },
+  {
+    city: { en: "Hasan Abdal", ur: "حسن ابدال" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [{ en: "Hasan Abdal city", ur: "حسن ابدال شہر" }],
+  },
+  {
+    city: { en: "Peshawar", ur: "پشاور" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [{ en: "Near the main bus terminal (adda)", ur: "مین بس اڈا کے قریب" }],
+  },
+  {
+    city: { en: "Karak", ur: "کرک" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [{ en: "Opposite the main bus terminal", ur: "مین بس ٹرمینل کے بالمقابل" }],
+  },
+  {
+    city: { en: "Multan", ur: "ملتان" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [
+      { en: "Manzoorabad", ur: "منظور آباد" },
+      { en: "Near Vehari Chowk", ur: "نزد وہاڑی چوک" },
+      { en: "Sher Shah", ur: "شیر شاہ" },
+    ],
+  },
+  {
+    city: { en: "Rahim Yar Khan", ur: "رحیم یار خان" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [
+      { en: "Main Bypass, near old Khanpur Adda", ur: "مین بائی پاس، نزد پرانا خانپور اڈا" },
+      { en: "Main KLP Road", ur: "مین KLP روڈ" },
+    ],
+  },
+  {
+    city: { en: "Khanpur", ur: "خانپور" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [
+      {
+        en: "Opposite the Elementary School and ground",
+        ur: "ایلیمنٹری اسکول اور گراؤنڈ کے بالمقابل",
+      },
+      { en: "Jetha Bhutta", ur: "جیٹھہ بھٹہ" },
+      { en: "Sehja", ur: "سہجہ" },
+    ],
+  },
+  {
+    city: { en: "Liaquatpur", ur: "لیاقت پور" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [
+      { en: "Main Liaquatpur Chowk", ur: "مین لیاقت پور چوک" },
+      { en: "Kalma Chowk", ur: "کلمہ چوک" },
+    ],
   },
   {
     city: { en: "Sadiqabad", ur: "صادق آباد" },
     status: "next",
     when: { en: "Mid-February 2027", ur: "فروری 2027 کا وسط" },
   },
-  ...(
-    [
-      ["Wah Cantt", "واہ کینٹ"],
-      ["Taxila", "ٹیکسلا"],
-      ["Peshawar", "پشاور"],
-      ["Multan", "ملتان"],
-      ["Rahim Yar Khan", "رحیم یار خان"],
-    ] as const
-  ).map(([en, ur]) => ({
-    city: { en, ur },
-    status: "planned" as const,
+  {
+    city: { en: "Taxila", ur: "ٹیکسلا" },
+    status: "planned",
     when: { en: "Riders and outlets joining now", ur: "رائیڈرز اور آؤٹ لیٹس شامل ہو رہے ہیں" },
-  })),
+  },
 ];
+
+export const LIVE_CITIES = LAUNCHES.filter((c) => c.status === "live").map((c) => c.city.en);
 
 export interface Faq {
   readonly q: { readonly en: string; readonly ur: string };
@@ -110,8 +192,8 @@ export const FAQS: readonly Faq[] = [
   {
     q: { en: "Which cities do you serve?", ur: "آپ کن شہروں میں ہیں؟" },
     a: {
-      en: "Islamabad and Rawalpindi first (hub by end of January 2027), then Sadiqabad in mid-February 2027. See raftaarexpress.pk/coverage.",
-      ur: "پہلے اسلام آباد اور راولپنڈی (ہب جنوری 2027 کے آخر تک)، پھر فروری 2027 کے وسط میں صادق آباد۔ raftaarexpress.pk/coverage دیکھیں۔",
+      en: "Islamabad, Rawalpindi, Wah Cantt, Hasan Abdal, Peshawar, Karak, Multan, Rahim Yar Khan, Khanpur and Liaquatpur, with pickup and drop-off points in each; Sadiqabad from mid-February 2027. See raftaarexpress.pk/cities.",
+      ur: "اسلام آباد، راولپنڈی، واہ کینٹ، حسن ابدال، پشاور، کرک، ملتان، رحیم یار خان، خانپور اور لیاقت پور، ہر شہر میں پک اپ اور ڈراپ آف پوائنٹس کے ساتھ؛ صادق آباد فروری 2027 کے وسط سے۔ raftaarexpress.pk/cities دیکھیں۔",
     },
   },
   {

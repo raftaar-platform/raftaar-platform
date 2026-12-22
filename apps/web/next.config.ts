@@ -26,6 +26,10 @@ const config: NextConfig = {
     extensionAlias: { ".js": [".ts", ".tsx", ".js"] },
     serverActions: { bodySizeLimit: "6mb" },
   },
+  // /coverage became /cities (23 Dec 2026); old links and search results keep working.
+  async redirects() {
+    return [{ source: "/coverage", destination: "/cities", permanent: true }];
+  },
   async headers() {
     return [
       {

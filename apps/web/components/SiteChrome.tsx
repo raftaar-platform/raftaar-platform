@@ -5,7 +5,7 @@ const NAV = [
   { href: "/track", label: "Track parcel" },
   { href: "/#sellers", label: "For sellers" },
   { href: "/rates", label: "Rates" },
-  { href: "/coverage", label: "Cities" },
+  { href: "/cities", label: "Cities" },
   { href: "/guides", label: "Guides" },
   { href: "/careers", label: "Careers" },
   { href: "/newsroom", label: "Newsroom" },
@@ -78,7 +78,7 @@ export function SiteFooter() {
           <Link href="/guides">Guides</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/rates">Rates</Link>
-          <Link href="/coverage">Cities</Link>
+          <Link href="/cities">Cities</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/careers">Careers</Link>
           <Link href="/status">Status</Link>

@@ -45,11 +45,11 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       "Raftaar Express delivery rates: same city from Rs 157 for 0.5 kg, all charges included. Same-province and other-province prices up to 2 kg.",
   },
   {
-    path: "/coverage",
+    path: "/cities",
     priority: 0.8,
     changeFrequency: "weekly",
     description:
-      "Where Raftaar Express delivers: Islamabad and Rawalpindi first (hub by end of January 2027), Sadiqabad from mid-February 2027, more cities next.",
+      "Raftaar Express cities and pickup points: Islamabad, Rawalpindi, Wah Cantt, Hasan Abdal, Peshawar, Karak, Multan, Rahim Yar Khan, Khanpur, Liaquatpur.",
   },
   {
     path: "/faq",

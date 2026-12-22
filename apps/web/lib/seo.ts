@@ -7,10 +7,13 @@ export const SERVED_CITIES = [
   "Islamabad",
   "Rawalpindi",
   "Wah Cantt",
-  "Taxila",
+  "Hasan Abdal",
   "Peshawar",
+  "Karak",
   "Multan",
   "Rahim Yar Khan",
+  "Khanpur",
+  "Liaquatpur",
 ] as const;
 
 /** Description and canonical URL for a public page listed in site-map.ts. */

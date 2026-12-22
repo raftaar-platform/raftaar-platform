@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "../components/JsonLd";
 import { COD_FEE, RATE_CARD } from "../lib/public-info";
-import { courierServiceLd, pageMeta } from "../lib/seo";
+import { courierServiceLd, pageMeta, SERVED_CITIES } from "../lib/seo";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { HeroStory } from "../components/home/HeroStory";
 import { DeliveryCounter } from "../components/DeliveryCounter";
@@ -10,15 +10,7 @@ import { RiderRoad } from "../components/RiderRoad";
 import { StatusChip } from "../components/ui/StatusChip";
 import { TrackForm } from "../components/ui/TrackForm";
 
-const CITIES = [
-  "Islamabad",
-  "Rawalpindi",
-  "Wah Cantt",
-  "Taxila",
-  "Peshawar",
-  "Multan",
-  "Rahim Yar Khan",
-] as const;
+const CITIES = SERVED_CITIES;
 
 function Check() {
   return (
@@ -284,7 +276,7 @@ export default function Home() {
         <section className="rx-cities rx-section">
           <div className="rx-container">
             <h2 className="rx-h2" style={{ marginBottom: 28 }}>
-              Our first cities
+              Live in these cities
             </h2>
             <ul className="rx-pills" style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {CITIES.map((c) => (
@@ -292,7 +284,9 @@ export default function Home() {
                   {c}
                 </li>
               ))}
-              <li className="rx-pill rx-pill--outline">Sadiqabad, Khanpur, Liaquatpur outlets</li>
+              <li className="rx-pill rx-pill--outline">
+                <Link href="/cities">Sadiqabad next · see all pickup points →</Link>
+              </li>
             </ul>
           </div>
         </section>
