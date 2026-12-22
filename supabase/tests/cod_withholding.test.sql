@@ -121,7 +121,7 @@ begin
   begin perform public.wht_statement(current_date, current_date); exception when insufficient_privilege then failed := true; end;
   assert failed, 'D: statement is finance only';
   perform set_config('request.jwt.claims', json_build_object('sub', u_seller, 'role', 'authenticated', 'aal', 'aal1')::text, true);
-  assert (select count(*) from public.cod_withholdings) = 2, 'D: seller sees his two';
+  assert (select count(*) from public.cod_withholdings) = 4, 'D: seller sees his four (two parcels, two taxes)';
   execute 'reset role';
 
   raise exception 'ALL_TESTS_PASSED';
