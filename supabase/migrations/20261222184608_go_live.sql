@@ -48,14 +48,14 @@ begin
         where p.seller_id = s.id and e.to_state = 'ATTEMPT_FAILED' and e.occurred_at >= v_from and e.occurred_at < v_to),
       'open', (select count(*) from public.parcels p where p.seller_id = s.id
         and p.state not in ('DELIVERED', 'RTO_DELIVERED', 'CANCELLED', 'LOST_DAMAGED')))
-      order by ps.business_name), '[]'::jsonb)
+      order by ps.business_name)
     from public.pilot_sellers ps
     join public.profiles pr on lower(pr.email) = lower(ps.email)
     join lateral (
       select s.* from public.role_assignments ra join public.sellers s on s.id = ra.seller_id
       where ra.profile_id = pr.id and ra.role = 'seller_owner' and ra.revoked_at is null
       order by s.created_at limit 1) s on true
-    where ps.removed_at is null and s.status = 'active');
+    where ps.removed_at is null and s.status = 'active'), '[]'::jsonb);
 end $$;
 
 revoke all on function public.go_live_readiness(), public.pilot_daily_updates(date) from public, anon;
