@@ -481,6 +481,17 @@ a:hover {
 .rx-menu {
   display: none;
 }
+/* Anchor targets land below the sticky header. */
+[id] {
+  scroll-margin-top: 88px;
+}
+.rx-menu__toggle {
+  background: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.rx-menu__toggle,
 .rx-menu summary {
   list-style: none;
   cursor: pointer;
