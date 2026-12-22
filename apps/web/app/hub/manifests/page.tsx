@@ -25,6 +25,7 @@ interface DbManifest {
   corridor_id: string;
   vehicle_number: string;
   driver_name: string | null;
+  bilty_number: string | null;
   carrier_contracts: { type: string; transport_operators: { name: string } | null } | null;
   manifest_crates: { crates: { code: string; seal_number: string | null } | null }[] | null;
   manifest_handovers:
@@ -87,7 +88,7 @@ export default async function ManifestsPage({
       ? supabase
           .from("manifests")
           .select(
-            "id, code, status, corridor_id, vehicle_number, driver_name, trip_amount_minor, carrier_contracts(type, transport_operators(name)), manifest_crates(crates(code, seal_number)), manifest_handovers(confirmed_at, conductor_name)",
+            "id, code, status, corridor_id, vehicle_number, driver_name, trip_amount_minor, bilty_number, carrier_contracts(type, transport_operators(name)), manifest_crates(crates(code, seal_number)), manifest_handovers(confirmed_at, conductor_name)",
           )
           .in("corridor_id", ids)
           .in("status", ["DRAFT", "LOCKED"])
@@ -123,6 +124,7 @@ export default async function ManifestsPage({
       .map((x) => x.crates)
       .filter((c): c is { code: string; seal_number: string | null } => Boolean(c))
       .map((c) => ({ code: c.code, seal: c.seal_number ?? "" })),
+    bilty: m.bilty_number ?? null,
     carrier: m.carrier_contracts
       ? `${m.carrier_contracts.transport_operators?.name ?? ""} · ${m.carrier_contracts.type}`
       : null,
