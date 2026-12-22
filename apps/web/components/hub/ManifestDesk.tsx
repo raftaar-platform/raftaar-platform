@@ -8,6 +8,7 @@ import {
   lockManifest,
   type ManifestResult,
   newManifest,
+  setBilty,
   setCarrier,
 } from "../../app/hub/manifests/actions";
 import { MANIFEST_TEXT } from "../../lib/manifests";
@@ -34,6 +35,8 @@ export interface ManifestRow {
   readonly conductor: string | null;
   /** Carrier contract label (T-149), if set. */
   readonly carrier?: string | null;
+  /** The bus or truck company's bilty number (T-156), if set. */
+  readonly bilty?: string | null;
 }
 export interface ContractOption {
   readonly id: string;
@@ -61,6 +64,11 @@ export function ManifestDesk({
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [issued, setIssued] = useState<{ id: string; url: string; code: string } | null>(null);
+  const [find, setFind] = useState("");
+  const shown = departed.filter((m) => {
+    const q = find.trim().toUpperCase();
+    return !q || m.code.toUpperCase().includes(q) || (m.bilty ?? "").toUpperCase().includes(q);
+  });
   const handover = (m: ManifestRow) =>
     m.conductor ? (
       <p className="rx-crates__msg is-ok">{t.handedOver(m.conductor)}</p>
@@ -280,8 +288,18 @@ export function ManifestDesk({
       <section className="rx-card rx-crates__box">
         <h2>{t.departed}</h2>
         {departed.length === 0 ? <p className="rx-field__hint">{t.noDeparted}</p> : null}
+        {departed.length > 0 ? (
+          <label className="rx-field">
+            <span className="rx-field__label">{t.biltyFind}</span>
+            <input
+              className="rx-input rx-ltr"
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+            />
+          </label>
+        ) : null}
         <ul className="rx-crates__list">
-          {departed.map((m) => (
+          {shown.map((m) => (
             <li key={m.id} className="rx-crates__crate">
               <p className="rx-crates__head">
                 <strong className="rx-ltr">{m.code}</strong> {m.route} ·{" "}
@@ -291,6 +309,30 @@ export function ManifestDesk({
               <p className="rx-ltr">
                 {m.crates.map((c) => `${c.code} (${t.seal} ${c.seal})`).join(", ")}
               </p>
+              <form
+                className="rx-crates__row"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.currentTarget);
+                  start(async () => {
+                    const err = await setBilty(m.id, String(fd.get("bilty") ?? ""));
+                    setMsg(err ? { tone: "bad", text: err } : { tone: "ok", text: t.biltySaved });
+                  });
+                }}
+              >
+                <label className="rx-field">
+                  <span className="rx-field__label">{t.bilty}</span>
+                  <input
+                    className="rx-input rx-ltr"
+                    name="bilty"
+                    defaultValue={m.bilty ?? ""}
+                    maxLength={30}
+                  />
+                </label>
+                <button type="submit" className="rx-btn rx-btn--secondary" disabled={pending}>
+                  {lang === "ur" ? "محفوظ" : "Save"}
+                </button>
+              </form>
               {handover(m)}
               <button type="button" className="rx-btn rx-btn--ghost" onClick={() => window.print()}>
                 {t.print}

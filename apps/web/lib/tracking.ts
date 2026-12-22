@@ -10,6 +10,12 @@ export type TrackResult =
       readonly origin_city: string | null;
       readonly destination_city: string | null;
       readonly delivered_at: string | null;
+      /** Bus or truck leg (T-156), once the parcel is on a manifest. */
+      readonly linehaul?: {
+        readonly bilty: string | null;
+        readonly carrier: string | null;
+        readonly status: string;
+      } | null;
       readonly events: readonly {
         readonly state: ParcelState;
         readonly at: string;

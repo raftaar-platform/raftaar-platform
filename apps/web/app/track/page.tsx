@@ -124,6 +124,21 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
                   <dt>{t.to}</dt>
                   <dd>{result.destination_city ?? "—"}</dd>
                 </div>
+                {result.linehaul && (result.linehaul.bilty || result.linehaul.carrier) ? (
+                  <div>
+                    <dt>{lang === "ur" ? "بس / ٹرک" : "Bus / truck"}</dt>
+                    <dd>
+                      {result.linehaul.carrier ?? ""}
+                      {result.linehaul.bilty ? (
+                        <>
+                          {result.linehaul.carrier ? " · " : ""}
+                          {lang === "ur" ? "بلٹی" : "Bilty"}{" "}
+                          <span className="rx-ltr">{result.linehaul.bilty}</span>
+                        </>
+                      ) : null}
+                    </dd>
+                  </div>
+                ) : null}
                 {result.delivered_at ? (
                   <div>
                     <dt>{t.delivered}</dt>

@@ -96,3 +96,22 @@ export async function setCarrier(
   revalidatePath("/hub/manifests");
   return data === "ok" ? null : (CARRIER_RESULTS[String(data)] ?? "Could not save. Try again.");
 }
+
+const BILTY_RESULTS: Record<string, string> = {
+  arrived: "This bus has arrived already.",
+  bilty: "Bilty: 3 to 30 letters, digits, / or -.",
+  not_found: "Not found.",
+};
+
+/** The bus or truck company's bilty number for a manifest (T-156). */
+export async function setBilty(manifest: string, bilty: string): Promise<string | null> {
+  if (!UUID.test(manifest)) return "Not found.";
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("set_manifest_bilty", {
+    p_manifest: manifest,
+    p_bilty: bilty,
+  });
+  if (error) return "Could not save. Try again.";
+  revalidatePath("/hub/manifests");
+  return data === "ok" ? null : (BILTY_RESULTS[String(data)] ?? "Could not save. Try again.");
+}
