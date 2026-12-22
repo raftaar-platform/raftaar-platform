@@ -49,13 +49,14 @@ create policy carrier_payments_finance on public.carrier_payments for select to 
 grant select on public.carrier_payments to authenticated;
 
 create function private.post_carrier_line(l public.carrier_bill_lines) returns void
-language sql security definer set search_path = '' as $$
-  select private.post_journal('carrier_accrual', 'PKR', jsonb_build_array(
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.post_journal('carrier_accrual', 'PKR', jsonb_build_array(
     jsonb_build_object('account', private.ledger_account('LINEHAUL_EXPENSE', 'PKR'), 'amount', l.amount_minor),
     jsonb_build_object('account', private.ledger_account('CARRIER_PAYABLE', 'PKR'), 'amount', -l.amount_minor)
   ), null, l.kind || ':' || coalesce(l.manifest_id::text, l.period_month::text), 'carrier ' || l.kind,
   'carrier_line:' || l.id::text);
-$$;
+end $$;
 revoke all on function private.post_carrier_line(public.carrier_bill_lines) from public;
 
 -- Book per-crate and per-trip charges when the manifest arrives at our hub.
