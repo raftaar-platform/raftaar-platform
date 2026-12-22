@@ -32,3 +32,18 @@ export function codWithholdingMinor(
 /** NTN: 7 digits with an optional check digit, or a 13-digit CNIC used as NTN. */
 export const isValidNtn = (ntn: string): boolean =>
   /^[0-9]{7}(-?[0-9])?$|^[0-9]{13}$/.test(ntn.replace(/\s/g, ""));
+
+/** Why a deposit of withheld tax with FBR cannot be recorded or approved (T-176), or null. */
+export function whtDepositProblem(d: {
+  readonly amountMinor: number;
+  readonly outstandingMinor: number;
+  readonly cpr: string;
+  readonly recordedBy: string;
+  readonly approver?: string;
+}): "amount" | "more_than_withheld" | "cpr" | "same_person" | null {
+  if (!Number.isInteger(d.amountMinor) || d.amountMinor <= 0) return "amount";
+  if (!/^[A-Za-z0-9-]{6,40}$/.test(d.cpr)) return "cpr";
+  if (d.amountMinor > d.outstandingMinor) return "more_than_withheld";
+  if (d.approver !== undefined && d.approver === d.recordedBy) return "same_person";
+  return null;
+}

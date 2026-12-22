@@ -29,3 +29,15 @@ Raftaar cannot charge less. Our own COD fee is separate and stays ours to set.
 - The separate 2% sales-tax withholding on digitally ordered goods that some sources mention:
   needs the tax adviser's confirmation before it is added as a second rule.
 - The Product Specification Pack (outside the repo) needs this rule added: the founder updates it.
+
+## Update 22 Dec 2026 (T-176)
+
+- Added the 2% sales tax withheld on COD for digitally ordered goods (Eleventh Schedule, FBR
+  Circular No. 02 of 2025-26) as a second rule, same for every seller. Both taxes post to
+  WHT_PAYABLE; `cod_withholdings.kind` keeps them apart.
+- Deposits with FBR: finance records the CPR number, amount and period; a second finance or
+  admin person approves, which posts Dr WHT_PAYABLE / Cr COMPANY_BANK. A deposit cannot exceed
+  what is still to deposit for that tax.
+- Still open: the deduction certificate to each seller and the FBR statement file formats.
+- Compliance note: FBR does not allow couriers to serve sellers who are not registered for
+  sales tax and income tax; seller onboarding should collect NTN/STRN.
