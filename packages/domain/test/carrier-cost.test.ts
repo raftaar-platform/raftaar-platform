@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { contractProblem, proratedRentMinor, tripCostMinor } from "../src/carrier-cost.js";
+import {
+  carrierPaymentProblem,
+  carrierPayableMinor,
+  contractProblem,
+  proratedRentMinor,
+  tripCostMinor,
+} from "../src/carrier-cost.js";
 
 describe("carrier contracts (T-149)", () => {
   it("checks terms by type", () => {
@@ -48,5 +54,24 @@ describe("carrier contracts (T-149)", () => {
     expect(tripCostMinor("PER_BOX", 4, 30000, null)).toBe(120000);
     expect(tripCostMinor("PER_TRIP", 4, null, 2_500_000)).toBe(2_500_000);
     expect(tripCostMinor("MONTHLY_HOLD", 4, null, null)).toBe(0);
+  });
+});
+
+describe("carrier payables (T-155)", () => {
+  it("held lines and pending payments are not payable", () => {
+    const lines = [
+      { amountMinor: 90000, held: false },
+      { amountMinor: 30000, held: true },
+      { amountMinor: 3100000, held: false },
+    ];
+    expect(carrierPayableMinor(lines, [])).toBe(3190000);
+    expect(carrierPayableMinor(lines, [{ amountMinor: 190000 }])).toBe(3000000);
+  });
+  it("checks payments", () => {
+    expect(carrierPaymentProblem(0, 100, "IBFT 1234")).toBe("amount");
+    expect(carrierPaymentProblem(1.5, 100, "IBFT 1234")).toBe("amount");
+    expect(carrierPaymentProblem(50, 100, "!")).toBe("reference");
+    expect(carrierPaymentProblem(101, 100, "IBFT 1234")).toBe("more_than_owed");
+    expect(carrierPaymentProblem(100, 100, "IBFT 1234")).toBeNull();
   });
 });
