@@ -13,7 +13,7 @@ declare
   isb_city uuid; rwp_city uuid; isb uuid; rwp uuid; corr uuid; sel uuid; rs uuid;
   awbs text[] := '{}'; ids uuid[] := '{}'; k int; r jsonb; c text; ev jsonb := '[]';
   cr1 public.crates; cr2 public.crates; m public.manifests; po public.payouts; cid uuid;
-  t0 timestamptz := now() - interval '5 minutes'; cod_delivered bigint; v_bad bigint; v_ledger bigint;
+  t0 timestamptz := now() - interval '5 minutes'; failed boolean; cod_delivered bigint; v_bad bigint; v_ledger bigint;
 begin
   select id into isb_city from public.cities where name = 'Islamabad';
   select id into rwp_city from public.cities where name = 'Rawalpindi';
@@ -90,6 +90,20 @@ begin
   select * into m from public.lock_manifest(m.id);
   execute 'reset role';
   assert (select count(*) from public.parcels where id = any (ids) and state = 'IN_TRANSIT') = 40, '2: 40 on the road';
+  -- T-156: the bus company's bilty number on the manifest, shown on public tracking
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', rwp_st, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  failed := false;
+  begin perform public.set_manifest_bilty(m.id, 'FM-778812'); exception when insufficient_privilege then failed := true; end;
+  assert failed, '2: only the origin hub sets the bilty';
+  perform set_config('request.jwt.claims', json_build_object('sub', isb_st, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  assert public.set_manifest_bilty(m.id, 'x') = 'bilty', '2: bilty shape';
+  assert public.set_manifest_bilty(m.id, ' fm-778812 ') = 'ok', '2: bilty saved';
+  execute 'set local role anon';
+  perform set_config('request.headers', '{"cf-connecting-ip":"10.9.9.9"}', true);
+  r := public.track_parcel(awbs[1]);
+  assert r -> 'linehaul' ->> 'bilty' = 'FM-778812', '2: tracking shows the bilty ' || r::text;
+  execute 'reset role';
 
   -- 3. Rawalpindi receives both crates: seals intact, full count
   execute 'set local role authenticated';
