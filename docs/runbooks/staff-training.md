@@ -2,13 +2,13 @@
 
 Every person passes the hands-on check on each SOP card for their role before the pilot starts.
 
-| Role | Cards |
-|---|---|
-| Hub staff | Hub: receive and dispatch; Hub: receive from bus, sort, returns |
-| Hub manager | Both hub cards + Hub manager: day close and counts |
-| Counter agent | Counter: booking and cash desk |
-| Rider | Rider: pickup, delivery and cash |
-| Finance | Finance: bank, payouts and tax |
+| Role          | Cards                                                           |
+| ------------- | --------------------------------------------------------------- |
+| Hub staff     | Hub: receive and dispatch; Hub: receive from bus, sort, returns |
+| Hub manager   | Both hub cards + Hub manager: day close and counts              |
+| Counter agent | Counter: booking and cash desk                                  |
+| Rider         | Rider: pickup, delivery and cash                                |
+| Finance       | Finance: bank, payouts and tax                                  |
 
 1. Print the cards from `/staff/sop` (Urdu) or `/staff/sop?lang=en`; one card per desk.
 2. Walk through the steps on the live system using test parcels (seller "Test Seller", receiver "Ahmed").

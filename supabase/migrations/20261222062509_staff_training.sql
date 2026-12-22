@@ -51,7 +51,7 @@ begin
                   and ra.role in ('hub_staff', 'hub_manager', 'counter_agent', 'rider', 'finance')),
       'results', coalesce((select jsonb_object_agg(t.card, jsonb_build_object('passed', t.passed, 'at', t.checked_at))
                   from (select distinct on (card) card, passed, checked_at from public.staff_training
-                        where profile_id = p.id order by card, checked_at desc) t), '{}'::jsonb)) x
+                        where profile_id = p.id order by card, checked_at desc, id desc) t), '{}'::jsonb)) x
     from public.profiles p
     where exists (select 1 from public.role_assignments ra where ra.profile_id = p.id and ra.revoked_at is null
                   and ra.role in ('hub_staff', 'hub_manager', 'counter_agent', 'rider', 'finance'))
