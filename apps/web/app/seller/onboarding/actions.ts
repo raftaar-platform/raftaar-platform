@@ -28,6 +28,7 @@ function errorFor(message: string | undefined, fallback: OnboardingError): Onboa
   if (message.includes("BAD_CNIC")) return "cnic";
   if (/BAD_(IBAN|WALLET|TITLE)/.test(message)) return "payout";
   if (/BAD_(PHONE|CITY)/.test(message)) return "profile";
+  if (/BAD_(NTN|STRN)/.test(message)) return "tax";
   return fallback;
 }
 
@@ -111,4 +112,15 @@ export async function submitForReview(form: FormData): Promise<void> {
   const { error } = await supabase.rpc("submit_seller_kyc");
   if (error) back(form, { error: errorFor(error.message, "failed") });
   back(form, { ok: "submitted" });
+}
+
+/** NTN and STRN (T-177): required by FBR before a courier may serve a seller. */
+export async function saveTaxIds(form: FormData): Promise<void> {
+  const ntn = String(form.get("ntn") ?? "").trim();
+  const strn = String(form.get("strn") ?? "").trim();
+  if (!ntn || !strn || ntn.length > 20 || strn.length > 20) back(form, { error: "tax" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("set_my_tax_ids", { p_ntn: ntn, p_strn: strn });
+  if (error) back(form, { error: errorFor(error.message, "tax") });
+  back(form, { ok: "tax" });
 }

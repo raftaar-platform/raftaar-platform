@@ -24,6 +24,9 @@ interface QueueRow {
   cnic_last4: string | null;
   payout_method: string | null;
   payout_last4: string | null;
+  ntn: string | null;
+  strn: string | null;
+  atl_status: string | null;
 }
 
 const FLAG_TEXT: Record<string, string> = {
@@ -123,6 +126,11 @@ export default async function KycQueuePage({
                 </dd>
                 <dt>City</dt>
                 <dd>{r.city}</dd>
+                <dt>NTN / STRN</dt>
+                <dd className="rx-ltr">
+                  {r.ntn ?? "missing"} / {r.strn ?? "missing"}
+                  {r.atl_status ? ` · ATL ${r.atl_status.toLowerCase().replace("_", " ")}` : ""}
+                </dd>
                 <dt>Phone</dt>
                 <dd className="rx-ltr">{r.phone}</dd>
                 <dt>CNIC</dt>

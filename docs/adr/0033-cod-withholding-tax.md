@@ -41,3 +41,10 @@ Raftaar cannot charge less. Our own COD fee is separate and stays ours to set.
 - Still open: the deduction certificate to each seller and the FBR statement file formats.
 - Compliance note: FBR does not allow couriers to serve sellers who are not registered for
   sales tax and income tax; seller onboarding should collect NTN/STRN.
+
+## Update 22 Dec 2026 (T-177)
+
+Seller applications now require the NTN and STRN before review (FBR does not allow couriers
+to serve unregistered sellers). Changing the NTN resets the ATL check. Reviewers see both on
+`/admin/kyc`. Sellers approved before this change keep working; finance adds their numbers on
+`/admin/withholding`.

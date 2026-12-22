@@ -34,7 +34,7 @@ begin
 
   failed := false;
   begin perform public.submit_seller_kyc(); exception when check_violation then failed := true; msg := sqlerrm; end;
-  assert failed and msg like 'KYC_INCOMPLETE%cnic%payout%', 'incomplete KYC lists what is missing: ' || coalesce(msg, '');
+  assert failed and msg like 'KYC_INCOMPLETE%cnic%payout%tax%', 'incomplete KYC lists what is missing: ' || coalesce(msg, '');
 
   -- 2. CNIC: stored as last 4 + hash; a second account with the same CNIC is blocked
   failed := false;
@@ -85,6 +85,19 @@ begin
   perform public.set_seller_payout_account('jazzcash', 'Ahmed Store', null, '0300-1234567');
   assert (select account_last4 from public.seller_payout_accounts where seller_id = s1 and is_default) = '4567',
     'wallet last 4';
+
+  -- 4b. T-177: NTN and STRN are required before review
+  failed := false;
+  begin perform public.submit_seller_kyc(); exception when check_violation then failed := true; msg := sqlerrm; end;
+  assert failed and msg like 'KYC_INCOMPLETE%tax%', 'tax ids required: ' || coalesce(msg, '');
+  failed := false;
+  begin perform public.set_my_tax_ids('12', '1234567890123'); exception when check_violation then failed := true; end;
+  assert failed, 'NTN shape checked';
+  failed := false;
+  begin perform public.set_my_tax_ids('1234567-8', 'abc'); exception when check_violation then failed := true; end;
+  assert failed, 'STRN shape checked';
+  perform public.set_my_tax_ids('1234567-8', '3277876123456');
+  assert (select ntn from public.sellers where id = s1) = '1234567-8', 'NTN saved';
 
   -- 5. submit locks the details
   perform public.submit_seller_kyc();

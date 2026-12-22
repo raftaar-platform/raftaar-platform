@@ -126,9 +126,12 @@ describe("seller sign-up screen (T-052)", () => {
       cnicLast4: "5671",
       docs: { cnic_front: true, cnic_back: false },
       payout: null,
+      ntn: "",
+      strn: "",
       cities: [],
     };
-    expect(stepsDone(base)).toEqual([true, false, false]);
+    expect(stepsDone(base)).toEqual([true, false, false, false]);
+    expect(stepsDone({ ...base, ntn: "1234567-8", strn: "3277876123456" })[3]).toBe(true);
     expect(stepsDone({ ...base, docs: { cnic_front: true, cnic_back: true } })[1]).toBe(true);
     expect(canEdit(base)).toBe(true);
     expect(canEdit({ ...base, kycStatus: "submitted" })).toBe(false);
