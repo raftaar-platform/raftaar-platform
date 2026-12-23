@@ -399,37 +399,67 @@ export default function InvestorsPage() {
                 ))}
               </ol>
             </div>
-            <div className="rx-card" style={{ flex: "1 1 360px" }} id="contact">
-              <h2 className="rx-h3" style={{ marginTop: 0 }}>
-                Talk to the founder
-              </h2>
-              <p style={{ margin: "4px 0 0" }}>
-                <strong>{CONTACT.founderName}</strong>
-              </p>
-              <p style={{ margin: "0 0 12px", color: "var(--rx-ink-muted)" }}>
-                {CONTACT.founderRole}, Raftaar Express
-              </p>
-              <p style={{ margin: "0 0 4px" }}>
-                Email:{" "}
-                <a
-                  href={mailto("Raftaar Express partnership", CONTACT.founderEmail)}
-                  className="rx-ltr"
-                >
-                  {CONTACT.founderEmail}
-                </a>
-              </p>
-              {CONTACT.phone ? (
-                <p style={{ margin: "0 0 4px" }}>
-                  Company phone and WhatsApp:{" "}
-                  <a href={`tel:${CONTACT.phone}`} className="rx-ltr">
-                    {CONTACT.phoneDisplay}
-                  </a>
-                </p>
-              ) : null}
-              <div style={{ marginTop: 16 }}>
-                <ContactButtons subject="Raftaar Express partnership" />
+            <div className="rx-founder" style={{ flex: "1 1 360px" }} id="contact">
+              <div className="rx-founder__head">
+                <Image
+                  src="/team/muhammad-yousuf.webp"
+                  alt={CONTACT.founderName}
+                  width={72}
+                  height={72}
+                  className="rx-founder__photo"
+                  unoptimized
+                />
+                <div>
+                  <p className="rx-founder__kicker">Talk to the founder</p>
+                  <h2 className="rx-founder__name">{CONTACT.founderName}</h2>
+                  <p className="rx-founder__role">{CONTACT.founderRole}, Raftaar Express</p>
+                </div>
               </div>
-              <div style={{ marginTop: 16 }}>
+              <div className="rx-founder__body">
+                <div className="rx-founder__ways">
+                  <a
+                    className="rx-founder__way rx-founder__way--main"
+                    href={mailto("Raftaar Express partnership", CONTACT.founderEmail)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 6h18v12H3z M3 7l9 6 9-6" />
+                    </svg>
+                    <span>
+                      <strong>Email</strong>
+                      <span className="rx-ltr">{CONTACT.founderEmail}</span>
+                    </span>
+                  </a>
+                  {CONTACT.phone ? (
+                    <>
+                      <a
+                        className="rx-founder__way"
+                        href={whatsapp(
+                          "Assalam-o-Alaikum, I'd like to talk about Raftaar Express partnership.",
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 19z" />
+                        </svg>
+                        <span>
+                          <strong>WhatsApp</strong>
+                          <span className="rx-ltr">{CONTACT.phoneDisplay}</span>
+                        </span>
+                      </a>
+                      <a className="rx-founder__way" href={`tel:${CONTACT.phone}`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" />
+                        </svg>
+                        <span>
+                          <strong>Call</strong>
+                          <span className="rx-ltr">{CONTACT.phoneDisplay}</span>
+                        </span>
+                      </a>
+                    </>
+                  ) : null}
+                </div>
+                <p className="rx-founder__note">Write or call in Urdu or English.</p>
                 <SocialLinks />
               </div>
             </div>
