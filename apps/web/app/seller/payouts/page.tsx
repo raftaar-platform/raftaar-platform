@@ -67,6 +67,10 @@ export default async function PayoutsPage({
               <Link href="/seller/tax-certificate">
                 {lang === "ur" ? "ٹیکس کٹوتی کا سرٹیفکیٹ" : "Tax deduction certificate"}
               </Link>
+              {" · "}
+              <Link href="/seller/fulfilment">
+                {lang === "ur" ? "ہب پر اسٹاک اور پیکنگ" : "Stock and packing at our hubs"}
+              </Link>
             </p>
           </div>
         </div>

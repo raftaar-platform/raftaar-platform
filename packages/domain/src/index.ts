@@ -9,6 +9,7 @@ export * from "./pricing.js";
 export * from "./payout.js";
 export * from "./partner-terms.js";
 export * from "./freelance-limits.js";
+export * from "./fulfilment.js";
 export * from "./operator-score.js";
 export * from "./sort-plan.js";
 export * from "./rto.js";
