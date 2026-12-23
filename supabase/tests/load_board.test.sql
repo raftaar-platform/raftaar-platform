@@ -71,7 +71,7 @@ begin
 
   -- E. no-show: load reopens, manifest freed; second no-show suspends
   assert public.record_board_no_show(ld) = 'ok', 'E: no-show 1';
-  assert (select status = 'OPEN' and carrier_contract_id is null from public.freight_loads f join public.manifests m on m.id = f.manifest_id where f.id = ld), 'E: reopened';
+  assert (select f.status = 'OPEN' and m.carrier_contract_id is null from public.freight_loads f join public.manifests m on m.id = f.manifest_id where f.id = ld), 'E: reopened';
   assert public.award_freight_load(ld) = 'no_bids', 'E: lost bids cannot win';
   execute 'set local role anon';
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
