@@ -1,7 +1,9 @@
 # dependencies and build output
 node_modules/
 dist/
-coverage/
+/coverage/
+apps/*/coverage/
+packages/*/coverage/
 .turbo/
 .next/
 *.tsbuildinfo

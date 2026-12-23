@@ -4,7 +4,7 @@
  * `founderEmail` appears only on the founder's card on the investors page.
  */
 export const CONTACT = {
-  founderName: "Muhammad Yousuf",
+  founderName: "Muhammad Yousuf Umar",
   founderRole: "Founder & Chairman",
   email: "info@raftaarexpress.pk",
   founderEmail: "yousuf@raftaarexpress.pk",
@@ -46,16 +46,16 @@ export interface TeamMember {
 /** Leadership shown on the investors page. Roles as given by the founder, 30 Nov 2026. */
 export const TEAM: readonly TeamMember[] = [
   {
-    name: "Muhammad Yousuf",
+    name: "Muhammad Yousuf Umar",
     role: "Founder & Chairman",
-    bio: "Leads Raftaar Express end to end: the network, operations and the money rules. Has built and run operations, HR and finance systems for education and training organisations in Pakistan, to ISO and IFRS standards.",
+    bio: "Started Raftaar Express after living the courier problem as an online seller, and has run it himself since the first parcel on 22 January 2026: operations, routes, riders, transport partners and the team. Leads the network, the money rules and the build of the platform.",
     photo: "/team/muhammad-yousuf.webp",
     linkedin: "https://www.linkedin.com/in/muhammad-yousuf-998128402",
   },
   {
     name: "Syed Wajahat Ali",
     role: "Strategic Partner, Operations & Strategy",
-    bio: "CEO of Pre-preneurship, a technology training institute in Islamabad. Advises Raftaar Express on operations and growth strategy.",
+    bio: "Advises Raftaar Express on operations, partnerships and growth strategy, and supports the founder on scaling the network city by city.",
     photo: "/team/syed-wajahat-ali.webp",
     linkedin: "https://www.linkedin.com/in/syedwajahat-ali",
   },

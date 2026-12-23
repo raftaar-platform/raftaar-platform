@@ -5,7 +5,7 @@
 export const SITE_URL = "https://raftaarexpress.pk";
 
 /** Last time public page content changed; bump when the copy changes (sitemap lastmod). */
-export const SITE_UPDATED = "2026-12-14";
+export const SITE_UPDATED = "2026-12-23";
 
 export interface PublicPage {
   readonly path: string;
@@ -45,11 +45,11 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       "Raftaar Express delivery rates: same city from Rs 157 for 0.5 kg, all charges included. Same-province and other-province prices up to 2 kg.",
   },
   {
-    path: "/coverage",
+    path: "/cities",
     priority: 0.8,
     changeFrequency: "weekly",
     description:
-      "Where Raftaar Express delivers: Islamabad and Rawalpindi first (hub by end of January 2027), Sadiqabad from mid-February 2027, more cities next.",
+      "Raftaar Express cities and pickup points: Islamabad, Rawalpindi, Wah Cantt, Hasan Abdal, Peshawar, Karak, Multan, Rahim Yar Khan, Khanpur, Liaquatpur.",
   },
   {
     path: "/faq",
@@ -113,6 +113,27 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     changeFrequency: "monthly",
     description:
       "Run a Raftaar Express hub in your city: sort parcels, manage riders and grow with a Pakistani courier network.",
+  },
+  {
+    path: "/our-story",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    description:
+      "Why Raftaar Express started: a seller's late parcels, field research with couriers and sellers, the first parcels on 22 January 2026, and work for every home.",
+  },
+  {
+    path: "/guides",
+    priority: 0.8,
+    changeFrequency: "weekly",
+    description:
+      "Guides for online sellers, buyers and riders in Pakistan: tax deducted from COD, reducing returns, the delivery code, packing, bulk booking and rider work.",
+  },
+  {
+    path: "/press",
+    priority: 0.5,
+    changeFrequency: "monthly",
+    description:
+      "Raftaar Express press kit: quick facts, company description, logo download, media contact and a ready link or badge for your website.",
   },
   {
     path: "/investors",

@@ -6,7 +6,8 @@ const NAV = [
   { href: "/track", label: "Track parcel" },
   { href: "/#sellers", label: "For sellers" },
   { href: "/rates", label: "Rates" },
-  { href: "/coverage", label: "Cities" },
+  { href: "/cities", label: "Cities" },
+  { href: "/guides", label: "Guides" },
   { href: "/careers", label: "Careers" },
   { href: "/newsroom", label: "Newsroom" },
 ] as const;
@@ -46,15 +47,18 @@ export function SiteFooter() {
         <span>© {new Date().getFullYear()} Raftaar Express</span>
         <nav aria-label="Footer" className="rx-footer__links">
           <Link href="/about">About</Link>
+          <Link href="/our-story">Our story</Link>
+          <Link href="/guides">Guides</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/rates">Rates</Link>
-          <Link href="/coverage">Cities</Link>
+          <Link href="/cities">Cities</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/careers">Careers</Link>
           <Link href="/status">Status</Link>
           <Link href="/newsroom">Newsroom</Link>
           <Link href="/join">Work with us</Link>
           <Link href="/investors">Investors</Link>
+          <Link href="/press">Press</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
         </nav>

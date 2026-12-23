@@ -2984,7 +2984,7 @@ body:has(> .rx-footer) > .rx-footer {
   border: 1px solid #eee8f8;
   box-shadow: 0 6px 18px rgba(46, 9, 112, 0.07);
 }
-.rx-city--soon {
+.rx-city--live {
   border-color: #ff7705;
   box-shadow: 0 10px 28px rgba(255, 119, 5, 0.22);
 }
@@ -3001,7 +3001,7 @@ body:has(> .rx-footer) > .rx-footer {
   background: #f3eefc;
   color: #2e0970;
 }
-.rx-city--soon .rx-city__tag {
+.rx-city--live .rx-city__tag {
   background: #ff7705;
   color: #fff;
 }
@@ -3022,6 +3022,26 @@ body:has(> .rx-footer) > .rx-footer {
 .rx-city__when {
   margin-top: 6px;
   color: #4b4166;
+}
+.rx-city__points {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #eee8f8;
+  display: grid;
+  gap: 8px;
+}
+.rx-city__points li {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  color: #2e0970;
+}
+.rx-city__points .rx-urdu {
+  font-weight: 400;
+  color: #4b4166;
+  line-height: 1.8;
+  text-align: start;
 }
 .rx-about-card h2 {
   margin: 0 0 6px;

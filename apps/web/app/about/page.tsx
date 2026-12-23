@@ -56,8 +56,11 @@ export default function AboutPage() {
         ))}
       </ul>
       <p className="rx-info-cta">
-        <Link className="rx-btn rx-btn--primary" href="/coverage">
+        <Link className="rx-btn rx-btn--primary" href="/cities">
           Where we are
+        </Link>
+        <Link className="rx-btn rx-btn--ghost" href="/our-story">
+          Our story
         </Link>
         <Link className="rx-btn rx-btn--ghost" href="/investors">
           Team and investors

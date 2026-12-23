@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
+import { GUIDES } from "../lib/guides";
 import { PRIVACY, TERMS } from "../lib/legal";
 import { PRIVATE_PATHS, PUBLIC_PAGES } from "../lib/site-map";
 
@@ -14,7 +15,8 @@ describe("search engines", () => {
 
   it("the sitemap lists every public page and no private one", () => {
     const urls = sitemap().map((e) => new URL(e.url).pathname);
-    expect(urls).toHaveLength(PUBLIC_PAGES.length);
+    expect(urls).toHaveLength(PUBLIC_PAGES.length + GUIDES.length);
+    expect(urls).toEqual(expect.arrayContaining(GUIDES.map((g) => `/guides/${g.slug}`)));
     expect(urls).toEqual(expect.arrayContaining(["/", "/track", "/privacy", "/terms"]));
     for (const p of PRIVATE_PATHS) expect(urls.some((u) => u.startsWith(p))).toBe(false);
   });
