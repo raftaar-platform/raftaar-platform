@@ -10,7 +10,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main every commit's CI must finish: the deploy waits for it (23 Dec 2026, two merges in a
+  # row cancelled CI and stopped the deploy). Pull requests still cancel superseded runs.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
