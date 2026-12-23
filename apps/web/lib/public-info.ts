@@ -115,8 +115,8 @@ export const LAUNCHES: readonly CityLaunch[] = [
     when: LIVE_NOTE,
     points: [
       {
-        en: "Opposite the Elementary School and ground",
-        ur: "ایلیمنٹری اسکول اور گراؤنڈ کے بالمقابل",
+        en: "Rahim Yar Khan–Khanpur Road, opposite the Elementary School and ground",
+        ur: "رحیم یار خان خانپور روڈ، ایلیمنٹری اسکول اور گراؤنڈ کے بالمقابل",
       },
       { en: "Jetha Phatti", ur: "جیٹھہ پھٹی" },
       { en: "Sehja", ur: "سہجہ" },
