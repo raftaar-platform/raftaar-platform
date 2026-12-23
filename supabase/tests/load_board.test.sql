@@ -80,6 +80,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', st, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   assert public.award_freight_load(ld) = 'ok', 'E: re-awarded';
   assert public.record_board_no_show(ld) = 'ok', 'E: no-show 2';
+  perform set_config('request.jwt.claims', json_build_object('sub', ad, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   assert (select suspended_until > now() and no_shows = 2 from public.board_links where operator_id = op_a), 'E: suspended';
   execute 'set local role anon';
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
