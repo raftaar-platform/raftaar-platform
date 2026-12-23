@@ -224,6 +224,9 @@ export default async function AdminHome({
           <Link href="/admin/carriers" className="rx-btn rx-btn--secondary">
             Carriers
           </Link>
+          <Link href="/admin/load-board" className="rx-btn rx-btn--secondary">
+            Load board
+          </Link>
           <Link href="/admin/health" className="rx-btn rx-btn--secondary">
             System health
           </Link>

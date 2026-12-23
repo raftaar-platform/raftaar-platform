@@ -50,7 +50,9 @@ freight; we only need a tiny slice: our own parcel volume between hubs.
 - Withholding tax applies to all carrier payments (rates and section to be confirmed with the tax
   adviser before go-live, ADR 0034).
 
-Still open: which corridors first.
+- Corridors (24 Dec 2026): the board opens on all active corridors at once.
+
+Built in T-306 (ADR 0035): `/hub/loads`, `/b/<link>` for carriers, `/admin/load-board`.
 
 ## Sources
 

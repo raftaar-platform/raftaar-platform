@@ -188,6 +188,10 @@ export default async function ManifestsPage({
         </div>
         <p>
           <Link href={`/hub?lang=${lang}&node=${chosen.id}`}>{t.back}</Link>
+          {" · "}
+          <Link href={`/hub/loads?node=${chosen.id}`}>
+            {lang === "ur" ? "ٹرک / وین لوڈ بورڈ" : "Truck / van load board"}
+          </Link>
         </p>
         <ManifestDesk
           key={chosen.id}
