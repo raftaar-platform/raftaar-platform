@@ -88,9 +88,10 @@ Fulfilment fees are taken from the seller's COD payout on the same statement.
 
 ### When a full-time packer pays for itself
 
-A dedicated packer costs about Rs 46,000 a month. Pick and pack leaves about Rs 7–9 an order
-after materials and overhead plus storage margin, so a dedicated packer pays for itself at
-roughly 2,000–2,500 fulfilment orders a month. Below that, trained hub staff pack in quiet hours.
+A dedicated packer costs about Rs 46,000 a month. After tape, label, supervision and software
+(about Rs 10), the Rs 30 pick-and-pack fee leaves about Rs 20 an order to pay for labour, so a
+full-time packer is covered at about 2,300 fulfilment orders a month (and can pack 3,000–4,000).
+Below that, trained hub staff pack in quiet hours.
 
 All figures are estimates to check in the pilot: measure orders packed per hour, actual material
 prices from a Rawalpindi packaging supplier, and the real rent share at the hub.
