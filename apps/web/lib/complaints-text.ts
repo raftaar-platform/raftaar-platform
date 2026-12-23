@@ -38,7 +38,7 @@ export const COMPLAINTS_TEXT: Readonly<Record<"en" | "ur", Text>> = {
     lead: "Tell us when something went wrong with a parcel. You get a reference number and every reply in one place.",
     newTitle: "New complaint",
     awb: "Tracking number",
-    awbHint: "Example: REPK0000000018",
+    awbHint: "Example: REPK4829135708",
     category: "What happened?",
     categories: {
       NOT_DELIVERED: "Not delivered",
@@ -109,7 +109,7 @@ export const COMPLAINTS_TEXT: Readonly<Record<"en" | "ur", Text>> = {
     lead: "کسی پارسل میں مسئلہ ہو تو ہمیں بتائیں۔ آپ کو حوالہ نمبر ملے گا اور ہر جواب ایک جگہ نظر آئے گا۔",
     newTitle: "نئی شکایت",
     awb: "ٹریکنگ نمبر",
-    awbHint: "مثال: REPK0000000018",
+    awbHint: "مثال: REPK4829135708",
     category: "کیا ہوا؟",
     categories: {
       NOT_DELIVERED: "پارسل نہیں پہنچا",

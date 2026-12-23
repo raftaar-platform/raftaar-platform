@@ -743,6 +743,17 @@ a:hover {
   color: #dcd3f2;
   font-weight: 400;
 }
+/* Links inside the dark city band stay readable (founder, 23 Dec). */
+.rx-pill--outline a {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.rx-pill--outline a:hover,
+.rx-pill--outline a:focus-visible {
+  color: #ff9a3d;
+  text-decoration: underline;
+}
 /* One quiet line (founder, 30 Nov): contact and social live on /contact. */
 .rx-footer {
   background: #f6f4fb;

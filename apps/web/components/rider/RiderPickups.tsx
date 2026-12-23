@@ -273,7 +273,7 @@ function PickupCard({ lang, p }: { readonly lang: "en" | "ur"; readonly p: Picku
               doScan();
             }
           }}
-          placeholder="REPK0000000018"
+          placeholder="REPK4829135708"
           aria-label={t.scanLabel}
           autoComplete="off"
           inputMode="text"
