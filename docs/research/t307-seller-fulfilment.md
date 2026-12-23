@@ -1,6 +1,6 @@
 # T-307 research: seller fulfilment (draft for founder review)
 
-Status: research only. Building (T-308) starts after the pilot gate (T-205) and T-401.
+Status: price card approved by the founder (23 Dec 2026); research only otherwise. Building (T-308) starts after the pilot gate (T-205) and T-401.
 
 ## 1. What we want
 
@@ -105,7 +105,6 @@ Grow by adding bins, not a new building, until volume pays for it.
 ## 6. Open questions for the founder
 
 - Which pilot sellers would store stock with us, and which products (size, value)?
-- Approve the price card above, or adjust the margins.
 - Insurance for stock held in our hub.
 
 ## Sources
