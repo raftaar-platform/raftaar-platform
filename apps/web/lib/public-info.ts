@@ -106,7 +106,7 @@ export const LAUNCHES: readonly CityLaunch[] = [
     when: LIVE_NOTE,
     points: [
       { en: "Main Bypass, near old Khanpur Adda", ur: "مین بائی پاس، نزد پرانا خانپور اڈا" },
-      { en: "Main KLP Road", ur: "مین KLP روڈ" },
+      { en: "Shahi Road Bypass, Chak 72", ur: "شاہی روڈ بائی پاس، چک 72" },
     ],
   },
   {
@@ -118,7 +118,7 @@ export const LAUNCHES: readonly CityLaunch[] = [
         en: "Opposite the Elementary School and ground",
         ur: "ایلیمنٹری اسکول اور گراؤنڈ کے بالمقابل",
       },
-      { en: "Jetha Bhutta", ur: "جیٹھہ بھٹہ" },
+      { en: "Jetha Phatti", ur: "جیٹھہ پھٹی" },
       { en: "Sehja", ur: "سہجہ" },
     ],
   },
