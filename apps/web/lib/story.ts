@@ -5,6 +5,7 @@ export const TRANSPORT_PARTNERS = [
   "Waraich Express (agreement)",
   "Faisal Movers (agreement)",
   "Manthar Express",
+  "Raja Travels",
   "Local transport companies on the Peshawar route",
 ] as const;
 
