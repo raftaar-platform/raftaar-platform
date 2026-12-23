@@ -28,7 +28,7 @@ export function CounterFee({ lang, node }: { readonly lang: "en" | "ur"; readonl
           name="awb"
           className="rx-input rx-ltr"
           dir="ltr"
-          placeholder="REPK0000000018"
+          placeholder="REPK4829135708"
           aria-label={t.awb}
           required
           maxLength={20}

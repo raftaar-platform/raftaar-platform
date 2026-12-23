@@ -81,8 +81,8 @@ export default function Home() {
               <div className="rx-parcel" aria-label="Example parcel journey">
                 <div className="rx-parcel__head">
                   <div>
-                    <div style={{ fontSize: 13, color: "#6B5F8A" }}>Parcel</div>
-                    <div className="rx-parcel__awb">REPK0000000018</div>
+                    <div style={{ fontSize: 13, color: "#6B5F8A" }}>Example parcel · مثال</div>
+                    <div className="rx-parcel__awb">REPK4829135708</div>
                   </div>
                   <StatusChip state="OUT_FOR_DELIVERY" />
                 </div>

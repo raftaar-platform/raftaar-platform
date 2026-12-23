@@ -25,7 +25,7 @@ export function TrackForm({
           maxLength={14}
           autoComplete="off"
           spellCheck={false}
-          placeholder="REPK0000000018"
+          placeholder="REPK4829135708"
           defaultValue={defaultValue}
           className="rx-track__input"
         />

@@ -22,6 +22,6 @@ export function checkAwb(raw: string): AwbCheck {
 
 export const AWB_MESSAGES: Record<"empty" | "short" | "invalid", string> = {
   empty: "Enter your tracking number.",
-  short: "Tracking numbers have 14 characters, like REPK0000000018.",
+  short: "Tracking numbers have 14 characters, like REPK4829135708.",
   invalid: "That number doesn't look right. Please check it and try again.",
 };
