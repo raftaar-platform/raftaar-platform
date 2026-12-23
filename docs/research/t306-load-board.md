@@ -42,13 +42,15 @@ freight; we only need a tiny slice: our own parcel volume between hubs.
 6. No-show or late: score drops; two no-shows suspend bidding for 30 days.
 7. KPIs: cost per crate-km versus contracted buses, on-time arrival, bids per load, payment time.
 
-## 5. Open questions for the founder
+## 5. Founder decisions (23 Dec 2026)
 
-- Which corridors first (Peshawar–Islamabad–Multan–Rahim Yar Khan?).
-- Payment rail: bank transfer only, or JazzCash/Easypaisa for small owners.
-- Should owners also be able to carry walk-in cargo (not our crates)? Recommendation: not in the
-  first version.
-- Transporter withholding tax (s.153/s.234) needs the tax adviser before go-live (ADR 0034).
+- Payment: through every banking channel and mobile wallet (bank transfer, JazzCash, Easypaisa
+  and others), still with maker-checker approval.
+- Owners carry only Raftaar Express loads on the board, never their own separate goods.
+- Withholding tax applies to all carrier payments (rates and section to be confirmed with the tax
+  adviser before go-live, ADR 0034).
+
+Still open: which corridors first.
 
 ## Sources
 
