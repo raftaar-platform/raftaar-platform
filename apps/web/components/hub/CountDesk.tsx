@@ -3,9 +3,12 @@
 import { useState, useTransition } from "react";
 import { closeCount, type CountResult, scanStock, startCount } from "../../app/hub/count/actions";
 import { COUNT_TEXT } from "../../lib/hub/stock-count";
+import type { HubPhoto } from "../../lib/hub/hub-photos";
 import { CameraScan } from "../ui/CameraScan";
+import { HubPhotoAttach, HubPhotoStrip } from "./HubPhotoAttach";
 
 export interface ClosedCount {
+  readonly id?: string;
   readonly date: string;
   readonly expected: number;
   readonly counted: number;
@@ -17,11 +20,13 @@ export interface ClosedCount {
 export function CountDesk({
   lang,
   node,
+  photos,
   todayClosed,
   history,
 }: {
   readonly lang: "en" | "ur";
   readonly node: string;
+  readonly photos: Readonly<Record<string, readonly HubPhoto[]>>;
   readonly todayClosed: ClosedCount | null;
   readonly history: readonly ClosedCount[];
 }) {
@@ -62,6 +67,7 @@ export function CountDesk({
         </p>
       ) : null}
       {c.note ? <p>{c.note}</p> : null}
+      {c.id ? <HubPhotoStrip lang={lang} photos={photos[c.id] ?? []} /> : null}
     </div>
   );
 
@@ -125,6 +131,13 @@ export function CountDesk({
               </button>
             </form>
             <CameraScan lang={lang} onCode={(a) => scan(a)} />
+            <HubPhotoAttach
+              lang={lang}
+              node={node}
+              subject="count"
+              refId={count}
+              photos={photos[count] ?? []}
+            />
           </section>
           <section className="rx-card rx-crates__box">
             <h2>{t.close}</h2>
