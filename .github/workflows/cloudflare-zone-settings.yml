@@ -1,3 +1,4 @@
+# Re-run 24 Dec after secrets fixed.
 # T-540: some Pakistani networks reset connections that use Encrypted ClientHello (ECH) or
 # HTTP/3 on Cloudflare. This turns both off for raftaarexpress.pk and prints the result.
 # Needs repository secrets CLOUDFLARE_ZONE_TOKEN (Zone Settings: Edit) and CLOUDFLARE_ZONE_ID.
