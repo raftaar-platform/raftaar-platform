@@ -24,3 +24,48 @@ export function addressGaps(address: string): AddressGap[] {
   if (!LANDMARK.test(a)) gaps.push("landmark");
   return gaps;
 }
+
+/** Urdu spellings of city names sellers write in addresses (T-549). Keyed by English name. */
+const CITY_URDU: Readonly<Record<string, readonly string[]>> = {
+  islamabad: ["اسلام آباد"],
+  rawalpindi: ["راولپنڈی", "پنڈی"],
+  lahore: ["لاہور"],
+  karachi: ["کراچی"],
+  "rahim yar khan": ["رحیم یار خان"],
+  sadiqabad: ["صادق آباد"],
+  taxila: ["ٹیکسلا"],
+  multan: ["ملتان"],
+  faisalabad: ["فیصل آباد"],
+  peshawar: ["پشاور"],
+  quetta: ["کوئٹہ"],
+  bahawalpur: ["بہاولپور"],
+  khanpur: ["خان پور", "خانپور"],
+  liaquatpur: ["لیاقت پور"],
+  gujranwala: ["گوجرانوالہ"],
+  sialkot: ["سیالکوٹ"],
+  hyderabad: ["حیدرآباد", "حیدر آباد"],
+  sukkur: ["سکھر"],
+};
+
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z\u0600-\u06ff]+/g, "");
+
+/**
+ * The city named in an address (T-549), for pre-picking the city box. Returns a city id only
+ * when exactly one known city appears (English, joined-up English like "Rahimyarkhan", or Urdu);
+ * otherwise null, so a doubtful address never picks a city.
+ */
+export function cityInAddress(
+  address: string,
+  cities: readonly { readonly id: string; readonly name: string }[],
+): string | null {
+  const a = squash(address);
+  if (a.length < 3) return null;
+  const hits = new Set<string>();
+  for (const c of cities) {
+    const key = c.name.trim().toLowerCase();
+    const names = [c.name, ...(CITY_URDU[key] ?? [])].map(squash).filter((n) => n.length >= 3);
+    if (names.some((n) => a.includes(n))) hits.add(c.id);
+  }
+  const [only] = hits;
+  return hits.size === 1 && only !== undefined ? only : null;
+}

@@ -594,6 +594,10 @@
 }
 
 /* crate and seal desk (T-131) */
+/* T-549: crate codes and tracking numbers stay on one line (e.g. "CR-ISB-0002"). */
+.rx-nowrap {
+  white-space: nowrap;
+}
 .rx-crates {
   display: grid;
   gap: 20px;

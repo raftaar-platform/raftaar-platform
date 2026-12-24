@@ -1,11 +1,13 @@
 "use client";
 
+import { cityInAddress } from "@raftaar/domain";
 import { AddressHint } from "../ui/AddressHint";
 import { useSavedBuyer } from "../booking/useSavedBuyer";
 import { useActionState, useEffect, useState } from "react";
 import { bookParcel, type BookState, previewPrice } from "../../app/seller/book/actions";
 import { type QuoteView, rupeesToMinor } from "../../lib/booking/booking";
 import { BOOKING_TEXT, type BookingLang } from "../../lib/booking/booking-text";
+import type { LastParcelDefaults } from "../../lib/booking/last-parcel";
 import { rs } from "../../lib/shared/format";
 
 interface Props {
@@ -14,21 +16,47 @@ interface Props {
   readonly pickupCity: string | null;
   readonly codLimitMinor: number;
   readonly bookingKey: string;
+  /** T-549: weight and declared value from the seller's last parcel. */
+  readonly last?: LastParcelDefaults | null;
 }
 
 /**
  * Booking form (T-054). Plain HTML checks catch typos at once; the price is asked from the
  * server as the seller types (debounced); the database checks everything again on booking.
  */
-export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKey }: Props) {
+export function BookingForm({
+  lang,
+  cities,
+  pickupCity,
+  codLimitMinor,
+  bookingKey,
+  last = null,
+}: Props) {
   const t = BOOKING_TEXT[lang];
   const [state, action, pending] = useActionState<BookState, FormData>(bookParcel, { error: null });
-  const [f, setF] = useState({ city: "", weight: "", cod: "", declared: "" });
+  const [f, setF] = useState({
+    city: "",
+    weight: last?.weightKg ?? "",
+    cod: "",
+    declared: last?.declared ?? "",
+  });
   const [addr, setAddr] = useState("");
+  const [cityTouched, setCityTouched] = useState(false);
+  const [cityGuessed, setCityGuessed] = useState(false);
+  // T-549: pick the city from the address while the seller has not chosen one themselves.
+  const onAddressText = (text: string) => {
+    setAddr(text);
+    if (cityTouched) return;
+    const guess = cityInAddress(text, cities);
+    if (guess) {
+      setF((p) => (p.city && !cityGuessed ? p : { ...p, city: guess }));
+      setCityGuessed(true);
+    }
+  };
   const [quote, setQuote] = useState<QuoteView | null>(null);
   const saved = useSavedBuyer({
     onCity: (city) => setF((p) => ({ ...p, city })),
-    onAddress: setAddr,
+    onAddress: onAddressText,
   });
   const limit = rs(codLimitMinor);
   const codMinor = rupeesToMinor(f.cod);
@@ -111,7 +139,7 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
             minLength={5}
             maxLength={500}
             aria-describedby="address-hint"
-            onChange={(e) => setAddr(e.target.value)}
+            onChange={(e) => onAddressText(e.target.value)}
           />
           <span id="address-hint" className="rx-field__hint">
             {t.addressHint}
@@ -126,7 +154,12 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
             className="rx-input rx-select"
             required
             value={f.city}
-            onChange={set("city")}
+            onChange={(e) => {
+              setCityTouched(true);
+              setCityGuessed(false);
+              set("city")(e);
+            }}
+            aria-describedby={cityGuessed ? "city-hint" : undefined}
           >
             <option value="">{t.chooseCity}</option>
             {cities.map((c) => (
@@ -135,6 +168,11 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
               </option>
             ))}
           </select>
+          {cityGuessed ? (
+            <span id="city-hint" className="rx-field__hint" role="status">
+              {t.cityFromAddress}
+            </span>
+          ) : null}
         </label>
       </fieldset>
 
@@ -155,7 +193,7 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
               aria-describedby="weight-hint"
             />
             <span id="weight-hint" className="rx-field__hint">
-              {t.weightHint}
+              {last && f.weight === last.weightKg ? t.fromLastParcel : t.weightHint}
             </span>
           </label>
           <label className="rx-field" htmlFor="cod">
@@ -195,7 +233,7 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
             aria-describedby="declared-hint"
           />
           <span id="declared-hint" className="rx-field__hint">
-            {t.declaredHint}
+            {last?.declared && f.declared === last.declared ? t.fromLastParcel : t.declaredHint}
           </span>
         </label>
       </fieldset>
