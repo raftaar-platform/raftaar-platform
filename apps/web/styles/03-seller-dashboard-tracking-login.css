@@ -185,3 +185,136 @@ a.rx-dash__navitem:hover:not(.is-active) {
   background: var(--rx-surface-muted);
   color: var(--rx-ink);
 }
+
+/* Track result v2 (T-511): status first, five-step progress, what happens next. */
+.rx-trk {
+  display: grid;
+  gap: 20px;
+}
+.rx-trk__hero {
+  --tone: var(--rx-brand);
+  padding: 20px;
+  border-radius: var(--rx-radius-lg);
+  background: var(--rx-bg-card);
+  border-inline-start: 6px solid var(--tone);
+  box-shadow: var(--rx-elev-1);
+}
+.rx-trk__hero--success {
+  --tone: var(--rx-tone-success-fg);
+}
+.rx-trk__hero--warning {
+  --tone: var(--rx-tone-warning-fg);
+}
+.rx-trk__hero--danger {
+  --tone: var(--rx-tone-danger-fg);
+}
+.rx-trk__hero--active {
+  --tone: var(--rx-action);
+}
+.rx-trk__awb {
+  margin: 0;
+  font-size: var(--rx-type-small);
+  letter-spacing: 0.06em;
+  color: var(--rx-text-muted);
+}
+.rx-trk__status {
+  margin: 4px 0 6px;
+  font-family: var(--rx-font-heading);
+  font-size: var(--rx-type-title);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--tone);
+}
+.rx-trk__next {
+  margin: 0 0 16px;
+  font-size: var(--rx-type-body);
+}
+.rx-trk__route {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.rx-trk__route small {
+  display: block;
+  font-weight: 400;
+  font-size: var(--rx-type-caption);
+  color: var(--rx-text-muted);
+}
+.rx-trk__line {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--tone) 0 8px, transparent 8px 14px);
+}
+.rx-trk__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  counter-reset: step;
+}
+.rx-trk__steps li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: var(--rx-type-caption);
+  color: var(--rx-text-muted);
+  position: relative;
+}
+.rx-trk__steps li span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--rx-border);
+  background: var(--rx-bg-card);
+  font-weight: 700;
+  font-size: var(--rx-type-small);
+  transition: background var(--rx-motion-standard) var(--rx-ease-standard);
+}
+.rx-trk__steps li.is-done span {
+  background: var(--rx-brand);
+  border-color: var(--rx-brand);
+  color: var(--rx-text-on-brand);
+}
+.rx-trk__steps li.is-now {
+  color: var(--rx-text);
+  font-weight: 700;
+}
+.rx-trk__steps li.is-now span {
+  border-color: var(--rx-action);
+  color: var(--rx-action);
+  box-shadow: 0 0 0 4px var(--rx-tone-danger-bg);
+}
+.rx-trk__steps.is-off li span {
+  opacity: 0.5;
+}
+.rx-trk__h {
+  margin: 0;
+  font-size: var(--rx-type-heading);
+}
+.rx-trk__help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rx-trk__privacy {
+  margin: 0;
+  font-size: var(--rx-type-small);
+  color: var(--rx-text-muted);
+}
+[lang="ur"] .rx-trk__steps li {
+  font-size: var(--rx-type-small);
+  line-height: 1.8;
+}
+[lang="ur"] .rx-trk__status {
+  line-height: 1.9;
+  font-family: var(--rx-font-urdu);
+}
+[lang="ur"] .rx-trk__next {
+  line-height: 2.1;
+}

@@ -3,11 +3,12 @@ import { pageMeta } from "../../lib/public/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
-import { StatusChip } from "../../components/ui/StatusChip";
 import { TrackForm } from "../../components/ui/TrackForm";
 import { AWB_MESSAGES, checkAwb } from "../../lib/shared/awb-input";
 import { STATUS } from "../../lib/shared/status";
 import { trackParcel, type TrackResult } from "../../lib/public/tracking";
+import { nextStep, offRoute, stageOf, STAGES } from "../../lib/public/track-journey";
+import { SITE_URL } from "../../lib/public/site-map";
 
 export const metadata: Metadata = pageMeta("/track", "Track your parcel");
 
@@ -24,6 +25,10 @@ const T = {
     busy: "Too many lookups right now. Please wait a minute and try again.",
     down: "Tracking is temporarily unavailable. Please try again shortly.",
     privacy: "For privacy, this page never shows names, phone numbers, addresses or amounts.",
+    progress: "Delivery progress",
+    share: "Share on WhatsApp",
+    shareText: "Track my Raftaar parcel:",
+    help: "Need help?",
     lang: "اردو",
   },
   ur: {
@@ -38,6 +43,10 @@ const T = {
     busy: "اس وقت بہت زیادہ تلاش ہو رہی ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔",
     down: "ٹریکنگ عارضی طور پر دستیاب نہیں۔ تھوڑی دیر بعد کوشش کریں۔",
     privacy: "رازداری کے لیے یہ صفحہ کبھی نام، فون نمبر، پتہ یا رقم نہیں دکھاتا۔",
+    progress: "ڈیلیوری کی پیش رفت",
+    share: "واٹس ایپ پر بھیجیں",
+    shareText: "میرا رفتار پارسل ٹریک کریں:",
+    help: "مدد چاہیے؟",
     lang: "English",
   },
 } as const;
@@ -110,45 +119,73 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
             </Banner>
           ) : null}
           {result && result.found ? (
-            <section className="rx-parcel" aria-label={result.awb}>
-              <div className="rx-parcel__head">
-                <div className="rx-parcel__awb rx-ltr">{result.awb}</div>
-                <StatusChip state={result.state} lang={lang} />
+            <section className="rx-trk" aria-label={result.awb}>
+              <div className={`rx-trk__hero rx-trk__hero--${STATUS[result.state].tone}`}>
+                <p className="rx-trk__awb rx-ltr">{result.awb}</p>
+                <p className="rx-trk__status" role="status">
+                  {lang === "ur" ? STATUS[result.state].ur : STATUS[result.state].en}
+                </p>
+                <p className="rx-trk__next">{nextStep(result.state, lang)}</p>
+                <div className="rx-trk__route">
+                  <span>
+                    <small>{t.from}</small>
+                    {result.origin_city ?? "—"}
+                  </span>
+                  <span className="rx-trk__line" aria-hidden="true" />
+                  <span>
+                    <small>{t.to}</small>
+                    {result.destination_city ?? "—"}
+                  </span>
+                </div>
               </div>
-              <dl className="rx-track-facts">
-                <div>
-                  <dt>{t.from}</dt>
-                  <dd>{result.origin_city ?? "—"}</dd>
-                </div>
-                <div>
-                  <dt>{t.to}</dt>
-                  <dd>{result.destination_city ?? "—"}</dd>
-                </div>
-                {result.linehaul && (result.linehaul.bilty || result.linehaul.carrier) ? (
-                  <div>
-                    <dt>{lang === "ur" ? "بس / ٹرک" : "Bus / truck"}</dt>
-                    <dd>
-                      {result.linehaul.carrier ?? ""}
-                      {result.linehaul.bilty ? (
-                        <>
-                          {result.linehaul.carrier ? " · " : ""}
-                          {lang === "ur" ? "بلٹی" : "Bilty"}{" "}
-                          <span className="rx-ltr">{result.linehaul.bilty}</span>
-                        </>
-                      ) : null}
-                    </dd>
-                  </div>
-                ) : null}
-                {result.delivered_at ? (
-                  <div>
-                    <dt>{t.delivered}</dt>
-                    <dd>{when(result.delivered_at, lang)}</dd>
-                  </div>
-                ) : null}
-              </dl>
-              <h2 className="rx-card__title" style={{ marginTop: 8 }}>
-                {t.journey}
-              </h2>
+
+              <ol
+                className={`rx-trk__steps${offRoute(result.state) ? " is-off" : ""}`}
+                aria-label={t.progress}
+              >
+                {STAGES.map((st, i) => {
+                  const now = stageOf(result.state);
+                  return (
+                    <li
+                      key={st.en}
+                      className={i < now ? "is-done" : i === now ? "is-now" : ""}
+                      aria-current={i === now ? "step" : undefined}
+                    >
+                      <span aria-hidden="true">{i < now ? "✓" : i + 1}</span>
+                      {lang === "ur" ? st.ur : st.en}
+                    </li>
+                  );
+                })}
+              </ol>
+
+              {(result.linehaul && (result.linehaul.bilty || result.linehaul.carrier)) ||
+              result.delivered_at ? (
+                <dl className="rx-track-facts">
+                  {result.linehaul && (result.linehaul.bilty || result.linehaul.carrier) ? (
+                    <div>
+                      <dt>{lang === "ur" ? "بس / ٹرک" : "Bus / truck"}</dt>
+                      <dd>
+                        {result.linehaul.carrier ?? ""}
+                        {result.linehaul.bilty ? (
+                          <>
+                            {result.linehaul.carrier ? " · " : ""}
+                            {lang === "ur" ? "بلٹی" : "Bilty"}{" "}
+                            <span className="rx-ltr">{result.linehaul.bilty}</span>
+                          </>
+                        ) : null}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {result.delivered_at ? (
+                    <div>
+                      <dt>{t.delivered}</dt>
+                      <dd>{when(result.delivered_at, lang)}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              ) : null}
+
+              <h2 className="rx-trk__h">{t.journey}</h2>
               <ol className="rx-timeline">
                 {[...result.events].reverse().map((e, i) => (
                   <li key={`${e.at}-${i}`} className={i === 0 ? "is-now" : ""}>
@@ -160,7 +197,21 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
                   </li>
                 ))}
               </ol>
-              <p style={{ fontSize: 13, color: "#6B5F8A", margin: "16px 0 0" }}>{t.privacy}</p>
+
+              <div className="rx-trk__help">
+                <a
+                  className="rx-btn rx-btn--secondary"
+                  href={`https://wa.me/?text=${encodeURIComponent(`${t.shareText} ${SITE_URL}/track?awb=${result.awb}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t.share}
+                </a>
+                <Link className="rx-btn rx-btn--ghost" href="/contact">
+                  {t.help}
+                </Link>
+              </div>
+              <p className="rx-trk__privacy">{t.privacy}</p>
             </section>
           ) : null}
         </div>
