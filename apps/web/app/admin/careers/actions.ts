@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { lines, SLUG } from "../../../lib/careers";
+import { lines, SLUG } from "../../../lib/public/careers";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

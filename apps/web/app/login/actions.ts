@@ -2,9 +2,9 @@
 
 import { loginCodeInput, loginEmailInput } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
-import { safeSellerNext } from "../../lib/login-next";
-import { isLang } from "../../lib/login-text";
-import { staffMfaStatus } from "../../lib/staff-auth";
+import { safeSellerNext } from "../../lib/staff/login-next";
+import { isLang } from "../../lib/staff/login-text";
+import { staffMfaStatus } from "../../lib/staff/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
 
 function back(params: Record<string, string>): never {

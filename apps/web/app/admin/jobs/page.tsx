@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { JOB_MESSAGES, parseJobsOverview, queueHealth } from "../../../lib/jobs-admin";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { JOB_MESSAGES, parseJobsOverview, queueHealth } from "../../../lib/admin/jobs-admin";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { retryJob } from "./actions";
 

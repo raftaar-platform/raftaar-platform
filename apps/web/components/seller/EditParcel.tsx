@@ -8,8 +8,13 @@ import {
   restoreVersion,
   saveEdit,
 } from "../../app/seller/parcels/[awb]/actions";
-import { changedFields, gramsToKg, localPhone, type ParcelHistory } from "../../lib/edit-parcel";
-import { EDIT_TEXT } from "../../lib/edit-parcel-text";
+import {
+  changedFields,
+  gramsToKg,
+  localPhone,
+  type ParcelHistory,
+} from "../../lib/booking/edit-parcel";
+import { EDIT_TEXT } from "../../lib/booking/edit-parcel-text";
 import { Banner } from "../ui/Feedback";
 
 const rs = (minor: number) => `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;

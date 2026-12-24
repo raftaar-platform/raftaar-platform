@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gateFor, parseBookingContext } from "../lib/booking-context";
+import { gateFor, parseBookingContext } from "../lib/booking/booking-context";
 
 describe("booking gate", () => {
   it("opens only for an approved seller with an active rate card", () => {

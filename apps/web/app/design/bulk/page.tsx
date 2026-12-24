@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { BulkBooking } from "../../../components/seller/BulkBooking";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { checkCsv } from "../../../lib/bulk-booking";
-import { BULK_TEXT } from "../../../lib/bulk-text";
+import { checkCsv } from "../../../lib/booking/bulk-booking";
+import { BULK_TEXT } from "../../../lib/booking/bulk-text";
 
 export const metadata: Metadata = { title: "Bulk booking (sample)", robots: { index: false } };
 

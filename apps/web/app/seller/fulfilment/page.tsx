@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { PACKAGING_LABEL, PACKAGINGS, priceMonth } from "../../../lib/fulfilment";
+import { PACKAGING_LABEL, PACKAGINGS, priceMonth } from "../../../lib/seller/fulfilment";
 
 import { supabaseServer } from "../../../lib/supabase/server";
 import { cancelOrder, createOrder, saveSku } from "./actions";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { countUp, FIRST_GOAL, goalProgress } from "../lib/delivery-goal";
+import { countUp, FIRST_GOAL, goalProgress } from "../lib/public/delivery-goal";
 
 /** Live delivered-parcel counter since 22 Jan 2026 with progress to the next goal (T-167, T-173). */
 export function DeliveryCounter() {

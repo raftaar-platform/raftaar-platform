@@ -9,9 +9,9 @@ import {
   goLiveChecks,
   type PilotDaily,
   whatsappLink,
-} from "../../../lib/pilot";
-import { CARDS_FOR_ROLE } from "../../../lib/sop-cards";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+} from "../../../lib/admin/pilot";
+import { CARDS_FOR_ROLE } from "../../../lib/staff/sop-cards";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { rs } from "../../../lib/shared/format";
 

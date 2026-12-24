@@ -1,8 +1,8 @@
-import { code128Path, qrPath } from "../../lib/barcode";
-import { CONTACT } from "../../lib/contact";
-import { kg, type LabelData, labelDate, localPhone, SERVICE_LABEL } from "../../lib/labels";
+import { code128Path, qrPath } from "../../lib/shared/barcode";
+import { CONTACT } from "../../lib/public/contact";
+import { kg, type LabelData, labelDate, localPhone, SERVICE_LABEL } from "../../lib/booking/labels";
 
-import { SITE_URL } from "../../lib/site-map";
+import { SITE_URL } from "../../lib/public/site-map";
 import { rs } from "../../lib/shared/format";
 
 /**

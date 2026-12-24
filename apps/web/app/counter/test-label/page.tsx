@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LabelSheet } from "../../../components/labels/LabelSheet";
-import { TEST_LABEL } from "../../../lib/counter-device";
+import { TEST_LABEL } from "../../../lib/counter/counter-device";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Test label", robots: { index: false } };

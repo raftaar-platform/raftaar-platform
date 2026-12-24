@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { LabelData } from "../../lib/labels";
-import { LABELS_TEXT } from "../../lib/labels-text";
+import type { LabelData } from "../../lib/booking/labels";
+import { LABELS_TEXT } from "../../lib/booking/labels-text";
 import { ShippingLabel } from "./ShippingLabel";
 import { PrintButton } from "./PrintButton";
 

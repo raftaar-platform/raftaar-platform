@@ -1,7 +1,7 @@
 import { formatAwb, PARCEL_STATES } from "@raftaar/domain";
 import { describe, expect, it } from "vitest";
-import { checkAwb, normalizeAwbInput } from "../lib/awb-input";
-import { STATUS } from "../lib/status";
+import { checkAwb, normalizeAwbInput } from "../lib/shared/awb-input";
+import { STATUS } from "../lib/shared/status";
 
 describe("tracking box", () => {
   it("keeps only letters and digits, upper case, 14 at most", () => {
@@ -30,8 +30,8 @@ describe("parcel status words", () => {
 describe("seller menu (T-094)", () => {
   it("has one section per menu label, in order, and every item links", async () => {
     const { SELLER_SECTIONS, sectionHref, isSellerSection } =
-      await import("../lib/seller-sections");
-    const { SELLER_TEXT } = await import("../lib/seller-text");
+      await import("../lib/seller/seller-sections");
+    const { SELLER_TEXT } = await import("../lib/seller/seller-text");
     expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.en.nav.length);
     expect(SELLER_SECTIONS.length).toBe(SELLER_TEXT.ur.nav.length);
     expect(sectionHref("", "ur")).toBe("/seller?lang=ur");
@@ -42,7 +42,7 @@ describe("seller menu (T-094)", () => {
   });
 
   it("has Urdu and English text for every unbuilt section", async () => {
-    const { SELLER_SECTIONS, SECTION_TEXT } = await import("../lib/seller-sections");
+    const { SELLER_SECTIONS, SECTION_TEXT } = await import("../lib/seller/seller-sections");
     for (const s of SELLER_SECTIONS.filter((x) => x !== "")) {
       expect(SECTION_TEXT.en[s].title.length).toBeGreaterThan(2);
       expect(SECTION_TEXT.ur[s].body.length).toBeGreaterThan(10);
@@ -52,7 +52,7 @@ describe("seller menu (T-094)", () => {
 
 describe("login text (T-094)", () => {
   it("covers sign-in, sign-up and the no-account error in both languages", async () => {
-    const { LOGIN_TEXT, isLoginError } = await import("../lib/login-text");
+    const { LOGIN_TEXT, isLoginError } = await import("../lib/staff/login-text");
     for (const l of ["en", "ur"] as const) {
       expect(LOGIN_TEXT[l].tabSignup.length).toBeGreaterThan(3);
       expect(LOGIN_TEXT[l].errors.noaccount.length).toBeGreaterThan(10);
@@ -64,7 +64,7 @@ describe("login text (T-094)", () => {
 
 describe("public contact (T-094)", () => {
   it("builds a mail link with an encoded subject", async () => {
-    const { mailto, CONTACT } = await import("../lib/contact");
+    const { mailto, CONTACT } = await import("../lib/public/contact");
     expect(mailto("Hub / outlet")).toBe(`mailto:${CONTACT.email}?subject=Hub%20%2F%20outlet`);
     expect(CONTACT.email.endsWith("@raftaarexpress.pk")).toBe(true);
   });
@@ -72,7 +72,7 @@ describe("public contact (T-094)", () => {
 
 describe("public phone (T-094)", () => {
   it("is in international format so call and WhatsApp links work", async () => {
-    const { CONTACT, whatsapp } = await import("../lib/contact");
+    const { CONTACT, whatsapp } = await import("../lib/public/contact");
     expect(CONTACT.phone).toMatch(/^\+92\d{10}$/);
     expect(whatsapp("Hi")).toBe("https://wa.me/923176468573?text=Hi");
   });
@@ -80,7 +80,7 @@ describe("public phone (T-094)", () => {
 
 describe("team and social (T-097)", () => {
   it("lists five official social pages over https, without tracking parameters", async () => {
-    const { SOCIAL } = await import("../lib/contact");
+    const { SOCIAL } = await import("../lib/public/contact");
     expect(SOCIAL.map((s) => s.name)).toEqual([
       "Facebook",
       "Instagram",
@@ -95,7 +95,7 @@ describe("team and social (T-097)", () => {
   });
 
   it("shows the founder as Founder & Chairman and initials when a photo is missing", async () => {
-    const { TEAM, initials } = await import("../lib/contact");
+    const { TEAM, initials } = await import("../lib/public/contact");
     expect(TEAM[0]?.role).toBe("Founder & Chairman");
     expect(TEAM.some((m) => m.role.toLowerCase().includes("ceo"))).toBe(false);
     expect(initials("Syed Wajahat Ali")).toBe("SW");
@@ -104,7 +104,7 @@ describe("team and social (T-097)", () => {
 
 describe("seller sign-up screen (T-052)", () => {
   it("has the same keys in Urdu and English", async () => {
-    const { ONBOARDING_TEXT } = await import("../lib/onboarding-text");
+    const { ONBOARDING_TEXT } = await import("../lib/seller/onboarding-text");
     const keys = (o: object): string[] =>
       Object.entries(o).flatMap(([k, v]) =>
         typeof v === "object" && v !== null ? keys(v).map((x) => `${k}.${x}`) : [k],
@@ -113,7 +113,7 @@ describe("seller sign-up screen (T-052)", () => {
   });
 
   it("counts steps as done only when everything in them is there", async () => {
-    const { stepsDone, canEdit, localPhone } = await import("../lib/onboarding-data");
+    const { stepsDone, canEdit, localPhone } = await import("../lib/seller/onboarding-data");
     const base = {
       sellerId: "s1",
       applicationRef: "RXS-000001",

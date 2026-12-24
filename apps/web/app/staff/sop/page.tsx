@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { SOP_CARDS } from "../../../lib/sop-cards";
+import { SOP_CARDS } from "../../../lib/staff/sop-cards";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "SOP cards", robots: { index: false } };

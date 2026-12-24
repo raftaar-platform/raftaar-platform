@@ -135,13 +135,13 @@ and one advisor finding were fixed in this PR. Open items are listed at the end.
 
 ## V12 Files and resources
 
-| ID     | Requirement (short)           | Evidence                                                                             | Status |
-| ------ | ----------------------------- | ------------------------------------------------------------------------------------ | ------ |
-| 12.1.1 | Large files rejected          | Every bucket has a size limit (1-5 MB); server actions capped at 6 MB                | Pass   |
-| 12.2.1 | File type checked by content  | Bucket MIME allow-lists; CNIC photo checks real JPEG/PNG bytes (`lib/cnic-photo.ts`) | Pass   |
-| 12.4.1 | Files stored outside web root | All 8 buckets private; signed URLs valid 10 minutes                                  | Pass   |
-| 12.5.1 | Only safe file types served   | Signed URLs only for images and PDFs                                                 | Pass   |
-| 12.6.1 | No SSRF via files             | No URL-based uploads                                                                 | Pass   |
+| ID     | Requirement (short)           | Evidence                                                                                   | Status |
+| ------ | ----------------------------- | ------------------------------------------------------------------------------------------ | ------ |
+| 12.1.1 | Large files rejected          | Every bucket has a size limit (1-5 MB); server actions capped at 6 MB                      | Pass   |
+| 12.2.1 | File type checked by content  | Bucket MIME allow-lists; CNIC photo checks real JPEG/PNG bytes (`lib/admin/cnic-photo.ts`) | Pass   |
+| 12.4.1 | Files stored outside web root | All 8 buckets private; signed URLs valid 10 minutes                                        | Pass   |
+| 12.5.1 | Only safe file types served   | Signed URLs only for images and PDFs                                                       | Pass   |
+| 12.6.1 | No SSRF via files             | No URL-based uploads                                                                       | Pass   |
 
 ## V13 API
 

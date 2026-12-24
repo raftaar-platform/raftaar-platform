@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { collectParcel, sendCollectionCode } from "../../app/hub/collect/actions";
-import { type CollectResult, COLLECT_TEXT, type Waiting } from "../../lib/collection";
+import { type CollectResult, COLLECT_TEXT, type Waiting } from "../../lib/rider/collection";
 import { PhotoPick } from "../ui/PhotoPick";
 
 const rs = (minor: number) => `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;

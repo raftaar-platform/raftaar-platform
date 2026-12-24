@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isPackaging } from "../../../lib/fulfilment";
+import { isPackaging } from "../../../lib/seller/fulfilment";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

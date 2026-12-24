@@ -3,9 +3,9 @@
 import { pickedFile } from "../../../components/ui/PhotoPick";
 import { cnicInput, kycFileInput, payoutAccountInput, sellerProfileInput } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
-import { checkCnicPhoto } from "../../../lib/cnic-photo";
-import type { OnboardingError } from "../../../lib/onboarding-text";
-import { ownedSellerId } from "../../../lib/onboarding-data";
+import { checkCnicPhoto } from "../../../lib/admin/cnic-photo";
+import type { OnboardingError } from "../../../lib/seller/onboarding-text";
+import { ownedSellerId } from "../../../lib/seller/onboarding-data";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 const DOC_KINDS = ["cnic_front", "cnic_back"] as const;

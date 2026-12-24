@@ -3,9 +3,9 @@
 import { useActionState, useEffect, useState } from "react";
 import { type CounterState, counterBook } from "../../app/counter/actions";
 import { previewPrice } from "../../app/seller/book/actions";
-import type { QuoteView } from "../../lib/booking";
-import { WALLET_PROVIDERS } from "../../lib/counter-booking";
-import { COUNTER_BOOKING_TEXT } from "../../lib/counter-booking-text";
+import type { QuoteView } from "../../lib/booking/booking";
+import { WALLET_PROVIDERS } from "../../lib/counter/counter-booking";
+import { COUNTER_BOOKING_TEXT } from "../../lib/counter/counter-booking-text";
 import { Banner } from "../ui/Feedback";
 
 const rs = (minor: number) => `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;

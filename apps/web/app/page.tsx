@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "../components/JsonLd";
-import { COD_FEE, RATE_CARD } from "../lib/public-info";
-import { courierServiceLd, pageMeta, SERVED_CITIES } from "../lib/seo";
+import { COD_FEE, RATE_CARD } from "../lib/public/public-info";
+import { courierServiceLd, pageMeta, SERVED_CITIES } from "../lib/public/seo";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { HeroStory } from "../components/home/HeroStory";
 import { DeliveryCounter } from "../components/DeliveryCounter";

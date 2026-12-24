@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { type ApplyState, uploadRiderDoc } from "../../app/apply/rider/actions";
-import { APPLY_TEXT, needsExpiry, type RiderDocKind } from "../../lib/rider-apply";
+import { APPLY_TEXT, needsExpiry, type RiderDocKind } from "../../lib/public/rider-apply";
 import { Banner } from "../ui/Feedback";
 import { PhotoPick, pickedFile } from "../ui/PhotoPick";
 

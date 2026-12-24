@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LabelSheet } from "../../../components/labels/LabelSheet";
-import { parseAwbList, parseLabelRows } from "../../../lib/labels";
+import { parseAwbList, parseLabelRows } from "../../../lib/booking/labels";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Print labels", robots: { index: false } };

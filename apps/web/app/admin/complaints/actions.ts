@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { isOutcome } from "../../../lib/complaints";
+import { isOutcome } from "../../../lib/public/complaints";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

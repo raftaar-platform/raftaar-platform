@@ -4,7 +4,7 @@ import {
   counterErrorFrom,
   parseReceipt,
   receiptLabel,
-} from "../lib/counter-booking";
+} from "../lib/counter/counter-booking";
 
 describe("counter booking", () => {
   it("cleans wallet transaction IDs", () => {

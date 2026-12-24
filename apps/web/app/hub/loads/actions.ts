@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { pkLocalToIso, rupeesToMinor } from "../../../lib/load-board";
+import { pkLocalToIso, rupeesToMinor } from "../../../lib/hub/load-board";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

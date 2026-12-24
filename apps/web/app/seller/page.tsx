@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { SellerDashboard } from "../../components/seller/SellerDashboard";
-import { EMPTY_DASHBOARD } from "../../lib/seller-dashboard";
-import { loadSellerDashboard } from "../../lib/seller-data";
-import { SELLER_TEXT } from "../../lib/seller-text";
+import { EMPTY_DASHBOARD } from "../../lib/seller/seller-dashboard";
+import { loadSellerDashboard } from "../../lib/seller/seller-data";
+import { SELLER_TEXT } from "../../lib/seller/seller-text";
 import { supabaseServer } from "../../lib/supabase/server";
 import { signOut } from "../login/actions";
 

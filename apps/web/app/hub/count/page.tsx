@@ -4,8 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { businessDate } from "@raftaar/domain";
 import { type ClosedCount, CountDesk } from "../../../components/hub/CountDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { COUNT_TEXT } from "../../../lib/stock-count";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { COUNT_TEXT } from "../../../lib/hub/stock-count";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Stock count", robots: { index: false } };

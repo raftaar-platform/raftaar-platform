@@ -1,4 +1,4 @@
-import type { LegalDoc } from "../lib/legal";
+import type { LegalDoc } from "../lib/public/legal";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 
 /** Shared layout for the privacy policy and terms of service. */

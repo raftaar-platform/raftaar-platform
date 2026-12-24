@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kg, labelDate, localPhone, parseAwbList, parseLabelRows } from "../lib/labels";
+import { kg, labelDate, localPhone, parseAwbList, parseLabelRows } from "../lib/booking/labels";
 
 describe("labels", () => {
   it("keeps valid AWBs once, in order, from commas, spaces or repeats", () => {

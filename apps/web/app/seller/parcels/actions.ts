@@ -2,7 +2,12 @@
 
 import { isValidAwb } from "@raftaar/domain";
 import { revalidatePath } from "next/cache";
-import { isPickupDate, isSlot, type PickupError, pickupErrorFrom } from "../../../lib/parcels-list";
+import {
+  isPickupDate,
+  isSlot,
+  type PickupError,
+  pickupErrorFrom,
+} from "../../../lib/booking/parcels-list";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export type PickupResult =

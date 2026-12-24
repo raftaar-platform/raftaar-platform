@@ -6,7 +6,7 @@ import {
   quoteView,
   rupeesToMinor,
   serviceFor,
-} from "../lib/booking";
+} from "../lib/booking/booking";
 
 describe("booking form helpers", () => {
   it("picks the service from the route", () => {

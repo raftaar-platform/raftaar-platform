@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { NEWS_TEXT, paragraphs, parseNews, pkDateLong } from "../../../lib/careers";
+import { NEWS_TEXT, paragraphs, parseNews, pkDateLong } from "../../../lib/public/careers";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{2,79}$/;

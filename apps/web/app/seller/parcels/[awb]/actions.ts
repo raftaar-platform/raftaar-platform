@@ -2,8 +2,8 @@
 
 import { pkMobile } from "@raftaar/schemas";
 import { revalidatePath } from "next/cache";
-import { kgToGrams, rupeesToMinor } from "../../../../lib/booking";
-import { type EditError, editErrorFrom } from "../../../../lib/edit-parcel";
+import { kgToGrams, rupeesToMinor } from "../../../../lib/booking/booking";
+import { type EditError, editErrorFrom } from "../../../../lib/booking/edit-parcel";
 import { supabaseServer } from "../../../../lib/supabase/server";
 import { UUID } from "../../../../lib/shared/format";
 

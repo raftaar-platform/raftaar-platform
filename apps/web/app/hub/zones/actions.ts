@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { keywordList } from "../../../lib/hub-sort";
+import { keywordList } from "../../../lib/hub/hub-sort";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

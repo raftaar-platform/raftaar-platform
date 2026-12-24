@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { isLoginError } from "../lib/login-text";
-import { isStaff2faError, STAFF_2FA_TEXT } from "../lib/staff-2fa-text";
-import { parseMfaStatus, safeStaffNext, STAFF_HOME } from "../lib/staff-auth";
+import { isLoginError } from "../lib/staff/login-text";
+import { isStaff2faError, STAFF_2FA_TEXT } from "../lib/staff/staff-2fa-text";
+import { parseMfaStatus, safeStaffNext, STAFF_HOME } from "../lib/staff/staff-auth";
 
 describe("staff two-step sign-in", () => {
   it("reads the database status and treats anything else as none", () => {

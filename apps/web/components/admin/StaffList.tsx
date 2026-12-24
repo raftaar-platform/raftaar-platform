@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { deactivate, reset2fa, revokeDevice, revokeRole } from "../../app/admin/staff/actions";
-import { needs2fa, ROLE_LABEL, type StaffMember } from "../../lib/staff-admin";
+import { needs2fa, ROLE_LABEL, type StaffMember } from "../../lib/staff/staff-admin";
 
 const when = (iso: string | null) =>
   iso

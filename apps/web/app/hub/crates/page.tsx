@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { type CrateRow, CrateDesk } from "../../../components/hub/CrateDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { CRATE_TEXT } from "../../../lib/crates";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { CRATE_TEXT } from "../../../lib/hub/crates";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Crates", robots: { index: false } };

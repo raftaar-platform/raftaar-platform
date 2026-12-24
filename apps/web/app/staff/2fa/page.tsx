@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 import { Field } from "../../../components/ui/Field";
-import { isLang } from "../../../lib/login-text";
-import { isStaff2faError, STAFF_2FA_TEXT } from "../../../lib/staff-2fa-text";
-import { safeStaffNext, staffMfaStatus } from "../../../lib/staff-auth";
+import { isLang } from "../../../lib/staff/login-text";
+import { isStaff2faError, STAFF_2FA_TEXT } from "../../../lib/staff/staff-2fa-text";
+import { safeStaffNext, staffMfaStatus } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { verifyStaffCode } from "./actions";
 

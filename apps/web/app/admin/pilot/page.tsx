@@ -10,8 +10,8 @@ import {
   type PilotStage,
   pilotInviteText,
   whatsappLink,
-} from "../../../lib/pilot";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+} from "../../../lib/admin/pilot";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { addPilot, removePilot } from "./actions";
 

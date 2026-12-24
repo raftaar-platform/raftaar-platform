@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { INCIDENT_MSG, parseQueue, SEVERITY_LABEL } from "../../../lib/incidents-queue";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { INCIDENT_MSG, parseQueue, SEVERITY_LABEL } from "../../../lib/hub/incidents-queue";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { closeIncident, noteIncident, reportIncident, takeIncident } from "./actions";
 

@@ -6,7 +6,7 @@ import {
   gramsToKg,
   localPhone,
   parseHistory,
-} from "../lib/edit-parcel";
+} from "../lib/booking/edit-parcel";
 
 const details = {
   name: "Ahmed",

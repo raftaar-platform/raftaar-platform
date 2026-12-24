@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { submitBid } from "../../app/b/[token]/actions";
-import { BOARD_TEXT, type BidResult } from "../../lib/load-board";
+import { BOARD_TEXT, type BidResult } from "../../lib/hub/load-board";
 
 export function BidForm({
   token,

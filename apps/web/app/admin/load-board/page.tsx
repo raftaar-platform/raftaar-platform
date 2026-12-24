@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { LinkDesk } from "../../../components/board/LinkDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 
-import { SITE_URL } from "../../../lib/site-map";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { SITE_URL } from "../../../lib/public/site-map";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { pkTime, rs } from "../../../lib/shared/format";
 

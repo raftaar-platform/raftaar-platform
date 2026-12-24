@@ -4,7 +4,7 @@ import { RiderApplyForm } from "../../../components/apply/RiderApplyForm";
 import { RiderDocUpload } from "../../../components/apply/RiderDocUpload";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { APPLY_TEXT, needsUpload, parseApplication } from "../../../lib/rider-apply";
+import { APPLY_TEXT, needsUpload, parseApplication } from "../../../lib/public/rider-apply";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { sendCode } from "../../login/actions";
 

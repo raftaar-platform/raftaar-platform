@@ -5,7 +5,7 @@ import {
   isDeviceKey,
   newDeviceKey,
   safeDeviceNext,
-} from "../../../lib/staff-device";
+} from "../../../lib/staff/staff-device";
 
 /**
  * Gives this browser a device key (T-053) and sends the person back. The page they return to

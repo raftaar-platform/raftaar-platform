@@ -3,8 +3,8 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { StaffList } from "../../../components/admin/StaffList";
 import { Banner } from "../../../components/ui/Feedback";
-import { parseStaffList, STAFF_MESSAGES } from "../../../lib/staff-admin";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { parseStaffList, STAFF_MESSAGES } from "../../../lib/staff/staff-admin";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Staff", robots: { index: false } };

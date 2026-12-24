@@ -2,8 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { collectCustomerFee, type FeeState } from "../../app/counter/actions";
-import { WALLET_PROVIDERS } from "../../lib/counter-booking";
-import { FEE_TEXT } from "../../lib/customer-fee";
+import { WALLET_PROVIDERS } from "../../lib/counter/counter-booking";
+import { FEE_TEXT } from "../../lib/public/customer-fee";
 import { Banner } from "../ui/Feedback";
 
 /** Take the fee for a home-pickup parcel (T-122) before it is scanned into the hub. */

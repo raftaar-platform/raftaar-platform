@@ -4,7 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { delivered, pickedUp, respondOffer } from "../../app/rider/local/actions";
 
-import { type LocalJob, type LocalOffer, mapsLink, RIDER_LOCAL_TEXT } from "../../lib/local-jobs";
+import {
+  type LocalJob,
+  type LocalOffer,
+  mapsLink,
+  RIDER_LOCAL_TEXT,
+} from "../../lib/public/local-jobs";
 import { Banner } from "../ui/Feedback";
 import { rs } from "../../lib/shared/format";
 

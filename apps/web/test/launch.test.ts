@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
-import { GUIDES } from "../lib/guides";
-import { PRIVACY, TERMS } from "../lib/legal";
-import { PRIVATE_PATHS, PUBLIC_PAGES } from "../lib/site-map";
+import { GUIDES } from "../lib/public/guides";
+import { PRIVACY, TERMS } from "../lib/public/legal";
+import { PRIVATE_PATHS, PUBLIC_PAGES } from "../lib/public/site-map";
 
 describe("search engines", () => {
   it("robots.txt hides private areas and points to the sitemap", () => {

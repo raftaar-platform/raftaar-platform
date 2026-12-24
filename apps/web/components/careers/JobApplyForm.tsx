@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { applyForJob, type CareerState } from "../../app/careers/actions";
-import { CAREERS_TEXT, type Lang } from "../../lib/careers";
+import { CAREERS_TEXT, type Lang } from "../../lib/public/careers";
 import { Banner } from "../ui/Feedback";
 import { PhotoPick } from "../ui/PhotoPick";
 

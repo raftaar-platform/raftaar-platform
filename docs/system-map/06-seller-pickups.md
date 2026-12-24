@@ -20,7 +20,7 @@ counter within a floor and a cap.
 | `/seller/parcels`      | `apps/web/app/seller/parcels/actions.ts`                                   | Seller |
 | `/seller/settings`     | pickup address and phone                                                   | Seller |
 | `/admin` (pickups)     | `components/admin/PickupQueue.tsx` (give to rider), `app/admin/actions.ts` | Admin  |
-| `/rider` (pickup runs) | `components/rider/RiderPickups.tsx`, `lib/rider-pickup.ts`                 | Rider  |
+| `/rider` (pickup runs) | `components/rider/RiderPickups.tsx`, `lib/rider/rider-pickup.ts`           | Rider  |
 
 ## Database
 
@@ -85,7 +85,7 @@ offers accepted within 2 minutes; counter-offers accepted.
 
 ## Tests
 
-`pickup_dispatch.test.sql`, `pickup_jobs.test.sql`, `seller_pickups.test.sql`, `rider_pickup_runs.test.sql`, `rider_pickup_offline.test.sql`; web `lib/rider-pickup.test.ts`.
+`pickup_dispatch.test.sql`, `pickup_jobs.test.sql`, `seller_pickups.test.sql`, `rider_pickup_runs.test.sql`, `rider_pickup_offline.test.sql`; web `lib/rider/rider-pickup.test.ts`.
 
 ## Where to change what
 

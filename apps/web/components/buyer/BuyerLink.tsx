@@ -10,8 +10,8 @@ import {
   type Pin,
   pinOk,
   rupees,
-} from "../../lib/buyer-link";
-import { BUYER_TEXT } from "../../lib/buyer-link-text";
+} from "../../lib/public/buyer-link";
+import { BUYER_TEXT } from "../../lib/public/buyer-link-text";
 import { Banner } from "../ui/Feedback";
 
 type PinState =

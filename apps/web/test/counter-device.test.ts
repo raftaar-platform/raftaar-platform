@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { manualKg, parseScaleLine, splitLines, TEST_LABEL } from "../lib/counter-device";
-import { safeDeviceNext } from "../lib/staff-device";
+import { manualKg, parseScaleLine, splitLines, TEST_LABEL } from "../lib/counter/counter-device";
+import { safeDeviceNext } from "../lib/staff/staff-device";
 
 describe("counter scale", () => {
   it("reads common scale formats", () => {

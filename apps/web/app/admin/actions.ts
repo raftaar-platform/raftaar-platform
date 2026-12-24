@@ -2,7 +2,7 @@
 
 import { loginEmailInput } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
-import { isInvitableRole } from "../../lib/admin-data";
+import { isInvitableRole } from "../../lib/admin/admin-data";
 import { supabaseServer } from "../../lib/supabase/server";
 
 function back(params: Record<string, string>): never {

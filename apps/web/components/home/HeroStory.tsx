@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { iso, isoBox, isoTile, nextScene } from "../../lib/iso";
+import { iso, isoBox, isoTile, nextScene } from "../../lib/shared/iso";
 
 /** The five-step Raftaar story (T-164): order → city stock → branded packing → delivery → COD. */
 const SCENES = [

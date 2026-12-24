@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { NETWORK_MSG, NODE_TYPE_LABEL } from "../../../lib/network-text";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { NETWORK_MSG, NODE_TYPE_LABEL } from "../../../lib/hub/network-text";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { saveCity, saveCorridor, saveNode, saveOperator } from "./actions";
 

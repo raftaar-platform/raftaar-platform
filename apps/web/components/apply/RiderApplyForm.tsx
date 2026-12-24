@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { type ApplyState, applyAsRider } from "../../app/apply/rider/actions";
-import { APPLY_TEXT, VEHICLES } from "../../lib/rider-apply";
+import { APPLY_TEXT, VEHICLES } from "../../lib/public/rider-apply";
 import { Banner } from "../ui/Feedback";
 
 /** Rider details (T-126): name, mobile, city, vehicle. */

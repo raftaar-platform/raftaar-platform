@@ -6,7 +6,7 @@ import {
   conductorPhone,
   isHandoverToken,
   parseConfirm,
-} from "../../../lib/handover";
+} from "../../../lib/hub/handover";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
 
 /** Conductor confirms the handover (no sign-in; the code and link are checked in the database). */

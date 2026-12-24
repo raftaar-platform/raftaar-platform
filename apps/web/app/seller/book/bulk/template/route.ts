@@ -1,4 +1,4 @@
-import { TEMPLATE_CSV } from "../../../../../lib/bulk-booking";
+import { TEMPLATE_CSV } from "../../../../../lib/booking/bulk-booking";
 
 /** The CSV template for bulk booking, with obviously fake sample rows. */
 export function GET(): Response {

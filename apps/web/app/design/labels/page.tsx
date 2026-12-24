@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LabelSheet } from "../../../components/labels/LabelSheet";
-import type { LabelData } from "../../../lib/labels";
+import type { LabelData } from "../../../lib/booking/labels";
 
 export const metadata: Metadata = { title: "Shipping labels (sample)", robots: { index: false } };
 

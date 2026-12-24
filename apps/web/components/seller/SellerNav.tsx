@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { SELLER_SECTIONS, sectionHref, type SellerSection } from "../../lib/seller-sections";
-import { SELLER_TEXT } from "../../lib/seller-text";
+import { SELLER_SECTIONS, sectionHref, type SellerSection } from "../../lib/seller/seller-sections";
+import { SELLER_TEXT } from "../../lib/seller/seller-text";
 
 /** Seller side menu: every item is a real link (founder feedback 30 Nov). */
 export function SellerNav({ lang, active }: { lang: "en" | "ur"; active: SellerSection }) {

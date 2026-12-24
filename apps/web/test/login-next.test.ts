@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeSellerNext } from "../lib/login-next";
+import { safeSellerNext } from "../lib/staff/login-next";
 
 describe("login return address", () => {
   it("allows only seller pages", () => {

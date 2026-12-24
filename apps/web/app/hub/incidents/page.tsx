@@ -9,8 +9,8 @@ import {
   INCIDENT_TEXT,
   type IncidentKind,
   parseOperatorRows,
-} from "../../../lib/incidents";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+} from "../../../lib/hub/incidents";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Incidents", robots: { index: false } };

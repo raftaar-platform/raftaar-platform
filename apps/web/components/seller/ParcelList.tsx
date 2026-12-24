@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { canChangeFromList } from "../../lib/edit-parcel";
-import { EDIT_TEXT } from "../../lib/edit-parcel-text";
+import { canChangeFromList } from "../../lib/booking/edit-parcel";
+import { EDIT_TEXT } from "../../lib/booking/edit-parcel-text";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { cancelPickup, requestPickup } from "../../app/seller/parcels/actions";
@@ -12,8 +12,8 @@ import {
   type ParcelRow,
   SLOTS,
   type Slot,
-} from "../../lib/parcels-list";
-import { PARCELS_TEXT } from "../../lib/parcels-text";
+} from "../../lib/booking/parcels-list";
+import { PARCELS_TEXT } from "../../lib/booking/parcels-text";
 
 import { Banner } from "../ui/Feedback";
 import { StatusChip } from "../ui/StatusChip";

@@ -20,7 +20,7 @@ required document is verified and in date.
 | `/rider`        | `app/rider/page.tsx` (sends unverified applicants to `/apply/rider`)                                  | Rider               |
 | `/admin/riders` | `app/admin/riders/page.tsx`, `actions.ts`                                                             | Admin / hub manager |
 
-Helpers and wording: `lib/rider-apply.ts`.
+Helpers and wording: `lib/public/rider-apply.ts`.
 
 ## Database
 
@@ -72,9 +72,9 @@ riders with documents expiring in 30 days.
 ## Tests
 
 `supabase/tests/rider_apply.test.sql`, `rider_review_queue.test.sql`, `rider_documents.test.sql`;
-`apps/web/lib/rider-apply.test.ts`; `packages/domain/test/partner-terms.test.ts` (pay).
+`apps/web/lib/public/rider-apply.test.ts`; `packages/domain/test/partner-terms.test.ts` (pay).
 
 ## Where to change what
 
 Pay numbers → `packages/domain/src/partner-terms.ts` + ADR 0015 (founder decision). Documents per
-vehicle → `private.required_rider_docs` (migration) and `DOC_KINDS` in `lib/rider-apply.ts`.
+vehicle → `private.required_rider_docs` (migration) and `DOC_KINDS` in `lib/public/rider-apply.ts`.

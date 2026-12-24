@@ -1,7 +1,7 @@
 import { assignPickupRider, setPickupStatus } from "../../app/admin/actions";
-import { localPhone } from "../../lib/labels";
-import { dayLabel, type Slot } from "../../lib/parcels-list";
-import { PARCELS_TEXT } from "../../lib/parcels-text";
+import { localPhone } from "../../lib/booking/labels";
+import { dayLabel, type Slot } from "../../lib/booking/parcels-list";
+import { PARCELS_TEXT } from "../../lib/booking/parcels-text";
 import { DataTable } from "../ui/DataTable";
 
 export interface QueueRow {

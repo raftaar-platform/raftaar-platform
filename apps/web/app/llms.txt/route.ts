@@ -1,7 +1,7 @@
-import { CONTACT } from "../../lib/contact";
-import { GUIDES } from "../../lib/guides";
-import { SERVED_CITIES } from "../../lib/seo";
-import { PUBLIC_PAGES, SITE_URL } from "../../lib/site-map";
+import { CONTACT } from "../../lib/public/contact";
+import { GUIDES } from "../../lib/public/guides";
+import { SERVED_CITIES } from "../../lib/public/seo";
+import { PUBLIC_PAGES, SITE_URL } from "../../lib/public/site-map";
 
 export const dynamic = "force-static";
 

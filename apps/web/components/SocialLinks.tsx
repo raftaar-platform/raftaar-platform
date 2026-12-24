@@ -1,4 +1,4 @@
-import { SOCIAL } from "../lib/contact";
+import { SOCIAL } from "../lib/public/contact";
 
 /** Links to our official social pages. Plain labelled buttons; opens in a new tab. */
 export function SocialLinks({

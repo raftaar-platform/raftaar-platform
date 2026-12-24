@@ -4,8 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../../components/SiteChrome";
 import { EditParcel } from "../../../../components/seller/EditParcel";
 import { SellerNav } from "../../../../components/seller/SellerNav";
-import { parseHistory } from "../../../../lib/edit-parcel";
-import { EDIT_TEXT } from "../../../../lib/edit-parcel-text";
+import { parseHistory } from "../../../../lib/booking/edit-parcel";
+import { EDIT_TEXT } from "../../../../lib/booking/edit-parcel-text";
 import { supabaseServer } from "../../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Parcel", robots: { index: false } };

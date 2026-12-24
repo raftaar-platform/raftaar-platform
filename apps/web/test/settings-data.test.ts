@@ -4,7 +4,7 @@ import {
   parseSettings,
   settingsErrorFrom,
   toLocalMobile,
-} from "../lib/settings-data";
+} from "../lib/staff/settings-data";
 
 describe("seller settings", () => {
   it("reads the database answer and never needs an account number", () => {

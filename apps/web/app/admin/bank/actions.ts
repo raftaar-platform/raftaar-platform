@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { type MatchResult, parseBankLines, parseMatch } from "../../../lib/bank-lines";
+import { type MatchResult, parseBankLines, parseMatch } from "../../../lib/admin/bank-lines";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

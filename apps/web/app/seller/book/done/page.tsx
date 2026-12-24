@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../../components/SiteChrome";
 import { SellerNav } from "../../../../components/seller/SellerNav";
-import { BOOKING_TEXT } from "../../../../lib/booking-text";
+import { BOOKING_TEXT } from "../../../../lib/booking/booking-text";
 
 import { supabaseServer } from "../../../../lib/supabase/server";
 import { rs } from "../../../../lib/shared/format";

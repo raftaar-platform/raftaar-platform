@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { checkAwb } from "../../lib/awb-input";
+import { checkAwb } from "../../lib/shared/awb-input";
 import {
   manualKg,
   parseScaleLine,
   SCALE_BAUD_RATES,
   type ScaleReading,
   splitLines,
-} from "../../lib/counter-device";
-import { COUNTER_TEXT } from "../../lib/counter-text";
+} from "../../lib/counter/counter-device";
+import { COUNTER_TEXT } from "../../lib/counter/counter-text";
 
 // Minimal Web Serial types (Chrome/Edge desktop). Other browsers fall back to typed weight.
 interface SerialPortLike {

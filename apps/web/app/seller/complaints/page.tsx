@@ -6,8 +6,8 @@ import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { SellerNav } from "../../../components/seller/SellerNav";
 import { Banner } from "../../../components/ui/Feedback";
 import { Field, Input, Select } from "../../../components/ui/Field";
-import { BOOKING_TEXT } from "../../../lib/booking-text";
-import { shortDate } from "../../../lib/cod-summary";
+import { BOOKING_TEXT } from "../../../lib/booking/booking-text";
+import { shortDate } from "../../../lib/seller/cod-summary";
 import {
   CATEGORIES,
   COMPLAINT_SELECT,
@@ -15,8 +15,8 @@ import {
   canAppeal,
   isOpen,
   parseComplaints,
-} from "../../../lib/complaints";
-import { COMPLAINTS_TEXT } from "../../../lib/complaints-text";
+} from "../../../lib/public/complaints";
+import { COMPLAINTS_TEXT } from "../../../lib/public/complaints-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { addComplaintNote, appealComplaint, openComplaint } from "./actions";
 import { PhotoPick } from "../../../components/ui/PhotoPick";

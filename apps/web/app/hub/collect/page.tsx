@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CollectDesk } from "../../../components/hub/CollectDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { COLLECT_TEXT, parseWaiting } from "../../../lib/collection";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { COLLECT_TEXT, parseWaiting } from "../../../lib/rider/collection";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Counter collection", robots: { index: false } };

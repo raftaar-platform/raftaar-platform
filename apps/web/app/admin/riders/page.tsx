@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { APPLY_TEXT, isDocKind } from "../../../lib/rider-apply";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { APPLY_TEXT, isDocKind } from "../../../lib/public/rider-apply";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { activateRider, reviewRiderDoc } from "./actions";
 

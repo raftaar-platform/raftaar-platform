@@ -5,9 +5,9 @@ import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { BookingClosed } from "../../../components/seller/BookingClosed";
 import { BookingForm } from "../../../components/seller/BookingForm";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { gateFor, loadBookingContext } from "../../../lib/booking-context";
-import { BOOKING_TEXT } from "../../../lib/booking-text";
-import { BULK_TEXT } from "../../../lib/bulk-text";
+import { gateFor, loadBookingContext } from "../../../lib/booking/booking-context";
+import { BOOKING_TEXT } from "../../../lib/booking/booking-text";
+import { BULK_TEXT } from "../../../lib/booking/bulk-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Book a pickup", robots: { index: false } };

@@ -2,8 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { pickedFile } from "../../components/ui/PhotoPick";
-import { imageType } from "../../lib/rider";
-import { type CashFailure, cashErrorFrom, cleanSlip, countedToMinor } from "../../lib/cash-desk";
+import { imageType } from "../../lib/rider/rider";
+import {
+  type CashFailure,
+  cashErrorFrom,
+  cleanSlip,
+  countedToMinor,
+} from "../../lib/hub/cash-desk";
 import { supabaseServer } from "../../lib/supabase/server";
 import { UUID } from "../../lib/shared/format";
 

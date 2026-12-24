@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { InfoPage } from "../../components/InfoPage";
 import { JsonLd } from "../../components/JsonLd";
-import { FAQS } from "../../lib/public-info";
-import { faqLd, pageMeta } from "../../lib/seo";
+import { FAQS } from "../../lib/public/public-info";
+import { faqLd, pageMeta } from "../../lib/public/seo";
 
 export const metadata: Metadata = pageMeta("/faq", "Questions and answers");
 

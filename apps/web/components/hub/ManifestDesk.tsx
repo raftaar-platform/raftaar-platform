@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { shareText } from "../../lib/handover";
+import { shareText } from "../../lib/hub/handover";
 import {
   addCrate,
   issueHandover,
@@ -11,7 +11,7 @@ import {
   setBilty,
   setCarrier,
 } from "../../app/hub/manifests/actions";
-import { MANIFEST_TEXT } from "../../lib/manifests";
+import { MANIFEST_TEXT } from "../../lib/hub/manifests";
 
 export interface Corridor {
   readonly id: string;

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "../../components/InfoPage";
-import { CONTACT } from "../../lib/contact";
-import { pageMeta } from "../../lib/seo";
-import { SITE_URL } from "../../lib/site-map";
-import { BOILERPLATE, DELIVERIES_BEFORE_PLATFORM, FOUNDED } from "../../lib/story";
+import { CONTACT } from "../../lib/public/contact";
+import { pageMeta } from "../../lib/public/seo";
+import { SITE_URL } from "../../lib/public/site-map";
+import { BOILERPLATE, DELIVERIES_BEFORE_PLATFORM, FOUNDED } from "../../lib/public/story";
 
 export const metadata: Metadata = pageMeta("/press", "Press kit and linking to Raftaar Express");
 

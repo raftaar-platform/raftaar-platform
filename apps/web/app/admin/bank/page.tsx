@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { BankDesk, type OpenDeposit, type OpenLine } from "../../../components/admin/BankDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { rs } from "../../../lib/shared/format";
 

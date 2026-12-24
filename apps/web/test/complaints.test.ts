@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { complaintErrorFrom, isComplaintError, isOpen, parseComplaints } from "../lib/complaints";
+import {
+  complaintErrorFrom,
+  isComplaintError,
+  isOpen,
+  parseComplaints,
+} from "../lib/public/complaints";
 
 describe("complaints", () => {
   const rows = [

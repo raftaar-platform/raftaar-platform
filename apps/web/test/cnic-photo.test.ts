@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkCnicPhoto } from "../lib/cnic-photo";
+import { checkCnicPhoto } from "../lib/admin/cnic-photo";
 
 /** Minimal PNG header with the given size (enough for the size check). */
 function png(w: number, h: number): Uint8Array {

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { awardLoad, cancelLoad, markNoShow, postLoad } from "./actions";
 import { pkTime, rs } from "../../../lib/shared/format";

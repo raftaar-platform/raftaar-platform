@@ -2,7 +2,7 @@
 
 import { payoutAccountInput, pkMobile } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
-import { type SettingsError, settingsErrorFrom } from "../../../lib/settings-data";
+import { type SettingsError, settingsErrorFrom } from "../../../lib/staff/settings-data";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 const langOf = (form: FormData) => (form.get("lang") === "en" ? "en" : "ur");

@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { isLang } from "../../../lib/login-text";
-import { safeStaffNext } from "../../../lib/staff-auth";
+import { isLang } from "../../../lib/staff/login-text";
+import { safeStaffNext } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 /** Checks the authenticator code; on success the session is upgraded to two-step (aal2). */

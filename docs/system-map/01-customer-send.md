@@ -19,9 +19,9 @@ fee is recorded at the hub or counter, and only then can the parcel enter the hu
 | `/send/bookings`                 | `apps/web/app/send/bookings/page.tsx`                                                | Customer (own bookings)   |
 | `/counter` "Home pickup fee" box | `components/counter/CounterFee.tsx`, `app/counter/actions.ts` (`collectCustomerFee`) | Counter agent / hub staff |
 | `/counter/receipt/[awb]`         | existing counter receipt                                                             | Counter                   |
-| `/hub` scan in                   | existing hub desk; error text `FEE_NOT_PAID` in `lib/hub-text.ts`                    | Hub staff                 |
+| `/hub` scan in                   | existing hub desk; error text `FEE_NOT_PAID` in `lib/hub/hub-text.ts`                | Hub staff                 |
 
-Helpers and wording: `lib/customer-pickup.ts`, `lib/customer-pickup-text.ts`, `lib/customer-fee.ts`.
+Helpers and wording: `lib/public/customer-pickup.ts`, `lib/public/customer-pickup-text.ts`, `lib/public/customer-fee.ts`.
 
 ## Database
 
@@ -81,10 +81,10 @@ Bookings per day; booking → pickup rate; share paid by wallet vs cash; time fr
 ## Tests
 
 `supabase/tests/customer_pickup.test.sql`, `customer_pickup_fee.test.sql`, `customer_pickup_e2e.test.sql`
-(3 full runs); `apps/web/lib/customer-pickup.test.ts`, `customer-fee.test.ts`.
+(3 full runs); `apps/web/lib/public/customer-pickup.test.ts`, `customer-fee.test.ts`.
 
 ## Where to change what
 
 Price → pricing rule set (admin), not code. Pickup slots / cutoff → `customer_book_pickup` +
-`lib/customer-pickup.ts` (`pickupDates`). Wording → `lib/customer-pickup-text.ts`. Fee posting →
+`lib/public/customer-pickup.ts` (`pickupDates`). Wording → `lib/public/customer-pickup-text.ts`. Fee posting →
 `collect_customer_fee` (money rule: needs a founder decision).

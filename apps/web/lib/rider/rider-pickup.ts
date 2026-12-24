@@ -1,5 +1,5 @@
 /** Rider seller-pickup run (T-063). The database checks every rule again; this shapes and words it. */
-import { UUID } from "./shared/format";
+import { UUID } from "../shared/format";
 
 export const PICKUP_FAIL_REASONS = [
   "seller_closed",

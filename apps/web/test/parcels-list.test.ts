@@ -8,7 +8,7 @@ import {
   parseParcelRows,
   pickupDates,
   pickupErrorFrom,
-} from "../lib/parcels-list";
+} from "../lib/booking/parcels-list";
 
 describe("parcel list inputs", () => {
   it("keeps search text safe for a database filter", () => {

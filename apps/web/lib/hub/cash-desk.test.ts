@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CASH_TEXT, cashErrorFrom, cleanSlip, countedToMinor } from "./cash-desk";
-import { rs } from "./shared/format";
+import { rs } from "../shared/format";
 
 describe("cash desk", () => {
   it("reads the amount short from a refused close", () => {

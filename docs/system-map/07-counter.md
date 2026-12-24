@@ -17,9 +17,9 @@ walk-in booking earns the partner 12% commission automatically.
 | Route                                                                         | File                                                                                                   | Who     |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------- |
 | `/counter`                                                                    | `app/counter/page.tsx`, `components/counter/CounterShell.tsx` (outlet, scanner, scale, printer checks) | Counter |
-| Walk-in booking                                                               | `components/counter/CounterBooking.tsx`, `app/counter/actions.ts`, `lib/counter-booking.ts`            | Counter |
-| Seller drop-off                                                               | `components/counter/CounterDropoff.tsx`, `lib/counter-dropoff.ts`                                      | Counter |
-| Home pickup fee                                                               | `components/counter/CounterFee.tsx`, `lib/customer-fee.ts`                                             | Counter |
+| Walk-in booking                                                               | `components/counter/CounterBooking.tsx`, `app/counter/actions.ts`, `lib/counter/counter-booking.ts`    | Counter |
+| Seller drop-off                                                               | `components/counter/CounterDropoff.tsx`, `lib/counter/counter-dropoff.ts`                              | Counter |
+| Home pickup fee                                                               | `components/counter/CounterFee.tsx`, `lib/public/customer-fee.ts`                                      | Counter |
 | `/counter/receipt/[awb]`, `/counter/dropoff/[receipt]`, `/counter/test-label` | `app/counter/...`                                                                                      | Counter |
 
 ## Database
@@ -79,4 +79,4 @@ per booking; commission per partner outlet; days closed vs open (map 16).
 ## Where to change what
 
 Prices → pricing rule set (admin). Payment posting → `counter_book` (money rule, founder decision).
-Commission rate → ADR 0015 + `partner_rates` + `partner-terms.ts`. Wording → `lib/counter-text.ts`.
+Commission rate → ADR 0015 + `partner_rates` + `partner-terms.ts`. Wording → `lib/counter/counter-text.ts`.

@@ -7,7 +7,7 @@ import {
   parseBidResult,
   pkLocalToIso,
   rupeesToMinor,
-} from "../../../lib/load-board";
+} from "../../../lib/hub/load-board";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
 import { UUID } from "../../../lib/shared/format";
 

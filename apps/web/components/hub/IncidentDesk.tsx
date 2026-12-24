@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { resolveIncident } from "../../app/hub/incidents/actions";
-import { type Incident, INCIDENT_TEXT, type OperatorRow } from "../../lib/incidents";
+import { type Incident, INCIDENT_TEXT, type OperatorRow } from "../../lib/hub/incidents";
 
 export function IncidentDesk({
   lang,

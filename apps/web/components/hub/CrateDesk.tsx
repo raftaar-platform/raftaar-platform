@@ -8,8 +8,8 @@ import {
   receiveCrate,
   sealCrate,
 } from "../../app/hub/crates/actions";
-import { appendScan } from "../../lib/camera-scan";
-import { CRATE_TEXT, needsAttention, type ReceiveSummary } from "../../lib/crates";
+import { appendScan } from "../../lib/shared/camera-scan";
+import { CRATE_TEXT, needsAttention, type ReceiveSummary } from "../../lib/hub/crates";
 import { CameraScan } from "../ui/CameraScan";
 
 export interface CrateRow {

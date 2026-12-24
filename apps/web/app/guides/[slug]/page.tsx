@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "../../../components/JsonLd";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { GUIDES, guideBySlug } from "../../../lib/guides";
-import { SITE_URL } from "../../../lib/site-map";
+import { GUIDES, guideBySlug } from "../../../lib/public/guides";
+import { SITE_URL } from "../../../lib/public/site-map";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));

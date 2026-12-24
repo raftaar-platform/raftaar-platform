@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { type Complaint, isOpen } from "../lib/complaints";
+import { type Complaint, isOpen } from "../lib/public/complaints";
 
 /** One complaint with its messages; shared by the seller and admin pages (T-110). */
 export function ComplaintThread({

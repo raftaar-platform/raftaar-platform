@@ -4,7 +4,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { JsonLd } from "../components/JsonLd";
 import { ErrorFocus } from "../components/ui/ErrorFocus";
-import { organizationLd, websiteLd } from "../lib/seo";
+import { organizationLd, websiteLd } from "../lib/public/seo";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.

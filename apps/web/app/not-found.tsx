@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
-import { CONTACT, whatsapp } from "../lib/contact";
+import { CONTACT, whatsapp } from "../lib/public/contact";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 

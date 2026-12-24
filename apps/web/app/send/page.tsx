@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { pageMeta } from "../../lib/seo";
+import { pageMeta } from "../../lib/public/seo";
 import Link from "next/link";
 import { SendForm } from "../../components/send/SendForm";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { pickupDates } from "../../lib/customer-pickup";
-import { SEND_TEXT } from "../../lib/customer-pickup-text";
+import { pickupDates } from "../../lib/public/customer-pickup";
+import { SEND_TEXT } from "../../lib/public/customer-pickup-text";
 import { supabaseServer } from "../../lib/supabase/server";
 import { sendCode } from "../login/actions";
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "../../components/InfoPage";
-import { GUIDES } from "../../lib/guides";
-import { pageMeta } from "../../lib/seo";
+import { GUIDES } from "../../lib/public/guides";
+import { pageMeta } from "../../lib/public/seo";
 
 export const metadata: Metadata = pageMeta(
   "/guides",

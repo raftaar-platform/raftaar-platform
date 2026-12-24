@@ -7,7 +7,7 @@ import {
   isPartnerKind,
   type PartnerError,
   partnerErrorFrom,
-} from "../../lib/partner-apply";
+} from "../../lib/public/partner-apply";
 import { supabaseServer } from "../../lib/supabase/server";
 import { UUID } from "../../lib/shared/format";
 

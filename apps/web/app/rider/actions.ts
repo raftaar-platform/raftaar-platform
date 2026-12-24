@@ -2,15 +2,19 @@
 
 import { isValidAwb } from "@raftaar/domain";
 import { revalidatePath } from "next/cache";
-import { parseOutcomes, type SyncOutcome, validEvents } from "../../lib/outbox";
+import { parseOutcomes, type SyncOutcome, validEvents } from "../../lib/shared/outbox";
 import {
   type DeliverError,
   deliverErrorFrom,
   imageType,
   isFailReason,
   isRetryDate,
-} from "../../lib/rider";
-import { isPickupFailReason, type PickupError, pickupErrorFrom } from "../../lib/rider-pickup";
+} from "../../lib/rider/rider";
+import {
+  isPickupFailReason,
+  type PickupError,
+  pickupErrorFrom,
+} from "../../lib/rider/rider-pickup";
 import { supabaseServer } from "../../lib/supabase/server";
 import { UUID } from "../../lib/shared/format";
 

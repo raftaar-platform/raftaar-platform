@@ -12,7 +12,7 @@ import {
   parseDeviceStatus,
   safeDeviceNext,
 } from "./staff-device";
-import type { supabaseServer } from "./supabase/server";
+import type { supabaseServer } from "../supabase/server";
 
 type Client = Awaited<ReturnType<typeof supabaseServer>>;
 

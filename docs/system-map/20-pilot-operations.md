@@ -75,9 +75,9 @@ RTO, cash variance (gate in `packages/domain/src/pilot-gate.ts`).
 ## Tests
 
 `staff_training.test.sql`, `pilot_sellers.test.sql`, `go_live.test.sql`, `daily_reviews.test.sql`,
-`apps/web/lib/pilot.test.ts`, `packages/domain/src/pilot-gate.test.ts`.
+`apps/web/lib/admin/pilot.test.ts`, `packages/domain/src/pilot-gate.test.ts`.
 
 ## Where to change what
 
-SOP text: `apps/web/lib/sop-cards.ts`. Gate thresholds: `pilot-gate.ts` (founder decision).
-WhatsApp texts: `apps/web/lib/pilot.ts`.
+SOP text: `apps/web/lib/staff/sop-cards.ts`. Gate thresholds: `pilot-gate.ts` (founder decision).
+WhatsApp texts: `apps/web/lib/admin/pilot.ts`.

@@ -1,4 +1,4 @@
-import { SELLER_PAYOUT_TEXT, type SellerPayout } from "../../lib/payouts";
+import { SELLER_PAYOUT_TEXT, type SellerPayout } from "../../lib/seller/payouts";
 import { rs } from "../../lib/shared/format";
 
 /** Seller's payouts with bank transaction, source account and slip link (T-140). */

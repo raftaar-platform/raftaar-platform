@@ -1,5 +1,5 @@
 /** Admin staff list (T-053). Pure helpers; the database enforces every rule. */
-import { UUID } from "./shared/format";
+import { UUID } from "../shared/format";
 
 export interface StaffRole {
   readonly id: string;

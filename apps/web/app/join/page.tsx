@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { pageMeta } from "../../lib/seo";
+import { pageMeta } from "../../lib/public/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { JOIN_KINDS, JOIN_TEXT } from "../../lib/join-text";
+import { JOIN_KINDS, JOIN_TEXT } from "../../lib/public/join-text";
 
 export const metadata: Metadata = pageMeta("/join", "Work with us: rider, outlet or hub partner");
 

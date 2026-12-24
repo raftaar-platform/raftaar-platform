@@ -43,4 +43,4 @@ Applications per opening; time to first response; hires per opening.
 
 ## Tests
 
-`supabase/tests/careers_newsroom.test.sql`, `apps/web/lib/careers.test.ts`.
+`supabase/tests/careers_newsroom.test.sql`, `apps/web/lib/public/careers.test.ts`.

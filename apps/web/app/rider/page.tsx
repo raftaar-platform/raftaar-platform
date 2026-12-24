@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireStaffDevice } from "../../lib/staff-auth";
+import { requireStaffDevice } from "../../lib/staff/staff-auth";
 import { OutboxSync } from "../../components/rider/OutboxSync";
 import { RiderPickups } from "../../components/rider/RiderPickups";
 import { RiderRun } from "../../components/rider/RiderRun";
 import { RiderWallet } from "../../components/rider/RiderWallet";
 import { VoiceToggle } from "../../components/rider/VoiceToggle";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { parseRun } from "../../lib/rider";
-import { parsePickups } from "../../lib/rider-pickup";
-import { parseWallet } from "../../lib/rider-wallet";
-import { RIDER_TEXT } from "../../lib/rider-text";
+import { parseRun } from "../../lib/rider/rider";
+import { parsePickups } from "../../lib/rider/rider-pickup";
+import { parseWallet } from "../../lib/rider/rider-wallet";
+import { RIDER_TEXT } from "../../lib/rider/rider-text";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Rider", robots: { index: false } };

@@ -8,8 +8,8 @@ import {
   type ComplaintError,
   complaintErrorFrom,
   isCategory,
-} from "../../../lib/complaints";
-import { imageType } from "../../../lib/rider";
+} from "../../../lib/public/complaints";
+import { imageType } from "../../../lib/rider/rider";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

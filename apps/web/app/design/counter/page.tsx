@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CounterBooking } from "../../../components/counter/CounterBooking";
 import { CounterShell } from "../../../components/counter/CounterShell";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { COUNTER_TEXT } from "../../../lib/counter-text";
+import { COUNTER_TEXT } from "../../../lib/counter/counter-text";
 
 export const metadata: Metadata = { title: "Counter (sample)", robots: { index: false } };
 

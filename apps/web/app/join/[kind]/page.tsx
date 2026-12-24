@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { pageMeta } from "../../../lib/seo";
+import { pageMeta } from "../../../lib/public/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { CONTACT, mailto, whatsapp } from "../../../lib/contact";
-import { isJoinKind, JOIN_KINDS, JOIN_TEXT } from "../../../lib/join-text";
+import { CONTACT, mailto, whatsapp } from "../../../lib/public/contact";
+import { isJoinKind, JOIN_KINDS, JOIN_TEXT } from "../../../lib/public/join-text";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
