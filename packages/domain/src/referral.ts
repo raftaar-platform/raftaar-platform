@@ -1,0 +1,71 @@
+/**
+ * Seller referrals (T-074, ADR 0038; amounts approved by the founder 24 Dec 2026).
+ * Mirrors the database rules in the seller_referrals migration.
+ *
+ * - The new seller gets Rs 20 credited on each of their first 10 delivered parcels.
+ * - The referrer gets Rs 1,000 when the new seller's 50th parcel is delivered within 60 days
+ *   of joining; the reward is held 14 days, then released unless flagged for review.
+ * - At most 10 rewarded referrals per referrer per year.
+ * - Blocked: referring yourself (same seller or same owner, phone, pickup address or CNIC) and
+ *   rings (A refers B after B referred A). Shared payout details are flagged for review.
+ */
+export const REFERRAL = {
+  referrerRewardMinor: 100000,
+  milestoneParcels: 50,
+  windowDays: 60,
+  newcomerPerParcelMinor: 2000,
+  newcomerParcels: 10,
+  capPerYear: 10,
+  holdDays: 14,
+  applyWithinDays: 30,
+} as const;
+
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I
+
+/** Referral codes look like RX-7K2M9P: easy to read aloud and type on a phone. */
+export const isReferralCode = (v: string): boolean =>
+  new RegExp(`^RX-[${CODE_ALPHABET}]{6}$`).test(v.trim().toUpperCase());
+
+export const normaliseReferralCode = (v: string): string =>
+  v
+    .trim()
+    .toUpperCase()
+    .replace(/^RX(?!-)/, "RX-");
+
+export interface SellerIdentity {
+  readonly sellerId: string;
+  readonly ownerIds: readonly string[];
+  readonly phone: string | null;
+  readonly pickupAddress: string | null;
+  readonly cnicHashes: readonly string[];
+}
+
+const norm = (s: string | null) => (s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Why a referral is not allowed, or null when it is. */
+export function referralBlock(
+  referrer: SellerIdentity,
+  newcomer: SellerIdentity,
+  newcomerReferredReferrer: boolean,
+): "self" | "ring" | null {
+  const shared = (a: readonly string[], b: readonly string[]) => a.some((x) => b.includes(x));
+  if (
+    referrer.sellerId === newcomer.sellerId ||
+    shared(referrer.ownerIds, newcomer.ownerIds) ||
+    (referrer.phone !== null && referrer.phone === newcomer.phone) ||
+    (norm(referrer.pickupAddress).length >= 10 &&
+      norm(referrer.pickupAddress) === norm(newcomer.pickupAddress)) ||
+    shared(referrer.cnicHashes, newcomer.cnicHashes)
+  ) {
+    return "self";
+  }
+  return newcomerReferredReferrer ? "ring" : null;
+}
+
+/** Newcomer credit for their n-th delivered parcel (1-based). */
+export const newcomerCredit = (n: number): number =>
+  n >= 1 && n <= REFERRAL.newcomerParcels ? REFERRAL.newcomerPerParcelMinor : 0;
+
+/** True when this delivery is the one that qualifies the referral. */
+export const qualifies = (deliveredCount: number, daysSinceJoin: number): boolean =>
+  deliveredCount === REFERRAL.milestoneParcels && daysSinceJoin <= REFERRAL.windowDays;

@@ -7,6 +7,7 @@ export * from "./delivery-promise.js";
 export * from "./dispatch.js";
 export * from "./rider-docs.js";
 export * from "./pricing.js";
+export * from "./referral.js";
 export * from "./payout.js";
 export * from "./partner-terms.js";
 export * from "./freelance-limits.js";
