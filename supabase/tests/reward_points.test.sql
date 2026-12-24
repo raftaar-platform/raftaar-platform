@@ -88,7 +88,7 @@ begin
   assert (public.my_reward_points() ->> 'balance')::int = 10, 'E: rider view';
 
   -- F. admin takes back once, with a note
-  perform set_config('request.jwt.claims', json_build_object('sub', u_ad, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_ad, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   ok := false;
   begin perform public.reverse_parcel_rewards(v_awb, ''); exception when others then ok := sqlerrm = 'NOTE_REQUIRED'; end;
   assert ok, 'F: note required';
@@ -99,7 +99,7 @@ begin
   assert (j ->> 'balance')::int = 0 and (j ->> 'lifetime')::int = 0, 'F: seller back to 0';
 
   -- G. finance sees points outstanding
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fi, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fi, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   j := public.reward_points_outstanding();
   assert (j ->> 'sellers')::int = 0 and (j ->> 'riders')::int = 0, 'G: outstanding';
   execute 'reset role';
