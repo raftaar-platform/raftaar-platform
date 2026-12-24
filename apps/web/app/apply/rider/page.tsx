@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isRiderReferralCode, normaliseRiderReferralCode } from "@raftaar/domain";
 import { RiderApplyForm } from "../../../components/apply/RiderApplyForm";
 import { RiderDocUpload } from "../../../components/apply/RiderDocUpload";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
@@ -14,12 +15,18 @@ export const metadata: Metadata = { title: "Apply to ride", robots: { index: fal
 export default async function ApplyRiderPage({
   searchParams,
 }: {
-  readonly searchParams: Promise<{ readonly lang?: string | string[] }>;
+  readonly searchParams: Promise<{
+    readonly lang?: string | string[];
+    readonly ref?: string | string[];
+  }>;
 }) {
   const sp = await searchParams;
   const lang = sp.lang === "en" ? "en" : "ur";
   const t = APPLY_TEXT[lang];
   const other = lang === "ur" ? "en" : "ur";
+  // T-074 (riders): an invitation link /apply/rider?ref=RD-XXXXXX shows the code to enter after applying.
+  const rawRef = typeof sp.ref === "string" ? normaliseRiderReferralCode(sp.ref) : "";
+  const ref = isRiderReferralCode(rawRef) ? rawRef : null;
   const supabase = await supabaseServer();
   const {
     data: { user },
@@ -128,6 +135,18 @@ export default async function ApplyRiderPage({
             {other === "ur" ? "اردو" : "English"}
           </Link>
         </p>
+        {ref ? (
+          <Banner tone="info">
+            {lang === "ur" ? "آپ کو دعوت ملی ہے" : "You were invited"}:{" "}
+            <strong className="rx-ltr">{ref}</strong> —{" "}
+            {lang === "ur"
+              ? "درخواست دینے کے بعد یہ کوڈ لگائیں: 50 ڈیلیوریوں پر Rs 500 بونس۔"
+              : "after you apply, enter this code: Rs 500 bonus at 50 deliveries."}{" "}
+            <Link href={`/rider/refer?lang=${lang}&ref=${ref}`}>
+              {lang === "ur" ? "کوڈ لگائیں" : "Enter the code"}
+            </Link>
+          </Banner>
+        ) : null}
         <h1 className="rx-h2">{t.title}</h1>
         <section className="rx-card" style={{ marginTop: 16 }}>
           {body}
