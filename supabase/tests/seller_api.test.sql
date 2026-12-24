@@ -4,13 +4,14 @@
 do $$
 declare
   u_own uuid := gen_random_uuid(); u_staff uuid := gen_random_uuid(); u_other uuid := gen_random_uuid();
+  a1 uuid := gen_random_uuid(); a2 uuid := gen_random_uuid(); rs uuid;
   sa uuid; sb uuid; isb uuid; city uuid; k jsonb; k2 jsonb; key text; key_b text; r jsonb; r2 jsonb; failed boolean; i int;
 begin
   update public.withholding_rules set effective_from = date '2000-01-01', effective_to = date '2000-01-02';
   select id, city_id into isb, city from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email) values (u_own, 'api-own@example.test'), (u_staff, 'api-staff@example.test'),
-    (u_other, 'api-other@example.test');
-  insert into public.profiles (id, full_name) values (u_own, 'Ahmed'), (u_staff, 'Bilal'), (u_other, 'Sana')
+    (u_other, 'api-other@example.test'), (a1, 'api-a1@example.test'), (a2, 'api-a2@example.test');
+  insert into public.profiles (id, full_name) values (u_own, 'Ahmed'), (u_staff, 'Bilal'), (u_other, 'Sana'), (a1, 'Admin One'), (a2, 'Admin Two')
   on conflict (id) do nothing;
   insert into public.sellers (business_name, status, kyc_status, pickup_city_id, phone, pickup_address)
   values ('Ahmed Store', 'active', 'approved', city, '+923004440001', 'House 1, Street 2, G-9') returning id into sa;
@@ -19,7 +20,17 @@ begin
   insert into public.role_assignments (profile_id, role, seller_id)
   values (u_own, 'seller_owner', sa), (u_staff, 'seller_staff', sa), (u_other, 'seller_owner', sb);
 
+  insert into public.role_assignments (profile_id, role) values (a1, 'admin'), (a2, 'admin');
+  delete from public.tax_rules;
+  update public.pricing_rule_sets set status = 'RETIRED', retired_at = now() where country_code = 'PK' and status = 'ACTIVE';
   execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', a1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  insert into public.pricing_rule_sets (country_code, version, name, created_by) values ('PK', 926, 'API test', a1) returning id into rs;
+  insert into public.pricing_rates (rule_set_id, service, weight_from_g, weight_to_g, base_minor, per_extra_kg_minor, cod_fee_bps, cod_fee_min_minor, tier)
+  values (rs, 'intra_city', 0, 1000, 15000, 3000, 100, 3000, 'account'), (rs, 'inter_city', 0, 1000, 22000, 5000, 100, 3000, 'account'),
+         (rs, 'intra_city', 0, 1000, 25000, 4000, 150, 4000, 'walk_in'), (rs, 'inter_city', 0, 1000, 35000, 6000, 150, 4000, 'walk_in');
+  perform set_config('request.jwt.claims', json_build_object('sub', a2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform public.activate_rule_set(rs);
   -- A. only the owner makes a key; it is shown once and only its hash is stored
   perform set_config('request.jwt.claims', json_build_object('sub', u_staff, 'role', 'authenticated')::text, true);
   failed := false;
