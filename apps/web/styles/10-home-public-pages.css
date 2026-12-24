@@ -904,3 +904,14 @@
   font-size: 13px;
   color: var(--rx-ink-subtle);
 }
+
+/* T-534: what we shipped lately (newsroom) */
+.rx-shipped {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.rx-shipped__item ul {
+  margin: 0 0 12px;
+  padding-inline-start: 20px;
+}

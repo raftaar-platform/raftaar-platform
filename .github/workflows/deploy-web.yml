@@ -60,6 +60,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         if: steps.secrets.outputs.ready == 'true'
+      # T-534: newsroom "What we shipped lately" from merged pull requests' public updates.
+      - name: Save latest public updates
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/product-updates.mjs
       - name: Build for Cloudflare
         if: steps.secrets.outputs.ready == 'true'
         run: pnpm --filter @raftaar/web cf:build

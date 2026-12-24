@@ -3,6 +3,8 @@ import { pageMeta } from "../../lib/public/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { NEWS_TEXT, parseNews, pkDateLong } from "../../lib/public/careers";
+import { latestUpdates } from "../../lib/public/product-updates";
+import SHIPPED from "../../lib/public/product-updates.data.json";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = pageMeta("/newsroom", "Newsroom");
@@ -25,6 +27,20 @@ export default async function NewsroomPage({
     .order("published_at", { ascending: false })
     .limit(50);
   const posts = parseNews(data);
+  // T-534: what we shipped lately, from merged pull requests' public updates.
+  const updates = latestUpdates(SHIPPED, 8);
+  const W =
+    lang === "ur"
+      ? {
+          title: "حال ہی میں کیا نیا آیا",
+          lead: "ہر نئی سہولت لائیو ہوتے ہی یہاں نظر آتی ہے۔",
+          news: "خبریں",
+        }
+      : {
+          title: "What we shipped lately",
+          lead: "Every new feature shows up here as soon as it is live.",
+          news: "News",
+        };
   return (
     <>
       <SiteHeader />
@@ -41,6 +57,45 @@ export default async function NewsroomPage({
         </p>
         <h1 className="rx-h2">{t.title}</h1>
         <p className="rx-lead">{t.lead}</p>
+        {updates.length > 0 ? (
+          <section aria-labelledby="shipped-h" style={{ marginTop: 8 }}>
+            <h2 id="shipped-h" className="rx-h3">
+              {W.title}
+            </h2>
+            <p className="rx-field__hint">{W.lead}</p>
+            <div className="rx-shipped">
+              {updates.map((u) => {
+                const x = (lang === "ur" ? u.ur : null) ?? u.en;
+                return (
+                  <article key={u.id} className="rx-card rx-shipped__item">
+                    <p className="rx-field__hint" style={{ marginTop: 0 }}>
+                      {pkDateLong(u.mergedAt, lang)}
+                    </p>
+                    <h3 className="rx-h3" style={{ marginTop: 0 }}>
+                      {x.headline}
+                    </h3>
+                    {x.hook ? <p>{x.hook}</p> : null}
+                    {x.bullets.length ? (
+                      <ul>
+                        {x.bullets.map((b) => (
+                          <li key={b}>{b}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {x.cta ? (
+                      <a href={x.cta.href}>
+                        {x.cta.label} {lang === "ur" ? "←" : "→"}
+                      </a>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+        <h2 className="rx-h3" style={{ marginTop: 24 }}>
+          {W.news}
+        </h2>
         {posts.length === 0 ? <p>{t.none}</p> : null}
         {posts.map((p) => (
           <article key={p.slug} className="rx-card" style={{ marginTop: 16 }}>
