@@ -17,6 +17,7 @@ export * from "./network.js";
 export * from "./pricing-change.js";
 export * from "./incident.js";
 export * from "./kpi.js";
+export * from "./load-board.js";
 export * from "./pilot-gate.js";
 export * from "./local-delivery.js";
 export * from "./carrier-cost.js";
