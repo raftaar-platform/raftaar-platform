@@ -73,6 +73,16 @@ export default async function JoinPage({
             </p>
             <span className="rx-audience__cta">{lang === "ur" ? "درخواست دیں" : "Apply"} →</span>
           </Link>
+          {/* T-577: nearby residents deliver small local orders on foot. */}
+          <Link href={`/apply/walker?lang=${lang}`} className="rx-audience__card">
+            <h3>{lang === "ur" ? "گھر کے قریب پیدل ڈیلیوری" : "Deliver on foot near home"}</h3>
+            <p>
+              {lang === "ur"
+                ? "بازار کے قریب رہتے ہیں؟ چھوٹے پارسل پیدل پہنچا کر اپنے وقت پر کمائیں۔"
+                : "Live near a bazaar? Earn in your own hours by walking small parcels to nearby buyers."}
+            </p>
+            <span className="rx-audience__cta">{lang === "ur" ? "درخواست دیں" : "Apply"} →</span>
+          </Link>
         </div>
       </main>
       <SiteFooter />
