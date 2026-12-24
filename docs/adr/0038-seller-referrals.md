@@ -31,3 +31,9 @@ Status: Accepted (amounts and rules approved by the founder, 24 Dec 2026). Resea
 - Ledger: Dr REFERRAL_EXPENSE / Cr RIDER_EARNINGS, paid in the normal rider payout.
 - The research's "rating 4.5 or more" condition is not applied yet: rider ratings do not exist.
   It will be added with ratings.
+
+## Two-person release
+
+Paying a flagged reward needs two different finance people (research rule 4, like payouts): the
+first approval is recorded and the reward keeps waiting; a second finance person pays it.
+Blocking stays a one-person action. Applies to seller and rider rewards.

@@ -7,6 +7,8 @@ import { supabaseServer } from "../../../lib/supabase/server";
 
 const MSG: Record<string, string> = {
   ok: "Saved.",
+  first_approval: "First approval saved. A second finance person must approve before it is paid.",
+  same_person: "A different finance person must give the second approval.",
   note: "Write a note of at least 5 letters.",
   not_held: "This reward is no longer waiting.",
   not_found: "Not found.",
