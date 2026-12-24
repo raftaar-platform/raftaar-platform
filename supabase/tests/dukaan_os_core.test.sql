@@ -60,7 +60,7 @@ begin
   assert (select count(*) from jsonb_array_elements(j) x where x ->> 'status' = 'APPLIED') = 5, 'B: 5 applied: ' || j::text;
   assert j -> 4 ->> 'error' = 'INVALID', 'B: a sale cannot add stock';
   assert j -> 5 ->> 'error' = 'BAD_QTY', 'B: no part pieces';
-  assert j -> 7 ->> 'error' = 'UNKNOWN_EVENT', 'B: bills come later';
+  assert j -> 7 ->> 'error' = 'BAD_LINES', 'B: an empty bill is refused (bills: T-571)';
   -- resend the same two moves: same answers, nothing doubled
   j := public.shop_sync(jsonb_build_array(
     jsonb_build_object('client_event_id', e_open, 'event_type', 'stock_moved', 'client_created_at', now(),

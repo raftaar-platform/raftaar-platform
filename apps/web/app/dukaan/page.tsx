@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { DukaanApp } from "../../components/dukaan/DukaanApp";
 import { ShopSetup } from "../../components/dukaan/ShopSetup";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { parseMyShop } from "../../lib/dukaan/dukaan-events";
+import { parseMyShop, parseShopBills } from "../../lib/dukaan/dukaan-events";
 import { DUKAAN_TEXT } from "../../lib/dukaan/dukaan-text";
 import { supabaseServer } from "../../lib/supabase/server";
 import "./dukaan.css";
@@ -12,7 +12,7 @@ import "./dukaan.css";
 export const metadata: Metadata = { title: "Dukaan · Shop", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-/** Dukaan OS (T-570, ADR 0045): a shop's own items and stock, Urdu first, works offline. */
+/** Dukaan OS (T-570, T-571, ADR 0045): a shop's own items, stock and bills, Urdu first, works offline. */
 export default async function DukaanPage({
   searchParams,
 }: {
@@ -28,6 +28,7 @@ export default async function DukaanPage({
   if (!user) redirect(`/login?next=/dukaan&lang=${lang}`);
   const { data } = await supabase.rpc("my_shop");
   const shop = parseMyShop(data);
+  const bills = shop ? parseShopBills((await supabase.rpc("my_shop_bills")).data) : [];
   let sellerId: string | null = null;
   if (!shop) {
     const { data: ra } = await supabase
@@ -59,7 +60,7 @@ export default async function DukaanPage({
         </div>
         <p className="rx-muted">{t.intro}</p>
         {shop ? (
-          <DukaanApp lang={lang} shop={shop} />
+          <DukaanApp lang={lang} shop={shop} bills={bills} />
         ) : (
           <ShopSetup lang={lang} sellerId={sellerId} error={error ?? null} />
         )}

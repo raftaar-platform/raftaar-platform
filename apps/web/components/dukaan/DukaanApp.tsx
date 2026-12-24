@@ -13,16 +13,20 @@ import {
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { syncDukaan } from "../../app/dukaan/actions";
+import { mergeBills } from "../../lib/dukaan/bills";
 import {
   type DukaanEvent,
   type MyShop,
+  pendingStockDelta,
   rupeesToMinor,
+  type ShopBill,
   type ShopItem,
 } from "../../lib/dukaan/dukaan-events";
 import { DUKAAN_CHANGED, drop, queue, queued } from "../../lib/dukaan/dukaan-store";
 import { DUKAAN_TEXT, type DukaanLang } from "../../lib/dukaan/dukaan-text";
 import { backoffMs } from "../../lib/shared/outbox";
 import { Banner } from "../ui/Feedback";
+import { DukaanBills } from "./DukaanBills";
 
 const IN_REASONS: readonly MoveReason[] = ["purchase", "opening", "sale_return", "adjustment"];
 const OUT_REASONS: readonly MoveReason[] = ["sale", "damaged", "adjustment"];
@@ -36,8 +40,16 @@ function rs(minor: number | null): string {
     : `Rs ${(minor / 100).toLocaleString("en-PK", { maximumFractionDigits: 2 })}`;
 }
 
-/** Shop items and stock: the server's list plus anything still waiting on the phone. */
-export function DukaanApp({ lang, shop }: { readonly lang: DukaanLang; readonly shop: MyShop }) {
+/** Shop items, stock and bills: the server's lists plus anything still waiting on the phone. */
+export function DukaanApp({
+  lang,
+  shop,
+  bills: serverBills,
+}: {
+  readonly lang: DukaanLang;
+  readonly shop: MyShop;
+  readonly bills: readonly ShopBill[];
+}) {
   const t = DUKAAN_TEXT[lang];
   const router = useRouter();
   const [pending, setPending] = useState<DukaanEvent[]>([]);
@@ -46,6 +58,7 @@ export function DukaanApp({ lang, shop }: { readonly lang: DukaanLang; readonly 
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [tab, setTab] = useState<"items" | "bills">("items");
   const failures = useRef(0);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -101,7 +114,9 @@ export function DukaanApp({ lang, shop }: { readonly lang: DukaanLang; readonly 
     };
   }, [flush, reload]);
 
-  // Server list + new items and moves still on the phone, so offline work shows at once.
+  const bills = useMemo(() => mergeBills(serverBills, pending), [serverBills, pending]);
+
+  // Server list + new items, moves and bills still on the phone, so offline work shows at once.
   const items = useMemo(() => {
     const map = new Map<string, ShopItem>(shop.items.map((i) => [i.id, i]));
     for (const e of pending) {
@@ -114,17 +129,17 @@ export function DukaanApp({ lang, shop }: { readonly lang: DukaanLang; readonly 
         });
       }
     }
+    const lineItem = new Map(bills.flatMap((b) => b.lines.map((l) => [l.id, l.item_id] as const)));
     for (const e of pending) {
-      if (e.event_type === "stock_moved") {
-        const it = map.get(e.payload.item_id);
-        if (it)
-          map.set(it.id, { ...it, stock: Math.round((it.stock + e.payload.qty) * 1000) / 1000 });
+      for (const [itemId, qty] of pendingStockDelta(e, (id) => lineItem.get(id) ?? null)) {
+        const it = map.get(itemId);
+        if (it) map.set(it.id, { ...it, stock: Math.round((it.stock + qty) * 1000) / 1000 });
       }
     }
     return [...map.values()].sort((a, b) =>
       (a.name_ur ?? a.name_en ?? "").localeCompare(b.name_ur ?? b.name_en ?? ""),
     );
-  }, [shop.items, pending]);
+  }, [shop.items, pending, bills]);
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -152,77 +167,105 @@ export function DukaanApp({ lang, shop }: { readonly lang: DukaanLang; readonly 
           {note}
         </p>
       ) : null}
-      <div className="rx-dukaan__bar">
-        <input
-          className="rx-input"
-          type="search"
-          placeholder={t.search}
-          aria-label={t.search}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <button
-          className="rx-btn rx-btn--primary"
-          type="button"
-          onClick={() => setAdding((v) => !v)}
-        >
-          + {t.addItem}
-        </button>
+      <div className="rx-dukaan__tabs rx-dukaan__main-tabs" role="tablist">
+        {(["items", "bills"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            className={`rx-btn ${tab === k ? "rx-btn--primary" : "rx-btn--secondary"}`}
+            onClick={() => setTab(k)}
+          >
+            {k === "items" ? t.tabItems : t.tabBills}
+          </button>
+        ))}
       </div>
-      {adding ? (
-        <AddItem
+      {tab === "bills" ? (
+        <DukaanBills
           lang={lang}
-          owner={shop.shop.role === "owner"}
-          onDone={async (events) => {
-            for (const e of events) await queue(e);
-            setAdding(false);
-            await reload();
-            void flush();
-          }}
-          onCancel={() => setAdding(false)}
+          shopId={shop.shop.id}
+          shopName={shop.shop.name}
+          items={items}
+          bills={bills}
+          onSend={send}
         />
       ) : null}
-      {shown.length === 0 ? (
-        <p className="rx-dukaan__empty">{items.length ? t.noMatch : t.empty}</p>
-      ) : (
-        <ul className="rx-dukaan__list">
-          {shown.map((i) => {
-            const st = stockState(i.stock, i.low_stock_level);
-            return (
-              <li key={i.id} className="rx-dukaan__item">
-                <button
-                  type="button"
-                  className="rx-dukaan__row"
-                  aria-expanded={open === i.id}
-                  onClick={() => setOpen(open === i.id ? null : i.id)}
-                >
-                  <span className="rx-dukaan__name">
-                    <strong>
-                      {(lang === "ur" ? i.name_ur : i.name_en) ?? i.name_ur ?? i.name_en}
-                    </strong>
-                    <small className="rx-muted">
-                      {t.price}: <bdi dir="ltr">{rs(i.sell_price_minor)}</bdi>
-                    </small>
-                  </span>
-                  <span className="rx-dukaan__stock">
-                    <span>
-                      <bdi dir="ltr">{fmtQty(i.stock)}</bdi> {t.units[i.unit]}
-                    </span>
-                    {st !== "ok" ? (
-                      <span
-                        className={`rx-chip rx-chip--${st === "negative" ? "danger" : "warning"}`}
-                      >
-                        {st === "negative" ? t.negative : t.low_}
+      {tab === "items" ? (
+        <>
+          <div className="rx-dukaan__bar">
+            <input
+              className="rx-input"
+              type="search"
+              placeholder={t.search}
+              aria-label={t.search}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+            <button
+              className="rx-btn rx-btn--primary"
+              type="button"
+              onClick={() => setAdding((v) => !v)}
+            >
+              + {t.addItem}
+            </button>
+          </div>
+          {adding ? (
+            <AddItem
+              lang={lang}
+              owner={shop.shop.role === "owner"}
+              onDone={async (events) => {
+                for (const e of events) await queue(e);
+                setAdding(false);
+                await reload();
+                void flush();
+              }}
+              onCancel={() => setAdding(false)}
+            />
+          ) : null}
+          {shown.length === 0 ? (
+            <p className="rx-dukaan__empty">{items.length ? t.noMatch : t.empty}</p>
+          ) : (
+            <ul className="rx-dukaan__list">
+              {shown.map((i) => {
+                const st = stockState(i.stock, i.low_stock_level);
+                return (
+                  <li key={i.id} className="rx-dukaan__item">
+                    <button
+                      type="button"
+                      className="rx-dukaan__row"
+                      aria-expanded={open === i.id}
+                      onClick={() => setOpen(open === i.id ? null : i.id)}
+                    >
+                      <span className="rx-dukaan__name">
+                        <strong>
+                          {(lang === "ur" ? i.name_ur : i.name_en) ?? i.name_ur ?? i.name_en}
+                        </strong>
+                        <small className="rx-muted">
+                          {t.price}: <bdi dir="ltr">{rs(i.sell_price_minor)}</bdi>
+                        </small>
                       </span>
-                    ) : null}
-                  </span>
-                </button>
-                {open === i.id ? <MoveForm lang={lang} item={i} onMove={send} /> : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                      <span className="rx-dukaan__stock">
+                        <span>
+                          <bdi dir="ltr">{fmtQty(i.stock)}</bdi> {t.units[i.unit]}
+                        </span>
+                        {st !== "ok" ? (
+                          <span
+                            className={`rx-chip rx-chip--${st === "negative" ? "danger" : "warning"}`}
+                          >
+                            {st === "negative" ? t.negative : t.low_}
+                          </span>
+                        ) : null}
+                      </span>
+                    </button>
+                    {open === i.id ? <MoveForm lang={lang} item={i} onMove={send} /> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      ) : null}
     </section>
   );
 }
