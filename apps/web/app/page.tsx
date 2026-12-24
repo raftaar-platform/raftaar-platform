@@ -5,6 +5,7 @@ import { COD_FEE, RATE_CARD } from "../lib/public/public-info";
 import { courierServiceLd, pageMeta, SERVED_CITIES } from "../lib/public/seo";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { HeroStory } from "../components/home/HeroStory";
+import { WhyDifferent } from "../components/home/WhyDifferent";
 import { DeliveryCounter } from "../components/DeliveryCounter";
 import { RiderRoad } from "../components/RiderRoad";
 import { StatusChip } from "../components/ui/StatusChip";
@@ -75,13 +76,24 @@ export default function Home() {
                 delivery you can trust, with every update in your inbox.
               </p>
               <TrackForm dark />
+              <nav className="rx-quick" aria-label="Quick actions">
+                <Link href="/send" className="rx-quick__item">
+                  Book a pickup <span lang="ur">پک اپ بک کریں</span>
+                </Link>
+                <Link href="/rates" className="rx-quick__item">
+                  Rates <span lang="ur">ریٹس</span>
+                </Link>
+                <Link href="/join/rider" className="rx-quick__item">
+                  Earn as a rider <span lang="ur">رائیڈر بنیں</span>
+                </Link>
+              </nav>
             </div>
 
             <div className="rx-hero__card rx-rise">
               <div className="rx-parcel" aria-label="Example parcel journey">
                 <div className="rx-parcel__head">
                   <div>
-                    <div style={{ fontSize: 13, color: "#6B5F8A" }}>Example parcel · مثال</div>
+                    <div className="rx-parcel__eyebrow">Example parcel · مثال</div>
                     <div className="rx-parcel__awb">REPK4829135708</div>
                   </div>
                   <StatusChip state="OUT_FOR_DELIVERY" />
@@ -122,6 +134,8 @@ export default function Home() {
         </section>
 
         <DeliveryCounter />
+
+        <WhyDifferent />
 
         <HeroStory />
 
@@ -247,27 +261,20 @@ export default function Home() {
               </Link>
             </div>
             <div className="rx-grid" style={{ flex: "2 1 520px", ["--rx-min" as string]: "200px" }}>
-              <div
-                className="rx-price"
-                style={{ background: "#2E0970", color: "#fff", borderColor: "#2E0970" }}
-              >
-                <div style={{ fontSize: 15, color: "#CFC3F0" }}>Within your city, up to 0.5 kg</div>
+              <div className="rx-price rx-price--brand">
+                <div className="rx-price__label">Within your city, up to 0.5 kg</div>
                 <div className="rx-price__amount">Rs {RATE_CARD[0]?.rs[0]}</div>
-                <div style={{ fontSize: 14, color: "#CFC3F0" }}>1 kg Rs {RATE_CARD[0]?.rs[1]}</div>
+                <div className="rx-price__sub">1 kg Rs {RATE_CARD[0]?.rs[1]}</div>
               </div>
-              <div className="rx-price" style={{ background: "#F7F5FC" }}>
-                <div style={{ fontSize: 15, color: "#5A4E7A" }}>Between cities, up to 0.5 kg</div>
-                <div className="rx-price__amount" style={{ color: "#2E0970" }}>
-                  Rs {RATE_CARD[1]?.rs[0]}
-                </div>
-                <div style={{ fontSize: 14, color: "#5A4E7A" }}>1 kg Rs {RATE_CARD[1]?.rs[1]}</div>
+              <div className="rx-price rx-price--soft">
+                <div className="rx-price__label">Between cities, up to 0.5 kg</div>
+                <div className="rx-price__amount">Rs {RATE_CARD[1]?.rs[0]}</div>
+                <div className="rx-price__sub">1 kg Rs {RATE_CARD[1]?.rs[1]}</div>
               </div>
-              <div className="rx-price" style={{ background: "#FFF4EA", borderColor: "#FFE0C2" }}>
-                <div style={{ fontSize: 15, color: "#8A3B00" }}>Cash on delivery</div>
-                <div className="rx-price__amount" style={{ color: "#B34700" }}>
-                  {COD_FEE.percent}%
-                </div>
-                <div style={{ fontSize: 14, color: "#8A3B00" }}>Minimum Rs {COD_FEE.minRs}</div>
+              <div className="rx-price rx-price--warm">
+                <div className="rx-price__label">Cash on delivery</div>
+                <div className="rx-price__amount">{COD_FEE.percent}%</div>
+                <div className="rx-price__sub">Minimum Rs {COD_FEE.minRs}</div>
               </div>
             </div>
           </div>
