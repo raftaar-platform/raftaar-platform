@@ -32,6 +32,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: New migrations are newer than main's newest
+        if: github.event_name == 'pull_request'
+        run: scripts/ci/check-migration-order.sh origin/${{ github.base_ref }}
       - name: Skip when not configured
         if: env.SUPABASE_DB_URL == ''
         run: echo "::warning::SUPABASE_DB_URL secret is not set — migrations not applied."
