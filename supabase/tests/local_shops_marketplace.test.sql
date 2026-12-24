@@ -57,7 +57,11 @@ begin
   l := (r ->> 'id')::uuid;
   assert (select title_ur from public.market_listings where id = l) = 'لان کا سوٹ', 'C: Urdu title';
   assert (select title_en from public.market_listings where id = l) is null, 'C: no English title';
-  assert (select count(*) from public.market_listing_photos where listing_id = l) = 2, 'C: two photos';
+  assert jsonb_array_length(public.my_shop_market() -> 'listings' -> 0 -> 'photos') = 2, 'C: two photos';
+  failed := false;
+  begin perform count(*) from public.market_listing_photos;
+  exception when insufficient_privilege then failed := true; end;
+  assert failed, 'C: no direct read of photo rows';
   assert (select jsonb_array_length(public.my_shop_market() -> 'listings')) = 1, 'C: my listings';
 
   -- D. other users see and change nothing; anon sees no unchecked photo or shop
