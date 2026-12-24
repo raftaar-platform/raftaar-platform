@@ -292,7 +292,7 @@ export default function Home() {
                 </li>
               ))}
               <li className="rx-pill rx-pill--outline">
-                <Link href="/cities">Sadiqabad next · see all pickup points →</Link>
+                <Link href="/cities">See all pickup points in {LIVE_CITIES.length} cities →</Link>
               </li>
             </ul>
           </div>
