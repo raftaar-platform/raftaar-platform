@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { type OpenBatch, ReturnsDesk } from "../../../components/hub/ReturnsDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { groupBySeller, parseReturns, RETURN_TEXT } from "../../../lib/hub/returns";
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Returns", robots: { index: false } };
 
@@ -21,17 +19,7 @@ export default async function ReturnsPage({
   const sp = await searchParams;
   const lang = one(sp.lang) === "en" ? "en" : "ur";
   const t = RETURN_TEXT[lang];
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/returns");
-
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
-  if (!chosen) notFound();
+  const { supabase, chosen } = await openHubPage("/hub/returns", sp.node);
 
   const [{ data: list }, { data: open }] = await Promise.all([
     supabase.rpc("hub_returns", { p_node: chosen.id }),

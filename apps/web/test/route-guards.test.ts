@@ -10,6 +10,8 @@ import { describe, expect, it } from "vitest";
 const APP = join(__dirname, "..", "app");
 const PROTECTED = ["admin", "hub", "cash", "counter", "rider", "seller", "design", "staff"];
 const GUARDS = ["requireVerifiedStaff(", "requireStaffDevice(", "auth.getUser()"];
+// Shared page openers that sign in, check the device and 404 on their own.
+const SELF_GUARDING = ["openHubPage("];
 
 function pages(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -21,6 +23,7 @@ function pages(dir: string): string[] {
 
 function guarded(page: string): boolean {
   const own = readFileSync(page, "utf8");
+  if (SELF_GUARDING.some((g) => own.includes(g))) return true;
   const ownOk =
     GUARDS.some((g) => own.includes(g)) &&
     (own.includes("redirect(") || own.includes("notFound(") || own.includes("require"));

@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { type CrateRow, CrateDesk } from "../../../components/hub/CrateDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { CRATE_TEXT } from "../../../lib/hub/crates";
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Crates", robots: { index: false } };
 
@@ -26,18 +24,8 @@ export default async function CratesPage({ searchParams }: { readonly searchPara
   const sp = await searchParams;
   const lang = one(sp.lang) === "en" ? "en" : "ur";
   const t = CRATE_TEXT[lang];
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/crates");
-
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string; type?: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
+  const { supabase, chosen } = await openHubPage("/hub/crates", sp.node);
   // Not hub staff (T-168): the page does not exist for them.
-  if (!chosen) notFound();
 
   const [{ data: allNodes }, { data: crates }] = await Promise.all([
     supabase
