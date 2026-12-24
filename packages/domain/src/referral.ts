@@ -69,3 +69,56 @@ export const newcomerCredit = (n: number): number =>
 /** True when this delivery is the one that qualifies the referral. */
 export const qualifies = (deliveredCount: number, daysSinceJoin: number): boolean =>
   deliveredCount === REFERRAL.milestoneParcels && daysSinceJoin <= REFERRAL.windowDays;
+
+/**
+ * Rider referrals (T-075, ADR 0038; amounts from the approved research, 24 Dec 2026).
+ * Mirrors the rider_referrals migration.
+ *
+ * - The new rider gets Rs 500 on the next payout at their 50th delivery within 60 days of joining.
+ * - The referrer gets Rs 1,500 when the new rider reaches 100 deliveries within 30 days of
+ *   joining; held 14 days, and released only if the new rider has no cash left to hand in.
+ * - At most 5 rewarded referrals per referrer per calendar month.
+ * - Blocked: same person, same phone or CNIC, and rings.
+ */
+export const RIDER_REFERRAL = {
+  referrerRewardMinor: 150000,
+  referrerMilestone: 100,
+  referrerWindowDays: 30,
+  newcomerRewardMinor: 50000,
+  newcomerMilestone: 50,
+  newcomerWindowDays: 60,
+  capPerMonth: 5,
+  holdDays: 14,
+  applyWithinDays: 30,
+} as const;
+
+/** Rider codes start RD- so a rider code is never mistaken for a seller code. */
+export const isRiderReferralCode = (v: string): boolean =>
+  new RegExp(`^RD-[${CODE_ALPHABET}]{6}$`).test(v.trim().toUpperCase());
+
+export const normaliseRiderReferralCode = (v: string): string =>
+  v
+    .trim()
+    .toUpperCase()
+    .replace(/^RD(?!-)/, "RD-");
+
+/** What a delivery count earns, given days since the new rider joined. */
+export function riderReferralStep(
+  deliveries: number,
+  daysSinceJoin: number,
+): { readonly newcomer: boolean; readonly referrer: "pending" | "hold" | "expired" } {
+  const r = RIDER_REFERRAL;
+  return {
+    newcomer: deliveries >= r.newcomerMilestone && daysSinceJoin <= r.newcomerWindowDays,
+    referrer:
+      daysSinceJoin > r.referrerWindowDays
+        ? "expired"
+        : deliveries >= r.referrerMilestone
+          ? "hold"
+          : "pending",
+  };
+}
+
+/** The referrer is paid after the hold only when the new rider has handed in all cash. */
+export const riderRewardReleasable = (cashInHandMinor: number, holdEnded: boolean): boolean =>
+  holdEnded && cashInHandMinor === 0;
