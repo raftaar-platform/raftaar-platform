@@ -7,6 +7,7 @@ import type { QuoteView } from "../../lib/booking/booking";
 import { WALLET_PROVIDERS } from "../../lib/counter/counter-booking";
 import { COUNTER_BOOKING_TEXT } from "../../lib/counter/counter-booking-text";
 import { Banner } from "../ui/Feedback";
+import { useSavedBuyer } from "../booking/useSavedBuyer";
 
 const rs = (minor: number) => `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;
 
@@ -31,6 +32,7 @@ export function CounterBooking({
   const [method, setMethod] = useState<"cash" | "wallet">("cash");
   const [fromScale, setFromScale] = useState(false);
   const [quote, setQuote] = useState<QuoteView | null>(null);
+  const saved = useSavedBuyer({ node, onCity: (city) => setF((x) => ({ ...x, city })) });
 
   // Stable weight from the scale panel fills the weight box.
   useEffect(() => {
@@ -110,15 +112,6 @@ export function CounterBooking({
             {t.receiver}
           </legend>
           <input
-            name="name"
-            className="rx-input"
-            dir="auto"
-            placeholder={t.name}
-            aria-label={t.name}
-            required
-            maxLength={120}
-          />
-          <input
             name="phone"
             className="rx-input rx-ltr"
             dir="ltr"
@@ -126,6 +119,21 @@ export function CounterBooking({
             placeholder="03001234567"
             aria-label={t.phone}
             required
+            onChange={saved.onPhone}
+          />
+          {saved.filled ? (
+            <p className="rx-field__hint" aria-live="polite">
+              {t.savedBuyer}
+            </p>
+          ) : null}
+          <input
+            name="name"
+            className="rx-input"
+            dir="auto"
+            placeholder={t.name}
+            aria-label={t.name}
+            required
+            maxLength={120}
           />
           <input
             name="email"

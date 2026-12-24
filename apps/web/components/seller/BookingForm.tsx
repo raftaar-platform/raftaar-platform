@@ -1,6 +1,7 @@
 "use client";
 
 import { AddressHint } from "../ui/AddressHint";
+import { useSavedBuyer } from "../booking/useSavedBuyer";
 import { useActionState, useEffect, useState } from "react";
 import { bookParcel, type BookState, previewPrice } from "../../app/seller/book/actions";
 import { type QuoteView, rupeesToMinor } from "../../lib/booking/booking";
@@ -25,6 +26,10 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
   const [f, setF] = useState({ city: "", weight: "", cod: "", declared: "" });
   const [addr, setAddr] = useState("");
   const [quote, setQuote] = useState<QuoteView | null>(null);
+  const saved = useSavedBuyer({
+    onCity: (city) => setF((p) => ({ ...p, city })),
+    onAddress: setAddr,
+  });
   const limit = rs(codLimitMinor);
   const codMinor = rupeesToMinor(f.cod);
   const overLimit = codMinor !== null && codMinor > codLimitMinor;
@@ -65,18 +70,6 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
 
       <fieldset className="rx-card rx-book__group">
         <legend className="rx-book__legend">{t.receiver}</legend>
-        <label className="rx-field" htmlFor="name">
-          <span className="rx-field__label">{t.name}</span>
-          <input
-            id="name"
-            name="name"
-            className="rx-input"
-            required
-            minLength={2}
-            maxLength={120}
-            autoComplete="off"
-          />
-        </label>
         <label className="rx-field" htmlFor="phone">
           <span className="rx-field__label">{t.phone}</span>
           <input
@@ -89,10 +82,23 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
             pattern="^(\+92|0092|0)?3[0-9]{2}[\s-]?[0-9]{7}$"
             placeholder="03001234567"
             aria-describedby="phone-hint"
+            onChange={saved.onPhone}
           />
-          <span id="phone-hint" className="rx-field__hint">
-            {t.phoneHint}
+          <span id="phone-hint" className="rx-field__hint" aria-live="polite">
+            {saved.filled ? t.savedBuyer : t.phoneHint}
           </span>
+        </label>
+        <label className="rx-field" htmlFor="name">
+          <span className="rx-field__label">{t.name}</span>
+          <input
+            id="name"
+            name="name"
+            className="rx-input"
+            required
+            minLength={2}
+            maxLength={120}
+            autoComplete="off"
+          />
         </label>
         <label className="rx-field" htmlFor="address">
           <span className="rx-field__label">{t.address}</span>
