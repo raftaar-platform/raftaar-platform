@@ -3,10 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { ApiKeyForm } from "../../../components/seller/ApiKeyForm";
+import { WebhookForm } from "../../../components/seller/WebhookForm";
 import { EmptyRow } from "../../../components/ui/EmptyRow";
 import { pkTime } from "../../../lib/shared/format";
 import { supabaseServer } from "../../../lib/supabase/server";
-import { revokeKey } from "./actions";
+import { disableWebhook, revokeKey } from "./actions";
 
 export const metadata: Metadata = { title: "API keys", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -39,6 +40,24 @@ export default async function SellerApiPage() {
     .from("seller_api_keys")
     .select("id, name, prefix, created_at, last_used_at, revoked_at")
     .order("created_at", { ascending: false });
+  const [{ data: hook }, { data: deliveries }] = await Promise.all([
+    supabase.from("seller_webhooks").select("url, active").eq("seller_id", any).maybeSingle(),
+    supabase
+      .from("webhook_deliveries")
+      .select("id, status, attempts, last_status, created_at, payload")
+      .eq("seller_id", any)
+      .order("created_at", { ascending: false })
+      .limit(10),
+  ]);
+  const wh = hook as { url: string; active: boolean } | null;
+  const sent = (deliveries ?? []) as {
+    id: string;
+    status: string;
+    attempts: number;
+    last_status: number | null;
+    created_at: string;
+    payload: { data?: { awb?: string; state?: string } };
+  }[];
   const rows = (keys ?? []) as {
     id: string;
     name: string;
@@ -101,6 +120,56 @@ export default async function SellerApiPage() {
             </tbody>
           </table>
         </div>
+
+        <h2 className="rx-h3">Webhooks</h2>
+        <p className="rx-muted">
+          We send a POST to your address each time one of your parcels changes state, signed with
+          your secret (header <code className="rx-ltr">X-Raftaar-Signature</code>). Failed sends are
+          retried for about half an hour.
+          {wh ? (wh.active ? " Status: on." : " Status: off.") : null}
+        </p>
+        {own ? <WebhookForm seller={own} url={wh?.active ? wh.url : ""} /> : null}
+        {own && wh?.active ? (
+          <form action={disableWebhook} style={{ marginTop: 8 }}>
+            <input type="hidden" name="seller" value={own} />
+            <button className="rx-btn" type="submit">
+              Turn off webhooks
+            </button>
+          </form>
+        ) : null}
+        {sent.length ? (
+          <div className="rx-table-wrap" style={{ marginTop: 12 }}>
+            <table className="rx-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Parcel</th>
+                  <th>State</th>
+                  <th>Sent</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sent.map((d) => (
+                  <tr key={d.id}>
+                    <td data-label="When">{pkTime(d.created_at)}</td>
+                    <td data-label="Parcel" className="rx-ltr">
+                      {d.payload.data?.awb}
+                    </td>
+                    <td data-label="State">{d.payload.data?.state}</td>
+                    <td data-label="Sent">
+                      {d.status === "DELIVERED"
+                        ? "Delivered"
+                        : d.status === "FAILED"
+                          ? "Failed"
+                          : `Trying (${d.attempts})`}
+                      {d.last_status ? ` · HTTP ${d.last_status}` : ""}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
 
         <h2 className="rx-h3">Book a parcel</h2>
         <pre
