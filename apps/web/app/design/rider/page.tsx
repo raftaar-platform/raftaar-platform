@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Rider (sample)", robots: { index: fa
 /** Obviously fake run: layout only; actions need a rider session. */
 const RUN = parseRun([
   {
-    awb: "REPK0000000018",
+    awb: "REPK4829135708",
     parcel: "00000000-0000-4000-8000-000000000001",
     name: "Ahmed",
     phone: "+923001234567",
@@ -20,7 +20,7 @@ const RUN = parseRun([
     has_email: true,
   },
   {
-    awb: "REPK0000000026",
+    awb: "REPK7310264952",
     parcel: "00000000-0000-4000-8000-000000000002",
     name: "ثنا",
     phone: "+923111234567",

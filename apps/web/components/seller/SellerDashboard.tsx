@@ -37,6 +37,35 @@ function Stat({
   );
 }
 
+/** One-tap jobs a seller does every day (T-515). */
+function QuickActions({ lang }: { readonly lang: "en" | "ur" }) {
+  const ur = lang === "ur";
+  const items: [string, string, string][] = [
+    [`/seller/book/bulk?lang=${lang}`, "📑", ur ? "اکٹھے بک کریں (فائل)" : "Book many (file)"],
+    [`/seller/parcels?lang=${lang}`, "🔎", ur ? "تمام پارسل" : "All parcels"],
+    [`/seller/payouts?lang=${lang}`, "💵", ur ? "ادائیگیاں اور COD" : "Payouts and COD"],
+    ["/seller/fulfilment", "🏬", ur ? "ہب پر اسٹاک" : "Stock at our hubs"],
+  ];
+  return (
+    <nav className="rx-qa" aria-label={ur ? "فوری کام" : "Quick actions"}>
+      {items.map(([href, icon, label]) => (
+        <Link key={href} href={href} className="rx-qa__item">
+          <span className="rx-qa__icon" aria-hidden="true">
+            {icon}
+          </span>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Delivered share of finished parcels this week, or null when there are none yet. */
+export function successRate(delivered: number, returned: number): number | null {
+  const done = delivered + returned;
+  return done > 0 ? Math.round((delivered / done) * 100) : null;
+}
+
 /** Seller home (T-092), ported from the approved Seller artboard. Pure: all data comes in props. */
 export function SellerDashboard({ data, lang, isSeller, sample = false, langHref, footer }: Props) {
   const t = SELLER_TEXT[lang];
@@ -87,6 +116,7 @@ export function SellerDashboard({ data, lang, isSeller, sample = false, langHref
 
         {isSeller ? (
           <>
+            <QuickActions lang={lang} />
             <div className="rx-grid" style={{ ["--rx-min" as string]: "200px" }}>
               <Stat
                 label={t.inTransit}
@@ -96,7 +126,11 @@ export function SellerDashboard({ data, lang, isSeller, sample = false, langHref
               <Stat
                 label={t.delivered}
                 value={String(data.deliveredThisWeek)}
-                note={t.returned(data.returnedThisWeek)}
+                note={`${t.returned(data.returnedThisWeek)}${
+                  successRate(data.deliveredThisWeek, data.returnedThisWeek) === null
+                    ? ""
+                    : ` · ${successRate(data.deliveredThisWeek, data.returnedThisWeek)}% ${lang === "ur" ? "کامیاب" : "success"}`
+                }`}
               />
               <Stat label={t.toBePaid} value={rs(data.toBePaidMinor)} note={t.afterFees} />
               <Stat

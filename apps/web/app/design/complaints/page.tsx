@@ -18,7 +18,7 @@ const SAMPLE = parseComplaints(
       description: "Buyer says the box arrived crushed. Photo sent on WhatsApp.",
       status: "UNDER_REVIEW",
       created_at: "2026-12-02T10:00:00Z",
-      parcels: { awb: "REPK0000000018" },
+      parcels: { awb: "REPK4829135708" },
       dispute_notes: [
         {
           id: 1,
@@ -38,7 +38,7 @@ const SAMPLE = parseComplaints(
       resolution_note:
         "Delay confirmed at our hub. Half of the delivery fee will be returned in your next payout.",
       created_at: "2026-11-30T10:00:00Z",
-      parcels: { awb: "REPK0000000026" },
+      parcels: { awb: "REPK7310264952" },
       dispute_notes: [],
     },
   ],

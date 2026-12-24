@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Buyer link (sample)", robots: { inde
 
 /** Obviously fake parcel: layout only; actions need a real link. */
 const VIEW = parseView({
-  awb: "REPK0000000018",
+  awb: "REPK4829135708",
   shop: "Sample Shop",
   name: "Ahmed",
   address: "House 1, Street 7, F-7/3",

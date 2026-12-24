@@ -47,28 +47,28 @@ export const SAMPLE_DASHBOARD: SellerDashboardData = {
   lastPaid: { amountMinor: 21_230_000, paidAt: "2026-11-28T10:00:00Z" },
   recent: [
     {
-      awb: "REPK0000000018",
+      awb: "REPK4829135708",
       buyer: "Ahmed",
       city: "Rawalpindi",
       state: "OUT_FOR_DELIVERY",
       codMinor: 350_000,
     },
     {
-      awb: "REPK0000000026",
+      awb: "REPK7310264952",
       buyer: "Sana",
       city: "Peshawar",
       state: "IN_TRANSIT",
       codMinor: 185_000,
     },
     {
-      awb: "REPK0000000034",
+      awb: "REPK5068831428",
       buyer: "Bilal",
       city: "Islamabad",
       state: "DELIVERED",
       codMinor: 620_000,
     },
     {
-      awb: "REPK0000000042",
+      awb: "REPK6195407389",
       buyer: "Hina",
       city: "Multan",
       state: "ATTEMPT_FAILED",

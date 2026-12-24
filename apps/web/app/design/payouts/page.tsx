@@ -16,7 +16,7 @@ const SAMPLE = parseCodSummary({
   payout_paused: false,
   parcels: [
     {
-      awb: "REPK0000000026",
+      awb: "REPK7310264952",
       state: "DELIVERED",
       cod_minor: 100000,
       net_minor: 70000,
@@ -24,7 +24,7 @@ const SAMPLE = parseCodSummary({
       stage: "in_payout",
     },
     {
-      awb: "REPK0000000018",
+      awb: "REPK4829135708",
       state: "DELIVERED",
       cod_minor: 250000,
       net_minor: 192000,
@@ -32,7 +32,7 @@ const SAMPLE = parseCodSummary({
       stage: "paid",
     },
     {
-      awb: "REPK0000000034",
+      awb: "REPK5068831428",
       state: "DELIVERED",
       cod_minor: 0,
       net_minor: -40600,
@@ -40,7 +40,7 @@ const SAMPLE = parseCodSummary({
       stage: "paid",
     },
     {
-      awb: "REPK0000000042",
+      awb: "REPK6195407389",
       state: "RTO_DELIVERED",
       cod_minor: 150000,
       net_minor: -30000,

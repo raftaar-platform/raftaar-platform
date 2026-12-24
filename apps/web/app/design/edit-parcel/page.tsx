@@ -25,7 +25,7 @@ const base = {
 
 /** Obviously fake parcel with one earlier version: layout only. */
 const HISTORY = parseHistory({
-  awb: "REPK0000000018",
+  awb: "REPK4829135708",
   state: "BOOKED",
   version: 2,
   editable: true,
@@ -57,7 +57,7 @@ export default async function EditSample({
         dir={lang === "ur" ? "rtl" : "ltr"}
       >
         <h1 className="rx-h2">
-          <span dir="ltr">REPK0000000018</span>
+          <span dir="ltr">REPK4829135708</span>
         </h1>
         {HISTORY ? <EditParcel lang={lang} history={HISTORY} cities={CITIES} /> : null}
       </main>

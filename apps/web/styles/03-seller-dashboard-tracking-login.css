@@ -318,3 +318,38 @@ a.rx-dash__navitem:hover:not(.is-active) {
 [lang="ur"] .rx-trk__next {
   line-height: 2.1;
 }
+
+/* Seller dashboard v2 (T-515): quick actions. */
+.rx-qa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.rx-qa__item {
+  display: grid;
+  gap: 6px;
+  min-height: 88px;
+  padding: 14px;
+  border-radius: var(--rx-radius-md);
+  background: var(--rx-bg-card);
+  border: 1px solid var(--rx-border);
+  box-shadow: var(--rx-elev-1);
+  color: var(--rx-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform var(--rx-motion-fast) var(--rx-ease-standard),
+    box-shadow var(--rx-motion-fast) var(--rx-ease-standard);
+}
+.rx-qa__item:hover,
+.rx-qa__item:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--rx-elev-2);
+}
+.rx-qa__icon {
+  font-size: 24px;
+  line-height: 1;
+}
+[lang="ur"] .rx-qa__item {
+  line-height: 1.8;
+}

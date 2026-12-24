@@ -10,14 +10,14 @@ const BOARD = parseBoard({
   node: { id: "00000000-0000-4000-8000-000000000001", code: "ISB-HUB-01", city: "Islamabad" },
   ready: [
     {
-      awb: "REPK0000000018",
+      awb: "REPK4829135708",
       state: "IN_HUB",
       attempts: 0,
       area: "House 1, Street 2, F-7/3",
       cod_minor: 350000,
     },
     {
-      awb: "REPK0000000026",
+      awb: "REPK7310264952",
       state: "ATTEMPT_FAILED",
       attempts: 1,
       area: "فلیٹ 3، بلیو ایریا",
