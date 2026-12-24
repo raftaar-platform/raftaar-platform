@@ -32,11 +32,11 @@ export default function PressPage() {
     >
       <section className="rx-about-card" style={{ marginBottom: 20 }}>
         <h2>Quick facts</h2>
-        <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px" }}>
+        <dl className="rx-facts">
           {FACTS.map(([k, v]) => (
-            <div key={k} style={{ display: "contents" }}>
-              <dt style={{ fontWeight: 700 }}>{k}</dt>
-              <dd style={{ margin: 0 }}>{v}</dd>
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
             </div>
           ))}
         </dl>

@@ -1,0 +1,27 @@
+name: Mobile layout
+# T-530: after each deploy (and daily) check every public page fits a phone, English and Urdu.
+on:
+  workflow_run:
+    workflows: ["Deploy web app (Cloudflare)"]
+    types: [completed]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phones:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install browser (not a project dependency)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Check public pages at 360 and 390 px
+        run: cp scripts/check-mobile-layout.mjs /tmp/pw/ && node /tmp/pw/check-mobile-layout.mjs https://raftaarexpress.pk

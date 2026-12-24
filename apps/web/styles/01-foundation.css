@@ -433,3 +433,46 @@ a:hover {
     text-align: start;
   }
 }
+
+/* ---------- T-530: nothing may be wider than the phone ---------- */
+/* Long words, links, emails and tracking numbers wrap instead of pushing the page sideways. */
+:where(p, li, dd, dt, td, th, h1, h2, h3, h4, blockquote, figcaption, label, legend) {
+  overflow-wrap: break-word;
+}
+:where(img, video, iframe, canvas) {
+  max-width: 100%;
+  height: auto;
+}
+:where(pre) {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Grid and flex children may shrink below their content width. */
+:where(.rx-grid, .rx-row, .rx-diff__grid, .rx-qa) > * {
+  min-width: 0;
+}
+/* Facts list: label and value side by side on wide screens, stacked on phones. */
+.rx-facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.rx-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 16px;
+}
+.rx-facts dt {
+  font-weight: 700;
+}
+.rx-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .rx-facts > div {
+    grid-template-columns: 1fr;
+  }
+}
