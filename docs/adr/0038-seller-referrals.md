@@ -18,7 +18,7 @@ Status: Accepted (amounts and rules approved by the founder, 24 Dec 2026). Resea
 - Ledger: Dr REFERRAL_EXPENSE / Cr SELLER_PAYABLE, one idempotent journal per credit, paid in the
   next COD payout. Rules mirror `packages/domain/src/referral.ts`.
 
-## Riders (T-075)
+## Riders (T-074, second part)
 
 - Rider codes `RD-XXXXXX` (never confused with seller codes) and a link `/apply/rider?ref=CODE`;
   the new rider applies the code on `/rider/refer` within 30 days and before the first delivery.

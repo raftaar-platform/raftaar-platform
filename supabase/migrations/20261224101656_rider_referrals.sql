@@ -1,4 +1,4 @@
--- T-075 (ADR 0038): rider referrals. Mirrors RIDER_REFERRAL in packages/domain/src/referral.ts.
+-- T-074 (riders) (ADR 0038): rider referrals. Mirrors RIDER_REFERRAL in packages/domain/src/referral.ts.
 --   * Each rider has a code (RD-XXXXXX). A new rider applies one within 30 days of joining,
 --     before their first delivery.
 --   * Blocked at apply: same person, same phone, shared CNIC, or a ring. Cap: 5 rewarded

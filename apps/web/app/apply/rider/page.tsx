@@ -24,7 +24,7 @@ export default async function ApplyRiderPage({
   const lang = sp.lang === "en" ? "en" : "ur";
   const t = APPLY_TEXT[lang];
   const other = lang === "ur" ? "en" : "ur";
-  // T-075: an invitation link /apply/rider?ref=RD-XXXXXX shows the code to enter after applying.
+  // T-074 (riders): an invitation link /apply/rider?ref=RD-XXXXXX shows the code to enter after applying.
   const rawRef = typeof sp.ref === "string" ? normaliseRiderReferralCode(sp.ref) : "";
   const ref = isRiderReferralCode(rawRef) ? rawRef : null;
   const supabase = await supabaseServer();

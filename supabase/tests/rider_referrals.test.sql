@@ -1,4 +1,4 @@
--- T-075 (ADR 0038): rider referrals. Self-referral and rings blocked (phone and CNIC are unique per
+-- T-074 (riders) (ADR 0038): rider referrals. Self-referral and rings blocked (phone and CNIC are unique per
 -- account, so a second account with the same ones cannot exist); new rider gets Rs 500
 -- at 50 deliveries; referrer gets Rs 1,500 at 100 deliveries after a 14-day hold, unless the new
 -- rider still holds cash (then finance decides). Always rolls back; success = ERROR: ALL_TESTS_PASSED.

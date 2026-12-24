@@ -71,7 +71,7 @@ export const qualifies = (deliveredCount: number, daysSinceJoin: number): boolea
   deliveredCount === REFERRAL.milestoneParcels && daysSinceJoin <= REFERRAL.windowDays;
 
 /**
- * Rider referrals (T-075, ADR 0038; amounts from the approved research, 24 Dec 2026).
+ * Rider referrals (T-074 (riders), ADR 0038; amounts from the approved research, 24 Dec 2026).
  * Mirrors the rider_referrals migration.
  *
  * - The new rider gets Rs 500 on the next payout at their 50th delivery within 60 days of joining.

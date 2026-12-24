@@ -81,7 +81,7 @@ const T = {
   },
 } as const;
 
-/** Rider: invite another rider and earn (T-075, ADR 0038). */
+/** Rider: invite another rider and earn (T-074 (riders), ADR 0038). */
 export default async function RiderRefer({
   searchParams,
 }: {
