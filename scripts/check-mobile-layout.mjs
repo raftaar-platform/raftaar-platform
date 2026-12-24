@@ -49,7 +49,7 @@ for (const width of WIDTHS) {
       const r = await page.evaluate(probe);
       if (r.scroll > r.W || r.out.length) {
         bad += 1;
-        console.log(`WIDER THAN ${width}px: ${url} (page ${r.scroll}px) ${r.out.join(", ")}`);
+        console.warn(`WIDER THAN ${width}px: ${url} (page ${r.scroll}px) ${r.out.join(", ")}`);
       }
     }
   }
@@ -57,7 +57,7 @@ for (const width of WIDTHS) {
 }
 await browser.close();
 if (bad) {
-  console.log(`${bad} page(s) do not fit a phone.`);
+  console.warn(`${bad} page(s) do not fit a phone.`);
   process.exit(1);
 }
-console.log("All public pages fit 360 and 390 px phones in English and Urdu.");
+console.warn("All public pages fit 360 and 390 px phones in English and Urdu.");
