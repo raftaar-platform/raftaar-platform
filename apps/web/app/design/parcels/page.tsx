@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Parcels (sample)", robots: { index: 
 /** Obviously fake parcels: the gallery shows the layout only and cannot request pickups. */
 const ROWS: readonly ParcelRow[] = [
   {
-    awb: "REPK0000000018",
+    awb: "REPK4829135708",
     state: "BOOKED",
     receiverName: "Ahmed",
     city: "Rawalpindi",
@@ -19,7 +19,7 @@ const ROWS: readonly ParcelRow[] = [
     inPickup: false,
   },
   {
-    awb: "REPK0000000026",
+    awb: "REPK7310264952",
     state: "BOOKED",
     receiverName: "Sana",
     city: "Islamabad",
@@ -28,7 +28,7 @@ const ROWS: readonly ParcelRow[] = [
     inPickup: false,
   },
   {
-    awb: "REPK0000000034",
+    awb: "REPK5068831428",
     state: "BOOKED",
     receiverName: "Bilal",
     city: "Lahore",
@@ -37,7 +37,7 @@ const ROWS: readonly ParcelRow[] = [
     inPickup: true,
   },
   {
-    awb: "REPK0000000042",
+    awb: "REPK6195407389",
     state: "OUT_FOR_DELIVERY",
     receiverName: "Hina",
     city: "Islamabad",

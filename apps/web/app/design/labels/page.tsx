@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Shipping labels (sample)", robots: {
 /** Obviously fake parcels: the gallery shows the label layout only. */
 const SAMPLE: readonly LabelData[] = [
   {
-    awb: "REPK0000000018",
+    awb: "REPK4829135708",
     service: "inter_city",
     bookedAt: "2026-12-01T05:00:00Z",
     sellerName: "Sample Shop",
@@ -21,7 +21,7 @@ const SAMPLE: readonly LabelData[] = [
     codMinor: 350_000,
   },
   {
-    awb: "REPK0000000026",
+    awb: "REPK7310264952",
     service: "intra_city",
     bookedAt: "2026-12-01T05:00:00Z",
     sellerName: "Sample Shop",

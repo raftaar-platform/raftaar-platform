@@ -30,12 +30,12 @@ const ROWS: readonly Row[] = [
     cod: "Rs 2,450",
   },
   {
-    awb: "REPK7310264953",
+    awb: "REPK7310264952",
     city: { en: "Multan", ur: "ملتان" },
     state: "DELIVERED",
     cod: "Rs 1,200",
   },
-  { awb: "REPK5068831427", city: { en: "Peshawar", ur: "پشاور" }, state: "CONFIRMED", cod: "—" },
+  { awb: "REPK5068831428", city: { en: "Peshawar", ur: "پشاور" }, state: "CONFIRMED", cod: "—" },
 ];
 
 const T = {
