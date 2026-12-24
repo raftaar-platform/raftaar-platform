@@ -12,10 +12,10 @@ hub and gateway apps, rider app, finance, admin and public tracking.
 | ------------ | ------------------------------------------------------------------------------- |
 | Language     | TypeScript everywhere (strict)                                                  |
 | Monorepo     | pnpm workspaces + Turborepo                                                     |
-| Web apps     | React + Vite (planned under `apps/`)                                            |
-| Rider app    | Expo React Native with offline SQLite outbox (planned)                          |
+| Web app      | Next.js 16 (App Router) in `apps/web`, served on Cloudflare via OpenNext        |
+| Rider app    | Installable web app (PWA) with an offline outbox; native app later (ADR 0006)   |
 | Backend      | Supabase: Postgres 17, RLS, triggers, Edge Functions (Deno/TS), pg_cron, queues |
-| Hosting      | Vercel (web), Supabase (data + functions)                                       |
+| Hosting      | Cloudflare (web), Supabase (data + functions)                                   |
 | Shared logic | `packages/domain` — state machine, money, AWB, rider wallet rules               |
 
 Specs live outside the repo (Product Specification Pack and Feature Flow Catalogue).
@@ -44,12 +44,27 @@ Environments (local, CI, preview, staging, production): [`docs/runbooks/environm
 
 ## Layout
 
+Every folder below has its own README saying what is inside.
+
 ```
-apps/               deployable apps (web, rider) — added in Phase 1
-packages/domain     pure business rules, no I/O, 100% unit tested
-docs/adr            architecture decision records
-.github/workflows   CI, Supabase keep-alive, nightly encrypted backup
+apps/web/app          screens and routes, one folder per URL (see its README)
+apps/web/components   React pieces used by the screens, grouped by area
+apps/web/lib          screen helpers and text, grouped by area (hub, seller, rider, ...)
+apps/web/styles       site styling in ordered files
+packages/domain       pure business rules (money, parcel states, pricing, ...), no I/O, tested
+packages/schemas      input schemas shared by screens and functions
+packages/tokens       brand colours, type and spacing
+supabase/migrations   every database change, in date order (never edit an applied one)
+supabase/tests        database tests, one file per feature
+docs/                 handbook, ADRs, system map, runbooks, research
+scripts/, tools/      CI helpers, system atlas, progress videos
+.github/workflows     CI, deploy, backups
 ```
+
+**Finding a feature:** the area name is the same everywhere. For the load board, for example:
+`apps/web/app/hub/loads` (screen) → `apps/web/lib/hub/load-board.ts` (helpers) →
+`packages/domain/src/load-board.ts` (rules) → `supabase/migrations/*_load_board.sql` (data)
+→ `supabase/tests/load_board.test.sql` → `docs/adr/0035-load-board.md`.
 
 ## Getting started
 
