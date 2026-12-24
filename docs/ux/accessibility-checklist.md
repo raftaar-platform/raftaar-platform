@@ -68,6 +68,6 @@ in Pakistan (TRD 3.13). Every pull request that adds or changes a screen ticks t
 
 ## Audit log
 
-| Date | Pages | Result |
-|---|---|---|
+| Date        | Pages                                                                                                       | Result                                                                                                                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 24 Dec 2026 | /, /track, /rates, /cities, /join, /join/rider, /careers, /investors, /our-story, /guides, /login at 390 px | Fixed: unnamed delivery progress bar; low-contrast step note (3.7:1 → 5.8:1), live-city tag (2.7:1 → 5.3:1), founder email tile (3.7:1 → 6:1); footer links, language switch and logo raised to 44–48 px tap areas. |
