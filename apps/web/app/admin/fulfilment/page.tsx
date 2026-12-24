@@ -1,3 +1,4 @@
+import { EmptyRow } from "../../../components/ui/EmptyRow";
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
@@ -98,6 +99,9 @@ export default async function FulfilmentMoney({
             </tr>
           </thead>
           <tbody>
+            {holdSellers.size === 0 ? (
+              <EmptyRow cols={3} text="No seller has fulfilment bins yet." />
+            ) : null}
             {[...holdSellers].map((id) => {
               const p = posted.find((x) => x.seller_id === id && x.month === lastMonth);
               return (

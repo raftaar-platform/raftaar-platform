@@ -1,3 +1,4 @@
+import { EmptyRow } from "../../../components/ui/EmptyRow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -158,6 +159,9 @@ export default async function CarriersPage({
                 </tr>
               </thead>
               <tbody>
+                {(report ?? []).length === 0 ? (
+                  <EmptyRow cols={7} text="No carrier trips in this period." />
+                ) : null}
                 {((report ?? []) as Row[]).map((x) => (
                   <tr key={String(x.operator)}>
                     <td>
@@ -204,6 +208,9 @@ export default async function CarriersPage({
                 </tr>
               </thead>
               <tbody>
+                {(payables ?? []).length === 0 ? (
+                  <EmptyRow cols={6} text="Nothing owed to carriers." />
+                ) : null}
                 {((payables ?? []) as Row[]).map((x) => (
                   <tr key={String(x.operator_id)}>
                     <td>{String(x.operator)}</td>
@@ -259,6 +266,9 @@ export default async function CarriersPage({
             </button>
           </form>
           <ul className="rx-crates__list" style={{ marginTop: 12 }}>
+            {(pending ?? []).length === 0 && (heldLines ?? []).length === 0 ? (
+              <li className="rx-empty">No payments waiting for approval and nothing on hold.</li>
+            ) : null}
             {((pending ?? []) as Row[]).map((p) => (
               <li key={String(p.id)} className="rx-crates__crate">
                 {(p.transport_operators as { name: string } | null)?.name} ·{" "}
