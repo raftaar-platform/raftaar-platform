@@ -1,6 +1,6 @@
 # ADR 0042: Community carriers
 
-Status: Accepted for slice 1 (T-300, 24 Dec 2026). Later slices are planned here and need their
+Status: Accepted for slices 1 and 2 (T-300, 24 Dec 2026). Later slices are planned here and need their
 own review before they are built.
 
 ## Context
@@ -27,14 +27,34 @@ feature is always called **community carrier** in code and screens.
   money moves at this step.
 - No change to the parcel state machine, money handling or proof-of-delivery rules.
 
+## Decision (slice 2, built): route offers and tamper bags, no payout
+
+- `carrier_route_offers` + `carrier_offer_bags` (row security on, no policy; functions only). A hub's
+  staff post an offer at `/hub/route-offers`: destination hub, travel date (today to 14 days
+  ahead), max weight (up to 25 kg) and 1-10 sealed tamper bags. Bag numbers are unique forever,
+  so a seal can never be reused.
+- Approved carriers (approved application + active `community_carrier` role) see open offers on
+  their route in either direction at `/carrier` (Urdu first), with a note when the date is not one
+  of their usual days. First come wins (`accept_route_offer` locks the row); at most 2 active trips
+  per carrier.
+- Origin handover (`record_route_offer_handover`) needs every bag scanned; if one is missing or
+  extra, nothing is handed over and the hub sees which. Destination receipt
+  (`record_route_offer_receipt`) records what arrived; a missing bag opens a `LOST` incident
+  (severity 3), an unexpected one an `OTHER` incident, at the destination hub.
+- Parcels inside the bags do **not** change status, and no money moves: the parcel state machine,
+  money handling and proof-of-delivery rules are untouched. Slice 2 runs as trial trips.
+
 ## Planned (not built)
+
+0. **Parcels on the trip**: link bags to sealed crates so handover moves their parcels
+   `IN_TRANSIT` and receipt moves them `DEST_HUB` (the same transitions a bus manifest makes). This
+   uses the existing state machine but needs a founder decision on custody before it is built.
 
 1. **KYC documents**: CNIC front/back and selfie into the private `rider-docs` pattern, verified
    by the start hub's manager before approval.
-2. **Route offers**: hubs post sealed bags for a route and day; approved carriers whose route and
-   days match accept one in the app. A bag moves only hub to hub.
-3. **Tamper bags**: numbered seals scanned out at the origin hub and in at the destination hub; a
-   broken or changed seal opens an incident and holds payment.
+2. **Route offers**: built in slice 2.
+3. **Tamper bags**: bag numbers and scans built in slice 2; holding payment on a broken seal comes
+   with item 5.
 4. **Live location**: shared only while a bag is in hand, from origin scan to destination scan.
 5. **Payment after hub scan**: earnings become payable only when the destination hub scans the
    bag in with its seal intact. This touches money rules, so it needs an update to the Product

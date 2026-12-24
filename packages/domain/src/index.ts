@@ -29,6 +29,7 @@ export * from "./pilot-gate.js";
 export * from "./local-delivery.js";
 export * from "./carrier-cost.js";
 export * from "./slo.js";
+export * from "./community-carrier.js";
 export * from "./cod-withholding.js";
 export * from "./address-check";
 export * from "./rewards.js";
