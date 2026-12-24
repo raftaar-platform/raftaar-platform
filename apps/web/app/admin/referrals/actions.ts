@@ -1,0 +1,29 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { isUuid } from "../../../lib/shared/format";
+import { supabaseServer } from "../../../lib/supabase/server";
+
+const MSG: Record<string, string> = {
+  ok: "Saved.",
+  note: "Write a note of at least 5 letters.",
+  not_held: "This reward is no longer waiting.",
+  not_found: "Not found.",
+};
+
+export async function decide(fd: FormData): Promise<void> {
+  const referred = String(fd.get("referred") ?? "");
+  if (!isUuid(referred)) redirect("/admin/referrals");
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("decide_referral", {
+    p_referred: referred,
+    p_approve: fd.get("approve") === "1",
+    p_note: String(fd.get("note") ?? ""),
+  });
+  revalidatePath("/admin/referrals");
+  const code = error ? "error" : String(data);
+  redirect(
+    `/admin/referrals?${new URLSearchParams({ msg: MSG[code] ?? "Only finance can decide." })}`,
+  );
+}

@@ -45,6 +45,11 @@ function QuickActions({ lang }: { readonly lang: "en" | "ur" }) {
     [`/seller/parcels?lang=${lang}`, "🔎", ur ? "تمام پارسل" : "All parcels"],
     [`/seller/payouts?lang=${lang}`, "💵", ur ? "ادائیگیاں اور COD" : "Payouts and COD"],
     ["/seller/fulfilment", "🏬", ur ? "ہب پر اسٹاک" : "Stock at our hubs"],
+    [
+      "/seller/refer",
+      "🤝",
+      ur ? "سیلر کو دعوت، Rs 1,000 کمائیں" : "Invite a seller, earn Rs 1,000",
+    ],
   ];
   return (
     <nav className="rx-qa" aria-label={ur ? "فوری کام" : "Quick actions"}>
