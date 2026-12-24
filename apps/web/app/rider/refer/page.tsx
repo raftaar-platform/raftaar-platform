@@ -144,7 +144,10 @@ export default async function RiderRefer({
         <p className="rx-muted">{t.lead}</p>
         {result ? <Banner tone={sp.r === "ok" ? "success" : "info"}>{result}</Banner> : null}
 
-        <section className="rx-card rx-crates__box" style={{ display: "grid", gap: 12 }}>
+        <section
+          className="rx-card rx-crates__box"
+          style={{ display: "grid", gap: 12, marginTop: 12 }}
+        >
           <span className="rx-muted">{t.code}</span>
           <strong className="rx-ltr" style={{ fontSize: 32, letterSpacing: "0.08em" }}>
             {mine}
