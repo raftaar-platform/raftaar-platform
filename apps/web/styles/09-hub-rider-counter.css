@@ -61,6 +61,44 @@
   gap: 12px;
   margin-top: 16px;
 }
+/* T-546: photos on hub incidents and stock counts (field screen: 48 px targets). */
+.rx-hubphoto {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rx-hubphoto__pick .rx-btn {
+  min-height: 48px;
+}
+/* Nastaliq ascenders (کھ) need room above the text inside a bordered button. */
+[dir="rtl"] .rx-hubphoto__pick .rx-btn {
+  padding-block: 22px 8px;
+  line-height: 2;
+}
+[dir="rtl"] .rx-hubphoto__pick legend {
+  margin-bottom: 6px;
+}
+.rx-hubphotos {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+.rx-hubphotos a {
+  display: block;
+  min-width: 48px;
+  min-height: 48px;
+}
+.rx-hubphotos img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--rx-line);
+}
 
 /* ---------- Rider run (T-112): big targets, one card per parcel ---------- */
 .rx-run {
@@ -600,43 +638,4 @@ body:has(> .rx-footer) > .rx-footer {
 .rx-star:hover,
 .rx-star:focus-visible {
   border-color: var(--rx-action);
-}
-
-/* T-546: photos on hub incidents and stock counts (field screen: 48 px targets). */
-.rx-hubphoto {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-}
-.rx-hubphoto__pick .rx-btn {
-  min-height: 48px;
-}
-/* Nastaliq ascenders (کھ) need room above the text inside a bordered button. */
-[dir="rtl"] .rx-hubphoto__pick .rx-btn {
-  padding-block: 22px 8px;
-  line-height: 2;
-}
-[dir="rtl"] .rx-hubphoto__pick legend {
-  margin-bottom: 6px;
-}
-.rx-hubphotos {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-}
-.rx-hubphotos a {
-  display: block;
-  min-width: 48px;
-  min-height: 48px;
-}
-.rx-hubphotos img {
-  display: block;
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--rx-line);
 }
