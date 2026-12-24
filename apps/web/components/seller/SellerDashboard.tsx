@@ -45,6 +45,7 @@ function QuickActions({ lang }: { readonly lang: "en" | "ur" }) {
     [`/seller/parcels?lang=${lang}`, "🔎", ur ? "تمام پارسل" : "All parcels"],
     [`/seller/payouts?lang=${lang}`, "💵", ur ? "ادائیگیاں اور COD" : "Payouts and COD"],
     ["/seller/fulfilment", "🏬", ur ? "ہب پر اسٹاک" : "Stock at our hubs"],
+    [`/seller/rewards?lang=${lang}`, "⭐", ur ? "انعامات اور پوائنٹس" : "Rewards and points"],
     [
       "/seller/refer",
       "🤝",
