@@ -17,3 +17,17 @@ Status: Accepted (amounts and rules approved by the founder, 24 Dec 2026). Resea
   details), when finance approves or blocks with a note (`/admin/referrals`).
 - Ledger: Dr REFERRAL_EXPENSE / Cr SELLER_PAYABLE, one idempotent journal per credit, paid in the
   next COD payout. Rules mirror `packages/domain/src/referral.ts`.
+
+## Riders (T-075)
+
+- Rider codes `RD-XXXXXX` (never confused with seller codes) and a link `/apply/rider?ref=CODE`;
+  the new rider applies the code on `/rider/refer` within 30 days and before the first delivery.
+- **Blocked**: same person, same phone, shared CNIC, or a ring. Cap: 5 rewarded referrals per
+  referrer per calendar month.
+- **New rider**: Rs 500 at the 50th delivery within 60 days (parcels plus on-demand local jobs).
+- **Referrer**: Rs 1,500 when the new rider reaches 100 deliveries within 30 days; held 14 days,
+  then paid by a daily job only if the new rider has no cash left to hand in — otherwise flagged
+  for finance on `/admin/referrals`.
+- Ledger: Dr REFERRAL_EXPENSE / Cr RIDER_EARNINGS, paid in the normal rider payout.
+- The research's "rating 4.5 or more" condition is not applied yet: rider ratings do not exist.
+  It will be added with ratings.

@@ -25,6 +25,28 @@ export default async function AdminReferrals({
       .limit(300),
     supabase.from("sellers").select("id, business_name").limit(1000),
   ]);
+  const { data: rrefs } = await supabase
+    .from("rider_referrals")
+    .select("referred_rider_id, referrer_rider_id, status, flags")
+    .order("created_at", { ascending: false })
+    .limit(300);
+  const riderRows = (rrefs ?? []) as {
+    referred_rider_id: string;
+    referrer_rider_id: string;
+    status: string;
+    flags: string[];
+  }[];
+  const riderIds = [
+    ...new Set(riderRows.flatMap((r) => [r.referred_rider_id, r.referrer_rider_id])),
+  ];
+  const { data: people } = riderIds.length
+    ? await supabase.from("profiles").select("id, full_name").in("id", riderIds)
+    : { data: [] };
+  const riderName = new Map(
+    ((people ?? []) as { id: string; full_name: string }[]).map((p) => [p.id, p.full_name]),
+  );
+  const riderFlagged = riderRows.filter((r) => r.status === "HELD" && r.flags.length > 0);
+  const riderCount = (s: string) => riderRows.filter((r) => r.status === s).length;
   const rows = (refs ?? []) as {
     referred_seller_id: string;
     referrer_seller_id: string;
@@ -76,6 +98,48 @@ export default async function AdminReferrals({
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button className="rx-btn rx-btn--primary" type="submit" name="approve" value="1">
                   Pay Rs 1,000
+                </button>
+                <button className="rx-btn" type="submit" name="approve" value="0">
+                  Block
+                </button>
+              </div>
+            </form>
+          </section>
+        ))}
+
+        <h2 className="rx-h2" style={{ marginTop: 32 }}>
+          Rider referrals
+        </h2>
+        <p>
+          {riderRows.length} referrals · {riderCount("PENDING")} getting started ·{" "}
+          {riderCount("HELD")} on hold · {riderCount("RELEASED")} paid · {riderCount("BLOCKED")}{" "}
+          blocked · {riderCount("EXPIRED")} expired
+        </p>
+        <h3 className="rx-h3">Waiting for finance ({riderFlagged.length})</h3>
+        {riderFlagged.length === 0 ? <p>Nothing to decide.</p> : null}
+        {riderFlagged.map((r) => (
+          <section
+            key={r.referred_rider_id}
+            className="rx-card rx-crates__box"
+            style={{ marginBottom: 12 }}
+          >
+            <p>
+              <strong>{riderName.get(r.referrer_rider_id)}</strong> invited{" "}
+              <strong>{riderName.get(r.referred_rider_id)}</strong> · flags: {r.flags.join(", ")}
+            </p>
+            <form action={decide} style={{ display: "grid", gap: 8 }}>
+              <input type="hidden" name="kind" value="rider" />
+              <input type="hidden" name="referred" value={r.referred_rider_id} />
+              <input
+                className="rx-input"
+                name="note"
+                required
+                minLength={5}
+                placeholder="What you checked (e.g. cash handed in, slip number)"
+              />
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button className="rx-btn rx-btn--primary" type="submit" name="approve" value="1">
+                  Pay Rs 1,500
                 </button>
                 <button className="rx-btn" type="submit" name="approve" value="0">
                   Block

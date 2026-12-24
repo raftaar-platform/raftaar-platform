@@ -16,7 +16,9 @@ export async function decide(fd: FormData): Promise<void> {
   const referred = String(fd.get("referred") ?? "");
   if (!isUuid(referred)) redirect("/admin/referrals");
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc("decide_referral", {
+  // T-075: the same form decides rider rewards.
+  const fn = fd.get("kind") === "rider" ? "decide_rider_referral" : "decide_referral";
+  const { data, error } = await supabase.rpc(fn, {
     p_referred: referred,
     p_approve: fd.get("approve") === "1",
     p_note: String(fd.get("note") ?? ""),
