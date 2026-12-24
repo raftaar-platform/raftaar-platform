@@ -72,7 +72,7 @@ in progress. **Applied to the live project on 2026-11-29**; the security advisor
 
 Supabase performance advisor on the live project (production was still applying the day's
 queued migrations, so tables added today were also read from `supabase/migrations`).
-Fixed in `supabase/migrations/20261224182638_db_performance.sql`, proven by
+Fixed in `supabase/migrations/20261224182923_db_performance.sql`, proven by
 `supabase/tests/db_performance.test.sql`. No business rule, state machine or money change.
 
 | Advisor finding                     | Count                               | Action                                                                                                                                                                                                                                                                                                     |
