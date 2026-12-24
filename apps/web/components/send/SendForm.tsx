@@ -1,5 +1,6 @@
 "use client";
 
+import { creditToUse } from "@raftaar/domain";
 import { type ReactNode, useActionState, useEffect, useState } from "react";
 import { bookHomePickup, previewHomePickup, type SendState } from "../../app/send/actions";
 import type { QuoteView } from "../../lib/booking/booking";
@@ -27,12 +28,15 @@ export function SendForm({
   dates,
   bookingKey,
   defaultName,
+  creditMinor = 0,
 }: {
   readonly lang: "en" | "ur";
   readonly cities: readonly { id: string; name: string }[];
   readonly dates: readonly string[];
   readonly bookingKey: string;
   readonly defaultName: string;
+  /** T-074: referral credit the customer holds; up to Rs 50 comes off this booking. */
+  readonly creditMinor?: number;
 }) {
   const t = SEND_TEXT[lang];
   const [state, action, pending] = useActionState<SendState, FormData>(bookHomePickup, {
@@ -40,6 +44,7 @@ export function SendForm({
   });
   const [f, setF] = useState({ from: "", to: "", weight: "" });
   const [quote, setQuote] = useState<QuoteView | null>(null);
+  const use = quote ? creditToUse(creditMinor, quote.totalMinor) : null;
 
   useEffect(() => {
     let live = true;
@@ -254,8 +259,15 @@ export function SendForm({
         <div className="rx-bk__price">
           <span className="rx-bk__label">{t.price}</span>
           <strong className={quote ? "rx-ltr rx-bk__amount" : "rx-field__hint"}>
-            {quote ? rs(quote.totalMinor) : t.priceWait}
+            {use ? rs(use.payMinor) : t.priceWait}
           </strong>
+          {use && use.creditMinor > 0 ? (
+            <span className="rx-field__hint">
+              {lang === "ur"
+                ? `ریفرل کریڈٹ ${rs(use.creditMinor)} کم ہو گیا`
+                : `${rs(use.creditMinor)} referral credit taken off`}
+            </span>
+          ) : null}
         </div>
         <button type="submit" className="rx-btn rx-btn--primary rx-bk__go" disabled={pending}>
           {pending ? t.working : t.submit}

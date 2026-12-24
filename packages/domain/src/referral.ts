@@ -122,3 +122,45 @@ export function riderReferralStep(
 /** The referrer is paid after the hold only when the new rider has handed in all cash. */
 export const riderRewardReleasable = (cashInHandMinor: number, holdEnded: boolean): boolean =>
   holdEnded && cashInHandMinor === 0;
+
+/**
+ * Customer referrals (T-074, ADR 0038; founder approved the design on 24 Dec 2026).
+ * Mirrors the customer_referrals migration.
+ *
+ * - The new customer gets Rs 50 credit as soon as they enter a code; it is taken off the price
+ *   of their first home-pickup booking, so the rider collects Rs 50 less.
+ * - The referrer gets Rs 50 credit when the new customer's first booking is delivered and paid;
+ *   it comes off the referrer's next booking.
+ * - At most 10 rewarded referrals per referrer per calendar month.
+ */
+export const CUSTOMER_REFERRAL = {
+  newcomerCreditMinor: 5000,
+  referrerCreditMinor: 5000,
+  capPerMonth: 10,
+  applyWithinDays: 30,
+} as const;
+
+/** Customer codes start RC- (seller RX-, rider RD-). */
+export const isCustomerReferralCode = (v: string): boolean =>
+  new RegExp(`^RC-[${CODE_ALPHABET}]{6}$`).test(v.trim().toUpperCase());
+
+export const normaliseCustomerReferralCode = (v: string): string =>
+  v
+    .trim()
+    .toUpperCase()
+    .replace(/^RC(?!-)/, "RC-");
+
+/**
+ * Credit used on one booking: up to Rs 50, and always leaving at least Re 1 to pay, so the rider
+ * always collects and records a payment.
+ */
+export function creditToUse(
+  balanceMinor: number,
+  totalMinor: number,
+): { readonly creditMinor: number; readonly payMinor: number } {
+  const creditMinor = Math.max(
+    0,
+    Math.min(balanceMinor, CUSTOMER_REFERRAL.newcomerCreditMinor, totalMinor - 100),
+  );
+  return { creditMinor, payMinor: totalMinor - creditMinor };
+}

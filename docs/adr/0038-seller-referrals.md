@@ -37,3 +37,20 @@ Status: Accepted (amounts and rules approved by the founder, 24 Dec 2026). Resea
 Paying a flagged reward needs two different finance people (research rule 4, like payouts): the
 first approval is recorded and the reward keeps waiting; a second finance person pays it.
 Blocking stays a one-person action. Applies to seller and rider rewards.
+
+## Customers (design approved by the founder, 24 Dec 2026)
+
+- Customer codes `RC-XXXXXX`; link `/send/refer?ref=CODE`. A new customer enters the code before
+  their first home-pickup booking, within 30 days of signing up, and gets **Rs 50 credit at once**.
+- Up to Rs 50 of credit comes off each booking's price (`customer_book_pickup`), so the price on
+  the booking form, the rider's pickup note, the email and "My bookings" all show the lower amount,
+  and the rider or counter collects Rs 50 less.
+- When the fee is collected (`collect_customer_fee`): Dr NODE_CASH or COMPANY_BANK (cash taken) +
+  Dr CUSTOMER_CREDIT (credit used) / Cr DELIVERY_REVENUE and TAX_PAYABLE as before, so revenue and
+  tax are unchanged; the discount is the REFERRAL_EXPENSE posted when the credit was given
+  (Dr REFERRAL_EXPENSE / Cr CUSTOMER_CREDIT, a company-level liability with a per-customer table
+  `customer_credits`).
+- **Referrer**: Rs 50 credit when the new customer's first booking is delivered and paid; at most
+  10 a month. A cancelled unpaid booking gives its credit back.
+- This changes money handling: the founder approved it on 24 Dec 2026; the Product
+  Specification Pack (kept outside the repo) needs the same rule added.
