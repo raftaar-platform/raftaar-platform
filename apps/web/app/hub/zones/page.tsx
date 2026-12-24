@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { ZoneEditor, type ZoneRow } from "../../../components/hub/ZoneEditor";
 import { parseBoard } from "../../../lib/hub/hub";
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Delivery areas", robots: { index: false } };
 
@@ -16,17 +14,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 export default async function ZonesPage({ searchParams }: { readonly searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const lang = one(sp.lang) === "en" ? "en" : "ur";
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/zones");
-
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
-  if (!chosen) notFound();
+  const { supabase, chosen } = await openHubPage("/hub/zones", sp.node);
 
   const [{ data: zoneRows }, { data: boardData }] = await Promise.all([
     supabase

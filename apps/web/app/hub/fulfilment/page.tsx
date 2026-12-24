@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 import { PACKAGING_LABEL } from "../../../lib/seller/fulfilment";
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 import {
   addBin,
   adjustStock,
@@ -38,16 +36,7 @@ export default async function HubFulfilment({
   readonly searchParams: Promise<SP>;
 }) {
   const sp = await searchParams;
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/fulfilment");
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
-  if (!chosen) notFound();
+  const { supabase, chosen } = await openHubPage("/hub/fulfilment", sp.node);
 
   const [{ data: bins }, { data: orders }, { data: sellers }] = await Promise.all([
     supabase

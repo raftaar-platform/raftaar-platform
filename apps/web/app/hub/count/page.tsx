@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { businessDate } from "@raftaar/domain";
 import { type ClosedCount, CountDesk } from "../../../components/hub/CountDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { COUNT_TEXT } from "../../../lib/hub/stock-count";
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Stock count", robots: { index: false } };
 
@@ -18,17 +16,7 @@ export default async function CountPage({ searchParams }: { readonly searchParam
   const sp = await searchParams;
   const lang = one(sp.lang) === "en" ? "en" : "ur";
   const t = COUNT_TEXT[lang];
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/count");
-
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
-  if (!chosen) notFound();
+  const { supabase, chosen } = await openHubPage("/hub/count", sp.node);
 
   // Only closed counts are readable (the open one stays blind).
   const { data: rows } = await supabase

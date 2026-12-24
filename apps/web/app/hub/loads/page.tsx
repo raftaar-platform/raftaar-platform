@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 import { awardLoad, cancelLoad, markNoShow, postLoad } from "./actions";
 import { pkTime, rs } from "../../../lib/shared/format";
 
@@ -37,17 +35,7 @@ interface LoadRow {
 /** Origin hub: post draft manifests to verified truck and van owners and pick the winner (T-306). */
 export default async function LoadsPage({ searchParams }: { readonly searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/loads");
-
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
-  if (!chosen) notFound();
+  const { supabase, chosen } = await openHubPage("/hub/loads", sp.node);
 
   const { data: corr } = await supabase
     .from("corridors")

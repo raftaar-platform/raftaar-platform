@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { GRACE_HOURS } from "@raftaar/domain";
 import { IncidentDesk } from "../../../components/hub/IncidentDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
@@ -10,8 +10,6 @@ import {
   type IncidentKind,
   parseOperatorRows,
 } from "../../../lib/hub/incidents";
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Incidents", robots: { index: false } };
 
@@ -37,17 +35,7 @@ export default async function IncidentsPage({
   const sp = await searchParams;
   const lang = one(sp.lang) === "en" ? "en" : "ur";
   const t = INCIDENT_TEXT[lang];
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/incidents");
-
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
-  if (!chosen) notFound();
+  const { supabase, chosen } = await openHubPage("/hub/incidents", sp.node);
 
   const [{ data: rows }, { data: counts }] = await Promise.all([
     supabase

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import {
   type Corridor,
   type ContractOption,
@@ -10,8 +10,6 @@ import {
 } from "../../../components/hub/ManifestDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { MANIFEST_TEXT } from "../../../lib/hub/manifests";
-import { requireStaffDevice } from "../../../lib/staff/staff-auth";
-import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Bus manifests", robots: { index: false } };
 
@@ -43,18 +41,8 @@ export default async function ManifestsPage({
   const sp = await searchParams;
   const lang = one(sp.lang) === "en" ? "en" : "ur";
   const t = MANIFEST_TEXT[lang];
-  const supabase = await supabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  await requireStaffDevice(supabase, "/hub/manifests");
-
-  const { data: nodes } = await supabase.rpc("my_hub_nodes");
-  const mine = (nodes ?? []) as { id: string; code: string; city: string }[];
-  const chosen = mine.find((n) => n.id === one(sp.node)) ?? mine[0];
+  const { supabase, chosen } = await openHubPage("/hub/manifests", sp.node);
   // Not hub staff (T-168): the page does not exist for them.
-  if (!chosen) notFound();
 
   const { data: corr } = await supabase
     .from("corridors")
