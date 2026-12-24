@@ -25,8 +25,16 @@ Sellers want to keep stock with us so we pick, pack and ship (research and price
   item; plain packaging Rs 15/25/60/100; returns Rs 30). Sellers see it on `/seller/fulfilment`.
 - Screens: `/seller/fulfilment`, `/hub/fulfilment`.
 
-## Not decided here (needs the Product Specification Pack update and a founder decision)
+## Founder decision, 24 Dec 2026
 
-- Taking fulfilment fees from the seller's COD payout (money handling). Until then the
-  statement is shown, not posted to the ledger.
+- Fulfilment fees **are taken from the seller's COD payout** (T-309), **and an advance is taken
+  at the start** before a seller's stock is accepted. The advance amount is still to be set;
+  proposal: one month of the bins the seller books (Rs 200 each) plus Rs 1,000 towards
+  receiving and packaging, kept as a prepaid balance that later fees draw from first.
+  Building this changes money handling, so the Product Specification Pack is updated in the
+  same pull request.
+
+## Still open
+
+- The advance amount (see above).
 - Branded packaging pre-payment, insurance for stock held, and the locked high-value cage.
