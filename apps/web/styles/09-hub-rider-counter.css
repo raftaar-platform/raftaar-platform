@@ -581,3 +581,23 @@ body:has(> .rx-footer) > .rx-footer {
   color: var(--rx-warning);
   font-size: 24px;
 }
+
+/* T-535: rate the delivery — five large star buttons (one tap sends) */
+.rx-stars {
+  display: grid;
+  gap: 8px;
+}
+.rx-star {
+  min-height: var(--rx-touch);
+  border: 1px solid var(--rx-border);
+  border-radius: 12px;
+  background: var(--rx-bg-card);
+  color: #f5a400;
+  font-size: 1.4rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+}
+.rx-star:hover,
+.rx-star:focus-visible {
+  border-color: var(--rx-action);
+}
