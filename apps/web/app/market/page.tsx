@@ -4,6 +4,7 @@ import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { percentOff } from "@raftaar/domain";
 import { marketBrowse, marketCities, type MarketItem } from "../../lib/market/browse";
+import { CART_TEXT } from "../../lib/market/cart-text";
 import { MARKET_TEXT, langOf, one, type Lang } from "../../lib/market/browse-text";
 import { pageMeta } from "../../lib/public/seo";
 import { isUuid, rs } from "../../lib/shared/format";
@@ -89,7 +90,14 @@ export default async function MarketPage({ searchParams }: MarketPageProps) {
         </p>
         <h1 className="rx-h2">{t.title}</h1>
         <p className="rx-lead">{t.lead}</p>
-        <Banner tone="info">{t.soon}</Banner>
+        <p>
+          <Link
+            className="rx-btn rx-btn--secondary"
+            href={`/market/cart?${new URLSearchParams({ ...(city ? { city } : {}), ...(lang === "en" ? { lang: "en" } : {}) }).toString()}`}
+          >
+            {CART_TEXT[lang].cart}
+          </Link>
+        </p>
 
         {!cities || (city && !data) ? <Banner tone="warning">{t.down}</Banner> : null}
 

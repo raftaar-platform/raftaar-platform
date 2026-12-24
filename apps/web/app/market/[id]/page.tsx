@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
+import { AddToCart } from "../../../components/market/AddToCart";
 import { marketExpectedDay, pakistanNow, percentOff } from "@raftaar/domain";
 import { marketProduct } from "../../../lib/market/browse";
 import { MARKET_TEXT, dayLabel, langOf, one } from "../../../lib/market/browse-text";
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
-/** Public product page (T-561): price, stock, delivery fee and expected day. Ordering comes in T-562. */
+/** Public product page (T-561): price, stock, delivery fee and expected day; add to cart (T-562). */
 export default async function ProductPage({ params, searchParams }: ProductPageProps) {
   const { id } = await params;
   const sp = await searchParams;
@@ -147,7 +148,20 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
                 </p>
               </section>
             ) : null}
-            <Banner tone="info">{t.soon}</Banner>
+            {p.stock === "out" ? (
+              <Banner tone="info">{t.out}</Banner>
+            ) : (
+              <AddToCart
+                lang={lang}
+                cartHref={`/market/cart?${new URLSearchParams({ ...(isUuid(city) ? { city } : {}), ...(lang === "en" ? { lang } : {}) }).toString()}`}
+                item={{
+                  listing: p.id,
+                  title: lang === "ur" ? (p.title_ur ?? p.title_en) : p.title_en,
+                  priceMinor: p.price_minor,
+                  shopKey: `${p.shop}|${p.from_city_id}`,
+                }}
+              />
+            )}
           </article>
         ) : null}
       </main>
