@@ -53,6 +53,9 @@ describe("Shopify webhook route", () => {
     expect((await call("shop/redact", sign(body))).status).toBe(200);
     expect((await call("app/uninstalled", sign(body))).status).toBe(200);
     expect(rpc).toHaveBeenCalledTimes(2);
-    expect(rpc).toHaveBeenCalledWith("shopify_shop_redact", { p_shop: "my-shop.myshopify.com" });
+    expect(rpc).toHaveBeenCalledWith(
+      "shopify_shop_redact",
+      expect.objectContaining({ p_shop: "my-shop.myshopify.com", p_hmac: expect.any(String) }),
+    );
   });
 });

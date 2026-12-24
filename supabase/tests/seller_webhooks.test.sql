@@ -21,7 +21,8 @@ begin
   assert failed, 'A: staff cannot set';
   perform set_config('request.jwt.claims', json_build_object('sub', u_own, 'role', 'authenticated')::text, true);
   foreach t in array array['http://shop.example.com/h', 'https://127.0.0.1/h', 'https://localhost/h',
-      'https://db.internal/h', 'https://user:pw@shop.example.com/h'] loop
+      'https://db.internal/h', 'https://user:pw@shop.example.com/h', 'https://10.0.0.1.nip.io/h',
+      'https://a.sslip.io/h'] loop
     failed := false;
     begin perform public.set_seller_webhook(sa, t); exception when check_violation then failed := true; end;
     assert failed, 'A: refused ' || t;
