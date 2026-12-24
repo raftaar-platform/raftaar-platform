@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { rs, type SellerDashboardData } from "../../lib/seller-dashboard";
+import { type SellerDashboardData } from "../../lib/seller-dashboard";
 import { SELLER_TEXT } from "../../lib/seller-text";
 import { DataTable } from "../ui/DataTable";
 import { SellerNav } from "./SellerNav";
 import { Banner } from "../ui/Feedback";
 import { StatusChip } from "../ui/StatusChip";
+import { rs } from "../../lib/shared/format";
 
 interface Props {
   readonly data: SellerDashboardData;

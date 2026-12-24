@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { type CodSummary, shortDate, signedRs } from "../../lib/cod-summary";
 import { COD_TEXT } from "../../lib/cod-text";
-import { rs } from "../../lib/seller-dashboard";
+
 import { Banner } from "../ui/Feedback";
+import { rs } from "../../lib/shared/format";
 
 const STAGE_TONE = {
   waiting_cash: "neutral",

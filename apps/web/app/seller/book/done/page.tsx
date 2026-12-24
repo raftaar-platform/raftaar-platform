@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../../components/SiteChrome";
 import { SellerNav } from "../../../../components/seller/SellerNav";
 import { BOOKING_TEXT } from "../../../../lib/booking-text";
-import { rs } from "../../../../lib/seller-dashboard";
+
 import { supabaseServer } from "../../../../lib/supabase/server";
+import { rs } from "../../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Booked", robots: { index: false } };
 

@@ -17,8 +17,8 @@ import {
 } from "../../lib/counter-dropoff";
 import { type FeeError, feeErrorFrom } from "../../lib/customer-fee";
 import { supabaseServer } from "../../lib/supabase/server";
+import { UUID } from "../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export interface CounterState {

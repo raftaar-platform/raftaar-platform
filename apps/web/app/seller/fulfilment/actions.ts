@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isPackaging } from "../../../lib/fulfilment";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const MSG: Record<string, string> = {
   ok: "Saved.",
   code: "SKU code: letters, digits, dot, dash or underscore (up to 40).",

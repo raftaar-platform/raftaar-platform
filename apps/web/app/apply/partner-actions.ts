@@ -9,8 +9,7 @@ import {
   partnerErrorFrom,
 } from "../../lib/partner-apply";
 import { supabaseServer } from "../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../lib/shared/format";
 
 export interface PartnerState {
   readonly error: PartnerError | null;

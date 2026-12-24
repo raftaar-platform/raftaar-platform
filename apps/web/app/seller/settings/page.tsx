@@ -8,11 +8,12 @@ import { Field, Input, Select } from "../../../components/ui/Field";
 import { BOOKING_TEXT } from "../../../lib/booking-text";
 import { CONTACT, whatsapp } from "../../../lib/contact";
 import { ONBOARDING_TEXT } from "../../../lib/onboarding-text";
-import { rs } from "../../../lib/seller-dashboard";
+
 import { isSettingsError, parseSettings, toLocalMobile } from "../../../lib/settings-data";
 import { SETTINGS_TEXT } from "../../../lib/settings-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { changePayout, savePickup } from "./actions";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Settings", robots: { index: false } };
 

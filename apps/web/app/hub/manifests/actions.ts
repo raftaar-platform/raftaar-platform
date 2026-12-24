@@ -8,8 +8,8 @@ import {
   normalVehicle,
 } from "../../../lib/manifests";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type ManifestResult =
   { readonly ok: true } | { readonly ok: false; readonly error: ManifestError };
 const fail = (error: ManifestError): ManifestResult => ({ ok: false, error });

@@ -1,4 +1,5 @@
 /** Rider seller-pickup run (T-063). The database checks every rule again; this shapes and words it. */
+import { UUID } from "./shared/format";
 
 export const PICKUP_FAIL_REASONS = [
   "seller_closed",
@@ -30,7 +31,6 @@ export interface Pickup {
 }
 
 const SLOTS = ["morning", "afternoon", "evening"] as const;
-const UUID = /^[0-9a-f-]{36}$/;
 
 /** Turn rider_my_pickups() into typed rows; anything malformed is dropped, never guessed. */
 export function parsePickups(v: unknown): Pickup[] {

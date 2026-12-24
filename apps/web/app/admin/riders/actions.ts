@@ -2,8 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 function back(params: Record<string, string>): never {
   redirect(`/admin/riders?${new URLSearchParams(params).toString()}`);

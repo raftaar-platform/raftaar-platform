@@ -1,4 +1,5 @@
 /** Admin staff list (T-053). Pure helpers; the database enforces every rule. */
+import { UUID } from "./shared/format";
 
 export interface StaffRole {
   readonly id: string;
@@ -21,7 +22,6 @@ export interface StaffMember {
   readonly deviceLimit: number;
 }
 
-const UUID = /^[0-9a-f-]{36}$/;
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 
 export function parseStaffList(raw: unknown): StaffMember[] {

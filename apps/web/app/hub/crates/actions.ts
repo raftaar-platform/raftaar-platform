@@ -10,8 +10,8 @@ import {
 } from "../../../lib/crates";
 import { scannedAwbs } from "../../../lib/hub";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type CrateResult =
   | { readonly ok: true; readonly awb?: string; readonly summary?: ReceiveSummary }
   | { readonly ok: false; readonly error: CrateError };

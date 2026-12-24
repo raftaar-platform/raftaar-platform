@@ -5,8 +5,8 @@ import { RTO_REASONS } from "@raftaar/domain";
 import { awbFromScan } from "../../../lib/camera-scan";
 import { type ReturnError, returnError } from "../../../lib/returns";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type ReturnResult =
   | { readonly ok: true; readonly code?: string; readonly count?: number }
   | { readonly ok: false; readonly error: ReturnError };

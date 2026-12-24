@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { rs } from "../../../lib/cash-desk";
+
 import {
   corridorsFlowing,
   dailyUpdateText,
@@ -13,6 +13,7 @@ import {
 import { CARDS_FOR_ROLE } from "../../../lib/sop-cards";
 import { requireVerifiedStaff } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Go-live", robots: { index: false } };
 export const dynamic = "force-dynamic";

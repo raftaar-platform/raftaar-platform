@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../../components/SiteChrome";
 import { Banner } from "../../../../components/ui/Feedback";
-import { rs } from "../../../../lib/cash-desk";
+
 import { OUTCOMES } from "../../../../lib/complaints";
 import { COMPLAINTS_TEXT } from "../../../../lib/complaints-text";
 import { requireVerifiedStaff } from "../../../../lib/staff-auth";
 import { supabaseServer } from "../../../../lib/supabase/server";
 import { approveCompensation, decideAppeal } from "../actions";
+import { rs } from "../../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Evidence pack", robots: { index: false } };
 export const dynamic = "force-dynamic";

@@ -34,11 +34,6 @@ export const IN_TRANSIT_STATES: readonly ParcelState[] = [
   "ATTEMPT_FAILED",
 ];
 
-/** Rupees for display: whole rupees with thousands separators. */
-export function rs(minor: number): string {
-  return `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;
-}
-
 /** Obviously fake sample (CLAUDE.md), used by the design gallery only. */
 export const SAMPLE_DASHBOARD: SellerDashboardData = {
   shopName: "Sample Shop",

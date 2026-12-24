@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const done = (r: string): never => {
   revalidatePath("/admin/wallets");
   redirect(`/admin/wallets?r=${encodeURIComponent(r)}`);

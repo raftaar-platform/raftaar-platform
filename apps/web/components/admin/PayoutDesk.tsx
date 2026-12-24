@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { approvePayout, payPayout } from "../../app/admin/payouts/actions";
-import { rs } from "../../lib/cash-desk";
+
 import { PAY_TEXT, type QueuePayout } from "../../lib/payouts";
 import { PhotoPick } from "../ui/PhotoPick";
+import { rs } from "../../lib/shared/format";
 
 function Row({ p }: { readonly p: QueuePayout }) {
   const [pending, start] = useTransition();

@@ -9,8 +9,7 @@ import {
   rupeesToMinor,
 } from "../../../lib/load-board";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 /** A verified carrier places or changes a bid (no sign-in; the link is checked in the database). */
 export async function submitBid(

@@ -6,8 +6,8 @@ import { type CareerError, careerErrorFrom } from "../../lib/careers";
 import { sniffDoc } from "../../lib/rider-apply";
 import { supabaseServer } from "../../lib/supabase/server";
 import { pickedFile } from "../../components/ui/PhotoPick";
+import { UUID } from "../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export interface CareerState {

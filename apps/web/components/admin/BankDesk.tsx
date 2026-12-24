@@ -3,8 +3,9 @@
 import { useActionState, useState, useTransition } from "react";
 import { type ImportState, importLines, matchLine } from "../../app/admin/bank/actions";
 import { MATCH_TEXT } from "../../lib/bank-lines";
-import { rs } from "../../lib/cash-desk";
+
 import { Banner } from "../ui/Feedback";
+import { rs } from "../../lib/shared/format";
 
 export interface OpenDeposit {
   readonly id: string;

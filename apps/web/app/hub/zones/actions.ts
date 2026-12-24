@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { keywordList } from "../../../lib/hub-sort";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type ZoneResult = {
   readonly ok: boolean;
   readonly error?: "manager" | "name" | "rider" | "failed";

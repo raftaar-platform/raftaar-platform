@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BankDesk, type OpenDeposit, type OpenLine } from "../../../components/admin/BankDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { rs } from "../../../lib/cash-desk";
+
 import { requireVerifiedStaff } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Bank matching", robots: { index: false } };
 export const dynamic = "force-dynamic";
