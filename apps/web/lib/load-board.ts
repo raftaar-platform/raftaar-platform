@@ -11,9 +11,6 @@ export function rupeesToMinor(raw: string): number | null {
   return n >= 1 ? n * 100 : null;
 }
 
-export const minorToRupees = (m: number): string =>
-  `Rs ${Math.round(m / 100).toLocaleString("en-PK")}`;
-
 export type BidResult =
   "ok" | "invalid" | "suspended" | "closed" | "deadline" | "no_contract" | "price" | "eta";
 const BID_RESULTS: readonly BidResult[] = [
@@ -84,19 +81,6 @@ export function parseBoardView(v: unknown): BoardView | null {
       .filter((l) => l.id !== ""),
   };
 }
-
-/** Pakistan time for a carrier reading on a phone. */
-export const pkTime = (iso: string): string => {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-GB", {
-    timeZone: "Asia/Karachi",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
 
 /** A datetime-local value typed in Pakistan time → ISO string, or null. */
 export function pkLocalToIso(v: string): string | null {

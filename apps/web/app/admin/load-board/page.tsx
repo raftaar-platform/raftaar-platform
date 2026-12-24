@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { LinkDesk } from "../../../components/board/LinkDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { minorToRupees, pkTime } from "../../../lib/load-board";
+
 import { SITE_URL } from "../../../lib/site-map";
 import { requireVerifiedStaff } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { pkTime, rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Load board links", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function LoadBoardAdmin() {
         </p>
         <p>
           Last 30 days: {all.length} loads, {awarded.length} awarded, {bids} bids, saved against
-          highest fares {minorToRupees(saved)}.
+          highest fares {rs(saved)}.
         </p>
         {((ops ?? []) as { id: string; name: string; kind: string }[]).map((o) => {
           const l = linkOf.get(o.id);

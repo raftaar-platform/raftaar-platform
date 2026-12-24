@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { type MatchResult, parseBankLines, parseMatch } from "../../../lib/bank-lines";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 export interface ImportState {
   readonly result: { added: number; skipped: number; autoMatched: number } | null;

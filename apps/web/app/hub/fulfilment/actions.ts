@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const MSG: Record<string, string> = {
   ok: "Done.",
   code: "Bin code: 2 to 20 capital letters, digits or dashes (e.g. A-01).",

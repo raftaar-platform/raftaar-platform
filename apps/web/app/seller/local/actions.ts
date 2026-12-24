@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { parseLocation } from "../../../lib/local-jobs";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const CODES = ["TOO_FAR", "TOO_CLOSE", "ACTIVE_SELLER_ONLY", "CITY_NOT_SERVED"];
 
 const back = (lang: string, q: Record<string, string>): never =>

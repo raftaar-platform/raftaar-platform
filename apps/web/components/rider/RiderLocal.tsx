@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { delivered, pickedUp, respondOffer } from "../../app/rider/local/actions";
-import { rs } from "../../lib/cash-desk";
+
 import { type LocalJob, type LocalOffer, mapsLink, RIDER_LOCAL_TEXT } from "../../lib/local-jobs";
 import { Banner } from "../ui/Feedback";
+import { rs } from "../../lib/shared/format";
 
 function here(): Promise<{ lat: number; lng: number } | null> {
   return new Promise((resolve) => {

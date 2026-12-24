@@ -5,12 +5,12 @@ import { revalidatePath } from "next/cache";
 import { kgToGrams, rupeesToMinor } from "../../../../lib/booking";
 import { type EditError, editErrorFrom } from "../../../../lib/edit-parcel";
 import { supabaseServer } from "../../../../lib/supabase/server";
+import { UUID } from "../../../../lib/shared/format";
 
 export type EditResult =
   | { readonly ok: true; readonly totalMinor?: number }
   | { readonly ok: false; readonly error: EditError };
 
-const UUID = /^[0-9a-f-]{36}$/;
 const AWB = /^RE[A-Z]{2}[0-9]{10}$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 

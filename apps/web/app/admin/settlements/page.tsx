@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { rs } from "../../../lib/cash-desk";
+
 import { requireVerifiedStaff } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { approveStatement, createStatement, payStatement, recoverShort } from "./actions";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Partner settlement", robots: { index: false } };
 export const dynamic = "force-dynamic";

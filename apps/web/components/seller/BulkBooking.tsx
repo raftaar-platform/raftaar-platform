@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { bookBulk, type BulkBookResult, previewBulk } from "../../app/seller/book/bulk/actions";
 import type { CheckedRow, CheckResult } from "../../lib/bulk-booking";
 import { BULK_TEXT, type BulkLang } from "../../lib/bulk-text";
-import { rs } from "../../lib/seller-dashboard";
+import { rs } from "../../lib/shared/format";
 
 /**
  * Bulk booking (T-055): choose a CSV → every row is checked on the server → the seller sees a

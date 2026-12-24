@@ -56,11 +56,6 @@ export function cleanSlip(v: unknown): string | null {
   return /^[A-Z0-9-]{4,60}$/.test(s) ? s : null;
 }
 
-/** Rs with thousands separators, no paisa (cash is counted in whole rupees). */
-export function rs(minor: number): string {
-  return `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;
-}
-
 export const CASH_TEXT = {
   en: {
     title: "Cash: close day and bank deposit",

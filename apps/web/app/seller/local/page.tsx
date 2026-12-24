@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { ShopLocation } from "../../../components/seller/ShopLocation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { rs } from "../../../lib/cash-desk";
+
 import { LOCAL_TEXT, parseLocalJob } from "../../../lib/local-jobs";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { cancelRider, requestRider } from "./actions";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Rider now", robots: { index: false } };
 export const dynamic = "force-dynamic";

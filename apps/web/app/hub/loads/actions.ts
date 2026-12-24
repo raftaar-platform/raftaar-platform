@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { pkLocalToIso, rupeesToMinor } from "../../../lib/load-board";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const MESSAGES: Record<string, string> = {
   ok: "Done.",
   not_found: "Not found.",

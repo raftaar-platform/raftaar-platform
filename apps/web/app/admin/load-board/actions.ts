@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 /** Issue (or reissue) a carrier's personal board link. The token is returned once and never stored. */
 export async function issueLink(operator: string): Promise<{ token: string } | { error: string }> {

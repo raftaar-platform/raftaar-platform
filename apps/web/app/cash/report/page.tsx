@@ -3,10 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { rs } from "../../../lib/cash-desk";
+
 import { DAY_TEXT, parseDayReport, reportDay } from "../../../lib/day-report";
 import { requireStaffDevice } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Day cash report", robots: { index: false } };
 export const dynamic = "force-dynamic";

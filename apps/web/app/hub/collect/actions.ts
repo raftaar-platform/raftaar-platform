@@ -6,8 +6,7 @@ import { pickedFile } from "../../../components/ui/PhotoPick";
 import { type CollectResult, parseCollect } from "../../../lib/collection";
 import { imageType } from "../../../lib/rider";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 export async function sendCollectionCode(
   node: string,

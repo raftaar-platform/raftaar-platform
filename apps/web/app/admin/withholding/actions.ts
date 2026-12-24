@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 /** Finance records a seller's NTN and FBR Active Taxpayers List status (T-175). */
 export async function saveTaxStatus(form: FormData): Promise<void> {

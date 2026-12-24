@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { parseScanResults, type ScanResult, scannedAwbs } from "../../lib/hub";
 import { supabaseServer } from "../../lib/supabase/server";
+import { UUID } from "../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type HubResult =
   | { readonly ok: true; readonly rows: readonly ScanResult[] }
   | { readonly ok: false; readonly reason?: string | undefined };

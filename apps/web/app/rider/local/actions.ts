@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 async function rpc(fn: string, args: Record<string, unknown>): Promise<string> {
   const supabase = await supabaseServer();

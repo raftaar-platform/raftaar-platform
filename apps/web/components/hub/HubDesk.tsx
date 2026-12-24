@@ -9,8 +9,9 @@ import { useRef, useState, useTransition } from "react";
 import { dispatchParcels, type HubResult, receiveParcels, recordCall } from "../../app/hub/actions";
 import { type HubBoard, type ScanResult, scannedAwbs } from "../../lib/hub";
 import { HUB_TEXT, type HubLang } from "../../lib/hub-text";
-import { rs } from "../../lib/seller-dashboard";
+
 import { Banner } from "../ui/Feedback";
+import { rs } from "../../lib/shared/format";
 
 /** Hub desk (T-111): scan parcels in, then hand ready parcels to a rider. Built for barcode scanners. */
 export function HubDesk({

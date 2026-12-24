@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 import { PACKAGING_LABEL, PACKAGINGS, priceMonth } from "../../../lib/fulfilment";
-import { rs } from "../../../lib/cash-desk";
+
 import { supabaseServer } from "../../../lib/supabase/server";
 import { cancelOrder, createOrder, saveSku } from "./actions";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Stock at Raftaar hubs", robots: { index: false } };
 export const dynamic = "force-dynamic";

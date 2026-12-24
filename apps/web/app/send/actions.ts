@@ -7,8 +7,8 @@ import { isSlot, type SendError, sendErrorFrom } from "../../lib/customer-pickup
 import type { QuoteView } from "../../lib/booking";
 import { quoteView } from "../../lib/booking";
 import { supabaseServer } from "../../lib/supabase/server";
+import { UUID } from "../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const KEY = /^[A-Za-z0-9-]{8,64}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

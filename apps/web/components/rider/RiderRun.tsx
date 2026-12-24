@@ -14,10 +14,11 @@ import {
   type RunParcel,
 } from "../../lib/rider";
 import { RIDER_TEXT } from "../../lib/rider-text";
-import { rs } from "../../lib/seller-dashboard";
+
 import { speak } from "../../lib/voice";
 import { Banner } from "../ui/Feedback";
 import { PhotoPick } from "../ui/PhotoPick";
+import { rs } from "../../lib/shared/format";
 
 type Gps = { lat: number; lng: number; accuracy: number };
 

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { bookParcel, type BookState, previewPrice } from "../../app/seller/book/actions";
 import { type QuoteView, rupeesToMinor } from "../../lib/booking";
 import { BOOKING_TEXT, type BookingLang } from "../../lib/booking-text";
-import { rs } from "../../lib/seller-dashboard";
+import { rs } from "../../lib/shared/format";
 
 interface Props {
   readonly lang: BookingLang;

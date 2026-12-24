@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { rs } from "../../../lib/cash-desk";
+
 import { supabaseServer } from "../../../lib/supabase/server";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Tax deduction certificate", robots: { index: false } };
 export const dynamic = "force-dynamic";

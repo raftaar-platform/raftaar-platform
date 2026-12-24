@@ -13,8 +13,7 @@ import {
   serviceFor,
 } from "../../../lib/booking";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 /** Live price while the seller types. Null when the inputs are not complete yet. */
 export async function previewPrice(input: {

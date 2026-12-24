@@ -12,8 +12,8 @@ import {
 } from "../../lib/rider";
 import { isPickupFailReason, type PickupError, pickupErrorFrom } from "../../lib/rider-pickup";
 import { supabaseServer } from "../../lib/supabase/server";
+import { UUID } from "../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type RiderResult =
   | { readonly ok: true; readonly sentTo?: string }
   | { readonly ok: false; readonly error: DeliverError; readonly triesLeft?: number };

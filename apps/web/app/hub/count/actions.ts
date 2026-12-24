@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { awbFromScan } from "../../../lib/camera-scan";
 import { type CountError, countError } from "../../../lib/stock-count";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type CountResult =
   | {
       readonly ok: true;

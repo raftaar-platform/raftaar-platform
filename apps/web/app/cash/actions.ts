@@ -5,8 +5,7 @@ import { pickedFile } from "../../components/ui/PhotoPick";
 import { imageType } from "../../lib/rider";
 import { type CashFailure, cashErrorFrom, cleanSlip, countedToMinor } from "../../lib/cash-desk";
 import { supabaseServer } from "../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../lib/shared/format";
 
 export interface CashState {
   readonly failure: CashFailure | null;

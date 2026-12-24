@@ -14,9 +14,10 @@ import {
   type Slot,
 } from "../../lib/parcels-list";
 import { PARCELS_TEXT } from "../../lib/parcels-text";
-import { rs } from "../../lib/seller-dashboard";
+
 import { Banner } from "../ui/Feedback";
 import { StatusChip } from "../ui/StatusChip";
+import { rs } from "../../lib/shared/format";
 
 export interface PickupRow {
   readonly id: string;

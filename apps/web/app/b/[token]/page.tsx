@@ -4,15 +4,9 @@ import { createClient } from "@supabase/supabase-js";
 import { BidForm } from "../../../components/board/BidForm";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import {
-  BOARD_TEXT,
-  type BoardView,
-  isBoardToken,
-  minorToRupees,
-  parseBoardView,
-  pkTime,
-} from "../../../lib/load-board";
+import { BOARD_TEXT, type BoardView, isBoardToken, parseBoardView } from "../../../lib/load-board";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
+import { pkTime, rs } from "../../../lib/shared/format";
 
 // Private page for one carrier: never indexed, link never sent to other sites.
 export const metadata: Metadata = {
@@ -92,13 +86,13 @@ export default async function BoardPage({
                   <dt>{t.deadline}</dt>
                   <dd className="rx-ltr">{pkTime(l.bidDeadline)}</dd>
                   <dt>{t.ceiling}</dt>
-                  <dd className="rx-ltr">{minorToRupees(l.ceilingMinor)}</dd>
+                  <dd className="rx-ltr">{rs(l.ceilingMinor)}</dd>
                   {l.myBid ? (
                     <>
                       <dt>{t.yourBid}</dt>
                       <dd>
                         <span className="rx-ltr">
-                          {minorToRupees(l.myBid.priceMinor)} · {pkTime(l.myBid.arriveEta)}
+                          {rs(l.myBid.priceMinor)} · {pkTime(l.myBid.arriveEta)}
                         </span>{" "}
                         — {t.status[l.myBid.status] ?? l.myBid.status}
                       </dd>

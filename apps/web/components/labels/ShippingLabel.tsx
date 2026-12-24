@@ -1,8 +1,9 @@
 import { code128Path, qrPath } from "../../lib/barcode";
 import { CONTACT } from "../../lib/contact";
 import { kg, type LabelData, labelDate, localPhone, SERVICE_LABEL } from "../../lib/labels";
-import { rs } from "../../lib/seller-dashboard";
+
 import { SITE_URL } from "../../lib/site-map";
+import { rs } from "../../lib/shared/format";
 
 /**
  * One 100 × 150 mm shipping label (fits 4×6 in thermal rolls and A6 sheets).

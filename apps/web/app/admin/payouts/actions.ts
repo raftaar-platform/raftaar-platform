@@ -5,8 +5,7 @@ import { pickedFile } from "../../../components/ui/PhotoPick";
 import { cleanLast4, cleanTxn, type PayError, payErrorFrom } from "../../../lib/payouts";
 import { imageType } from "../../../lib/rider";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 export async function approvePayout(id: string): Promise<PayError | "ok"> {
   if (!UUID.test(id)) return "failed";

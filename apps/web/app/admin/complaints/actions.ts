@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { isOutcome } from "../../../lib/complaints";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const back = (p: Record<string, string>): never =>
   redirect(`/admin/complaints?${new URLSearchParams(p).toString()}`);
 const failed = (m: string) =>

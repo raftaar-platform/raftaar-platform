@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireVerifiedStaff } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 export type PricingResult = { readonly ok: boolean; readonly message?: string };
 
 /** Activate a DRAFT rate list. The database refuses the admin who created it (maker-checker). */

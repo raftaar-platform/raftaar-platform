@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { lines, SLUG } from "../../../lib/careers";
 import { supabaseServer } from "../../../lib/supabase/server";
+import { UUID } from "../../../lib/shared/format";
 
-const UUID = /^[0-9a-f-]{36}$/;
 const KINDS = ["rider", "hub_staff", "outlet_partner", "hub_partner", "office"];
 const WORK = ["job", "freelance", "job_or_freelance", "partner"];
 const PATHS = ["", "/apply/rider", "/apply/outlet", "/apply/hub"];

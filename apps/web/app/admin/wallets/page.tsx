@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { rs } from "../../../lib/cash-desk";
+
 import { requireVerifiedStaff } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { parseWallets, WALLET_RESULT } from "../../../lib/wallets";
 import { decideUnlock, lockWallet, releaseLock, requestUnlock } from "./actions";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Rider wallets", robots: { index: false } };
 export const dynamic = "force-dynamic";

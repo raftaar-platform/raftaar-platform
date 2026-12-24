@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { minorToRupees, pkTime } from "../../../lib/load-board";
+
 import { requireStaffDevice } from "../../../lib/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { awardLoad, cancelLoad, markNoShow, postLoad } from "./actions";
+import { pkTime, rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Load board", robots: { index: false } };
 
@@ -151,13 +152,12 @@ export default async function LoadsPage({ searchParams }: { readonly searchParam
             <section key={l.id} className="rx-card rx-crates__box" style={{ marginBottom: 12 }}>
               <p>
                 <strong className="rx-ltr">{l.manifests?.code}</strong> · {l.status} · {l.crates}{" "}
-                crates · up to {minorToRupees(l.ceiling_minor)} · bids close{" "}
-                {pkTime(l.bid_deadline)}
+                crates · up to {rs(l.ceiling_minor)} · bids close {pkTime(l.bid_deadline)}
               </p>
               <ul>
                 {bids.map((b) => (
                   <li key={b.id}>
-                    {b.transport_operators?.name}: {minorToRupees(b.price_minor)}, arrives{" "}
+                    {b.transport_operators?.name}: {rs(b.price_minor)}, arrives{" "}
                     {pkTime(b.arrive_eta)} — {b.status}
                   </li>
                 ))}

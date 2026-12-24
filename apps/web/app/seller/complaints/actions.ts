@@ -11,8 +11,7 @@ import {
 } from "../../../lib/complaints";
 import { imageType } from "../../../lib/rider";
 import { supabaseServer } from "../../../lib/supabase/server";
-
-const UUID = /^[0-9a-f-]{36}$/;
+import { UUID } from "../../../lib/shared/format";
 
 function back(
   form: FormData,

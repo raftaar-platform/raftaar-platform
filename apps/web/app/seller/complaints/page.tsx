@@ -20,7 +20,7 @@ import { COMPLAINTS_TEXT } from "../../../lib/complaints-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { addComplaintNote, appealComplaint, openComplaint } from "./actions";
 import { PhotoPick } from "../../../components/ui/PhotoPick";
-import { rs } from "../../../lib/cash-desk";
+import { rs } from "../../../lib/shared/format";
 
 export const metadata: Metadata = { title: "Complaints", robots: { index: false } };
 
