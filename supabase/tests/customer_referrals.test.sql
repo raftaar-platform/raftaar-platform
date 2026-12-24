@@ -59,7 +59,8 @@ begin
   r := public.customer_book_pickup('Bilal', '+923001234567', 'House 1, Street 7, F-7, Islamabad', isb,
     'Sana', '+923111234567', 'Flat 3, Street 9, G-9, Islamabad', isb, 800, d, 'evening', 'crf-key-0002');
   assert (r ->> 'total_minor')::bigint = 25000 and (r ->> 'credit_minor')::bigint = 0, 'B: second at full price';
-  assert (public.my_customer_bookings() -> 1 ->> 'total_minor')::bigint = 20000, 'B: list shows Rs 200';
+  assert (select (b ->> 'total_minor')::bigint from jsonb_array_elements(public.my_customer_bookings()) b
+          where b ->> 'awb' = awb1) = 20000, 'B: list shows Rs 200';
 
   -- C. the hub collects Rs 200; revenue stays Rs 250; the credit account nets to zero
   perform set_config('request.jwt.claims', json_build_object('sub', hub, 'role', 'authenticated')::text, true);
