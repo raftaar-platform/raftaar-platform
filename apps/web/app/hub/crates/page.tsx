@@ -88,6 +88,10 @@ export default async function CratesPage({ searchParams }: { readonly searchPara
         </div>
         <p>
           <Link href={`/hub?lang=${lang}&node=${chosen.id}`}>{t.back}</Link>
+          {" · "}
+          <Link href={`/hub/route-offers?lang=${lang}&node=${chosen.id}`}>
+            {lang === "ur" ? "کمیونٹی کیریئر آفرز" : "Community carrier offers"}
+          </Link>
         </p>
         <CrateDesk
           key={chosen.id}

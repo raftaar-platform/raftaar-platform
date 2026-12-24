@@ -122,6 +122,13 @@ export default async function ApplyCarrierPage({
             <Banner tone={app.status === "APPROVED" ? "success" : "info"}>
               {app.status === "APPROVED" ? t.approved : t.pending}
             </Banner>
+            {app.status === "APPROVED" ? (
+              <p>
+                <Link className="rx-btn rx-btn--primary" href={`/carrier?lang=${lang}`}>
+                  {lang === "ur" ? "میرے سفر کی آفرز دیکھیں" : "See trips on my route"}
+                </Link>
+              </p>
+            ) : null}
           </>
         );
     }
