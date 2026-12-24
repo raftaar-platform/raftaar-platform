@@ -26,7 +26,9 @@ export function OfflineNotice() {
   return (
     <div className="rx-offline" role="alert">
       <span>No internet. Changes are not saved until the signal returns.</span>{" "}
-      <span lang="ur" dir="rtl">انٹرنیٹ نہیں ہے۔ سگنل آنے تک تبدیلیاں محفوظ نہیں ہوں گی۔</span>
+      <span lang="ur" dir="rtl">
+        انٹرنیٹ نہیں ہے۔ سگنل آنے تک تبدیلیاں محفوظ نہیں ہوں گی۔
+      </span>
     </div>
   );
 }
