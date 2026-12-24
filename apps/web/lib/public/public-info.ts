@@ -49,8 +49,8 @@ export const LAUNCHES: readonly CityLaunch[] = [
     city: { en: "Islamabad", ur: "اسلام آباد" },
     status: "live",
     when: {
-      en: "Live; city hub opens by end of January 2027",
-      ur: "لائیو؛ شہری ہب جنوری 2027 کے آخر تک",
+      en: "Live: city hub open, plus pickup and drop-off points",
+      ur: "لائیو: شہری ہب کھلا ہے، ساتھ پک اپ اور ڈراپ آف پوائنٹس",
     },
     points: [{ en: "Bhara Kahu", ur: "بھارہ کہو" }],
   },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "../components/JsonLd";
-import { COD_FEE, RATE_CARD } from "../lib/public/public-info";
+import { COD_FEE, LIVE_CITIES, RATE_CARD } from "../lib/public/public-info";
 import { courierServiceLd, pageMeta, SERVED_CITIES } from "../lib/public/seo";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { HeroStory } from "../components/home/HeroStory";
@@ -58,7 +58,7 @@ export default function Home() {
             <div className="rx-hero__copy rx-rise">
               <span className="rx-badge">
                 <span className="rx-dot rx-pulse" aria-hidden="true" />
-                Islamabad hub opens January 2027
+                Islamabad hub open · {LIVE_CITIES.length} cities live
               </span>
               <h1 className="rx-h1" style={{ marginTop: 24 }}>
                 Your parcel, at <span style={{ color: "#FF7705" }}>Raftaar</span>.

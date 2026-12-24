@@ -15,7 +15,7 @@ export function GET(): Response {
     "",
     "> Raftaar Express (رفتار ایکسپریس) is a Pakistani courier for online sellers and individuals: home pickup by the nearest verified rider, a one-time delivery code at the door, and cash on delivery (COD) paid out to sellers with a bank slip.",
     "",
-    "Live cities with pickup and drop-off points: see /cities. Islamabad city hub by end of January 2027; Sadiqabad from mid-February 2027.",
+    "Live cities with pickup and drop-off points: see /cities. Islamabad city hub is open; Sadiqabad from mid-February 2027.",
     `Live in: ${SERVED_CITIES.join(", ")}.`,
     `Contact: ${CONTACT.email}${CONTACT.phone ? `, ${CONTACT.phoneDisplay} (call or WhatsApp)` : ""}.`,
     "Founded: 22 January 2026 by Muhammad Yousuf Umar (Founder & Chairman); story at /our-story.",
