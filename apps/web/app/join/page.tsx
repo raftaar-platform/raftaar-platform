@@ -63,6 +63,16 @@ export default async function JoinPage({
               <span className="rx-audience__cta">{t.kinds[k].title} →</span>
             </Link>
           ))}
+          {/* T-300: everyday travellers carry sealed parcels on their usual route. */}
+          <Link href={`/apply/carrier?lang=${lang}`} className="rx-audience__card">
+            <h3>{lang === "ur" ? "سفر میں پارسل لے جائیں" : "Carry parcels on your trip"}</h3>
+            <p>
+              {lang === "ur"
+                ? "شہروں کے درمیان سفر کرتے ہیں؟ اپنے راستے پر سیل بند پارسل لے جا کر کمائیں۔"
+                : "Travel between cities? Earn by carrying sealed parcels on your usual route."}
+            </p>
+            <span className="rx-audience__cta">{lang === "ur" ? "درخواست دیں" : "Apply"} →</span>
+          </Link>
         </div>
       </main>
       <SiteFooter />
