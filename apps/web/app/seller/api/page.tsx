@@ -123,6 +123,16 @@ export default async function SellerApiPage() {
 
         <section className="rx-card" style={{ marginTop: 16 }}>
           <h2 className="rx-h3" style={{ marginTop: 0 }}>
+            Shopify store?
+          </h2>
+          <p>
+            Connect it once and book from your Shopify orders.{" "}
+            <Link href="/seller/shopify">Connect Shopify →</Link>
+          </p>
+        </section>
+
+        <section className="rx-card" style={{ marginTop: 16 }}>
+          <h2 className="rx-h3" style={{ marginTop: 0 }}>
             WooCommerce shop?
           </h2>
           <p>

@@ -100,3 +100,17 @@ jobs:
           else
             echo "SUPABASE_PUBLISHABLE_KEY secret not set yet: login and tracking stay unavailable." >> "$GITHUB_STEP_SUMMARY"
           fi
+      # T-303: Shopify app credentials (Dev Dashboard), only from GitHub secrets.
+      - name: Give the Worker its Shopify app credentials
+        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
+        working-directory: apps/web
+        env:
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+        run: |
+          if [ -n "$SHOPIFY_CLIENT_ID" ] && [ -n "$SHOPIFY_CLIENT_SECRET" ]; then
+            printf '%s' "$SHOPIFY_CLIENT_ID" | pnpm exec wrangler secret put SHOPIFY_CLIENT_ID
+            printf '%s' "$SHOPIFY_CLIENT_SECRET" | pnpm exec wrangler secret put SHOPIFY_CLIENT_SECRET
+          else
+            echo "Shopify app secrets not set yet: /seller/shopify shows 'being set up'." >> "$GITHUB_STEP_SUMMARY"
+          fi
