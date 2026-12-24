@@ -1,0 +1,138 @@
+/* T-571 Dukaan OS bills: bill screens and the thermal-print layout. */
+.rx-dukaan__main-tabs {
+  margin: 12px 0;
+}
+.rx-dukaan__wide {
+  width: 100%;
+  margin: 0 0 12px;
+}
+.rx-dukaan__picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-dukaan__pick {
+  border: 1px solid var(--rx-line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.rx-dukaan__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.rx-dukaan__lines li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--rx-line);
+  padding: 6px 0;
+}
+.rx-dukaan__lines li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rx-dukaan__linesum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.rx-dukaan__sums,
+.rx-bill-print dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 0;
+}
+.rx-dukaan__sums dd,
+.rx-bill-print dd {
+  margin: 0;
+  text-align: end;
+}
+.rx-dukaan fieldset.rx-field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.rx-dukaan__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rx-dukaan__actions .rx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+/* The bill as it prints: a narrow roll, black on white. Shown as a preview on screen. */
+.rx-bill-print {
+  max-width: 80mm;
+  margin: 0 auto;
+  padding: 12px;
+  background: #fff;
+  color: #000;
+  border: 1px dashed var(--rx-line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.rx-bill-print h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  text-align: center;
+}
+.rx-bill-print p {
+  margin: 2px 0;
+}
+.rx-bill-print table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  border-top: 1px dashed #000;
+  border-bottom: 1px dashed #000;
+}
+.rx-bill-print td {
+  padding: 4px 0;
+  vertical-align: top;
+}
+.rx-bill-print__amt {
+  text-align: end;
+  white-space: nowrap;
+}
+.rx-bill-print__foot {
+  text-align: center;
+  font-size: 12px;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .rx-bill-print,
+  .rx-bill-print * {
+    visibility: visible;
+  }
+  .rx-bill-print {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: 58mm;
+    max-width: none;
+    margin: 0;
+    padding: 2mm;
+    border: 0;
+    border-radius: 0;
+    font-size: 11px;
+  }
+  body[data-bill-width="80"] .rx-bill-print {
+    width: 80mm;
+    font-size: 12px;
+  }
+}

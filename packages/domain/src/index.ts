@@ -21,6 +21,7 @@ export * from "./sort-plan.js";
 export * from "./rto.js";
 export * from "./stock-count.js";
 export * from "./dukaan.js";
+export * from "./dukaan-bill.js";
 export * from "./network.js";
 export * from "./pricing-change.js";
 export * from "./incident.js";
