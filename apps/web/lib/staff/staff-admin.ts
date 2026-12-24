@@ -70,6 +70,7 @@ export const ROLE_LABEL: Record<string, string> = {
   counter_agent: "Counter agent",
   rider: "Rider",
   community_carrier: "Community carrier",
+  walker: "Walking courier",
 };
 
 export type StaffActionError =
