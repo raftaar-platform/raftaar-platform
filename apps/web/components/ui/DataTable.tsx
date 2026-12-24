@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EMPTY_TEXT, EmptyRow } from "./EmptyRow";
 
 export interface Column<T> {
   readonly key: string;
@@ -13,11 +14,14 @@ export function DataTable<T>({
   rows,
   rowKey,
   caption,
+  empty,
 }: {
   readonly columns: readonly Column<T>[];
   readonly rows: readonly T[];
   readonly rowKey: (row: T) => string;
   readonly caption: string;
+  /** Shown when there are no rows (T-042). */
+  readonly empty?: string;
 }) {
   return (
     <div className="rx-table-wrap">
@@ -33,6 +37,7 @@ export function DataTable<T>({
           </tr>
         </thead>
         <tbody>
+          {rows.length === 0 ? <EmptyRow cols={columns.length} text={empty ?? EMPTY_TEXT} /> : null}
           {rows.map((r) => (
             <tr key={rowKey(r)}>
               {columns.map((c) => (

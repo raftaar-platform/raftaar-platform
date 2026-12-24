@@ -528,3 +528,14 @@ a:hover {
 .rx-offline > span {
   display: block;
 }
+
+/* T-042: empty lists and tables */
+.rx-empty {
+  color: var(--rx-text-muted);
+  text-align: center;
+  padding: 16px;
+  font-style: normal;
+}
+.rx-table td.rx-empty::before {
+  content: none;
+}
