@@ -39,3 +39,39 @@ export async function revokeKey(fd: FormData): Promise<void> {
   await supabase.rpc("revoke_seller_api_key", { p_key: id });
   revalidatePath("/seller/api");
 }
+
+export interface HookState {
+  readonly secret: string | null;
+  readonly error: string | null;
+}
+
+/** Set the webhook URL; the signing secret is returned once (T-302 slice 2). */
+export async function setWebhook(_: HookState, fd: FormData): Promise<HookState> {
+  const seller = String(fd.get("seller") ?? "");
+  if (!isUuid(seller)) return { secret: null, error: "Could not find your shop." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("set_seller_webhook", {
+    p_seller: seller,
+    p_url: String(fd.get("url") ?? ""),
+  });
+  revalidatePath("/seller/api");
+  if (error) {
+    return {
+      secret: null,
+      error: error.message.startsWith("URL_NOT_ALLOWED")
+        ? "Use a public https address, e.g. https://myshop.pk/raftaar-webhook."
+        : error.message.startsWith("OWNER_ONLY")
+          ? "Only the shop owner can set the webhook."
+          : "Could not save. Try again.",
+    };
+  }
+  return { secret: String((data as { secret: string }).secret), error: null };
+}
+
+export async function disableWebhook(fd: FormData): Promise<void> {
+  const seller = String(fd.get("seller") ?? "");
+  if (!isUuid(seller)) return;
+  const supabase = await supabaseServer();
+  await supabase.rpc("disable_seller_webhook", { p_seller: seller });
+  revalidatePath("/seller/api");
+}
