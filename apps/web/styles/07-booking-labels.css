@@ -470,3 +470,8 @@ textarea.rx-input {
     border: 1px solid var(--rx-border);
   }
 }
+
+/* T-533: what an address is missing (asks, never blocks) */
+.rx-addr-hint {
+  color: var(--rx-tone-warning-fg);
+}

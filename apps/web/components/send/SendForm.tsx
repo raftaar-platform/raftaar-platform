@@ -1,5 +1,6 @@
 "use client";
 
+import { AddressHint } from "../ui/AddressHint";
 import { creditToUse } from "@raftaar/domain";
 import { type ReactNode, useActionState, useEffect, useState } from "react";
 import { bookHomePickup, previewHomePickup, type SendState } from "../../app/send/actions";
@@ -43,6 +44,7 @@ export function SendForm({
     error: null,
   });
   const [f, setF] = useState({ from: "", to: "", weight: "" });
+  const [addr, setAddr] = useState("");
   const [quote, setQuote] = useState<QuoteView | null>(null);
   const use = quote ? creditToUse(creditMinor, quote.totalMinor) : null;
 
@@ -170,7 +172,9 @@ export function SendForm({
             minLength={10}
             maxLength={500}
             rows={2}
+            onChange={(e) => setAddr(e.target.value)}
           />
+          <AddressHint value={addr} lang={lang} />
         </L>
         <L text={t.receiverCity}>
           <select
