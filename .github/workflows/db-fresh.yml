@@ -39,6 +39,7 @@ jobs:
               echo "PASS $f"
             else
               echo "FAIL $f"; echo "$out"; status=1
+              echo "::error title=FAIL $f::$(echo "$out" | grep -v '^\s*$' | tail -4 | tr '\n' ' ' | cut -c1-600)"
             fi
           done
           exit $status
