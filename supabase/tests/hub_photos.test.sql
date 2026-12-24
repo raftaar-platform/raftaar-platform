@@ -7,7 +7,7 @@ declare
   p1 text; p2 text;
 begin
   select id into isb from public.nodes where code = 'ISB-HUB-01';
-  select id into other from public.nodes where id <> isb order by code limit 1;
+  select id into other from public.nodes where code = 'RWP-HUB-01';
   insert into auth.users (id, email) values (u_st, 'st-hp@example.test'), (u_out, 'out-hp@example.test'),
     (u_fin, 'fin-hp@example.test'), (u_sel, 'sel-hp@example.test');
   insert into public.profiles (id, full_name) values (u_st, 'Staff'), (u_out, 'Other hub'),
