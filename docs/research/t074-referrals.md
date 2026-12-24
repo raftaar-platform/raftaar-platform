@@ -1,7 +1,7 @@
 # T-074 research: referral programme (draft for founder review)
 
-Status: research only. Building starts after the founder approves the amounts and rules below
-(rewards are money, so the Product Specification Pack needs the same update).
+Status: **amounts and rules approved by the founder (24 Dec 2026)**. Build (T-074) follows the
+code tidy (T-500 series) and the design system, per the founder's agreed order.
 
 ## 1. What we want
 
