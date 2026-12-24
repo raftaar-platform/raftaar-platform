@@ -1,9 +1,10 @@
-import { PILOT_GATE, type PilotDayInput, pilotGate } from "@raftaar/domain";
+import { kpiWeekTrend, PILOT_GATE, type PilotDayInput, pilotDay, pilotGate } from "@raftaar/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
+import { EmptyRow } from "../../../components/ui/EmptyRow";
 import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { saveReview } from "./actions";
@@ -15,6 +16,19 @@ interface Kpi {
   t1_payout: { on_time: number; paid: number };
   rto: { returned: number; outcomes: number };
   cash_variance: { abs_difference_minor: number; expected_minor: number };
+}
+interface DailyRow {
+  day: string;
+  booked: number;
+  delivered: number;
+  t1_on_time: number;
+  t1_paid: number;
+  rto_returned: number;
+  rto_outcomes: number;
+  cash_abs_diff_minor: number;
+  cash_expected_minor: number;
+  open_incidents: number | null;
+  open_complaints: number | null;
 }
 interface Review {
   review_date: string;
@@ -64,7 +78,7 @@ export default async function PilotReviewPage({
     };
   });
   const gate = pilotGate(inputs);
-  const [{ data: incidents }, { data: reviews }] = await Promise.all([
+  const [{ data: incidents }, { data: reviews }, { data: daily }] = await Promise.all([
     supabase
       .from("incidents")
       .select("id, kind, severity, description, status, created_at")
@@ -76,7 +90,26 @@ export default async function PilotReviewPage({
       .select("review_date, open_incidents, notes, actions")
       .order("review_date", { ascending: false })
       .limit(14),
+    supabase.rpc("kpi_daily_report", { p_days: 30 }),
   ]);
+  // Nightly snapshot (T-203), oldest first, as the same inputs the gate uses.
+  const history = ((daily ?? []) as DailyRow[])
+    .map((d) => ({
+      day: d.day,
+      delivered: Number(d.delivered),
+      booked: Number(d.booked),
+      t1OnTime: Number(d.t1_on_time),
+      t1Paid: Number(d.t1_paid),
+      rtoReturned: Number(d.rto_returned),
+      rtoOutcomes: Number(d.rto_outcomes),
+      cashAbsDiffMinor: Number(d.cash_abs_diff_minor),
+      cashExpectedMinor: Number(d.cash_expected_minor),
+      incidents: d.open_incidents,
+      complaints: d.open_complaints,
+    }))
+    .reverse();
+  const trend = kpiWeekTrend(history);
+  const change = (n: number | null) => (n === null ? "–" : `${n > 0 ? "+" : ""}${n}%`);
   const reviewed = new Set(((reviews ?? []) as Review[]).map((x) => x.review_date));
   return (
     <>
@@ -134,6 +167,63 @@ export default async function PilotReviewPage({
                           : `❌ ${d.failed.join(", ")}`}
                     </td>
                     <td>{reviewed.has(d.day) ? "✓" : "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 className="rx-h3">Last 30 days (nightly snapshot)</h2>
+        <p className="rx-field__hint">
+          Saved at 00:15 Pakistan time for the day before. Last 7 days: {trend.deliveredNow}{" "}
+          delivered ({change(trend.deliveredChangePercent)} on the week before), RTO{" "}
+          {trend.rtoNow === null ? "–" : `${trend.rtoNow}%`} (was{" "}
+          {trend.rtoBefore === null ? "–" : `${trend.rtoBefore}%`}). Open counts are as of each
+          night; blank for days filled in later.
+        </p>
+        <div className="rx-table-wrap">
+          <table className="rx-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Booked</th>
+                <th>Delivered</th>
+                <th>T+1</th>
+                <th>RTO</th>
+                <th>Cash variance</th>
+                <th>Open incidents</th>
+                <th>Open complaints</th>
+                <th>Targets</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.length === 0 ? (
+                <EmptyRow cols={9} text="No snapshots yet. The first one is saved tonight." />
+              ) : null}
+              {[...history].reverse().map((x) => {
+                const res = pilotDay(x);
+                return (
+                  <tr key={x.day}>
+                    <td data-label="Day">{x.day}</td>
+                    <td data-label="Booked">{x.booked}</td>
+                    <td data-label="Delivered">{x.delivered}</td>
+                    <td data-label="T+1">{pct(x.t1OnTime, x.t1Paid)}</td>
+                    <td data-label="RTO">{pct(x.rtoReturned, x.rtoOutcomes)}</td>
+                    <td data-label="Cash variance">
+                      {x.cashExpectedMinor > 0
+                        ? `${Math.round((x.cashAbsDiffMinor / x.cashExpectedMinor) * 10000) / 100}%`
+                        : "–"}
+                    </td>
+                    <td data-label="Open incidents">{x.incidents ?? "–"}</td>
+                    <td data-label="Open complaints">{x.complaints ?? "–"}</td>
+                    <td data-label="Targets">
+                      {res.status === "idle"
+                        ? "no deliveries"
+                        : res.status === "pass"
+                          ? "✅ met"
+                          : `❌ below: ${res.failed.join(", ")}`}
+                    </td>
                   </tr>
                 );
               })}
