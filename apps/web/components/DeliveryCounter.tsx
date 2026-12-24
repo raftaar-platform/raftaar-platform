@@ -74,6 +74,7 @@ export function DeliveryCounter() {
           <div
             className="rx-counter__bar"
             role="progressbar"
+            aria-label="Progress to the delivery goal"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={g.percent}

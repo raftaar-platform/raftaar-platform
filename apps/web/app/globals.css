@@ -459,6 +459,11 @@ a:hover {
   gap: 16px;
   min-height: 72px;
 }
+.rx-header__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
 .rx-header__logo img {
   height: clamp(32px, 4vw, 46px);
   width: auto;
@@ -640,7 +645,7 @@ a:hover {
   border: 2px dashed #cfc6e4;
 }
 .rx-steps .rx-muted {
-  color: #8a7fa8;
+  color: #6a5f8a;
 }
 .rx-code {
   margin-top: 20px;
@@ -765,6 +770,10 @@ a:hover {
 .rx-footer a {
   color: var(--rx-ink-muted);
   text-decoration: none;
+  /* T-040: thumb-sized tap area without changing the look */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .rx-footer a:hover {
   color: var(--rx-indigo);
@@ -780,7 +789,7 @@ a:hover {
 .rx-footer__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: 0 20px;
 }
 
 /* ---------- Urdu, right-to-left (T-037) ---------- */
@@ -1204,6 +1213,7 @@ a.rx-dash__navitem:hover:not(.is-active) {
 .rx-langswitch {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   padding: 6px 16px;
   border-radius: var(--rx-radius-pill);
   border: 1px solid var(--rx-line);
@@ -3013,7 +3023,7 @@ body:has(> .rx-footer) > .rx-footer {
   color: #2e0970;
 }
 .rx-city--live .rx-city__tag {
-  background: #ff7705;
+  background: #b34d00;
   color: #fff;
 }
 .rx-city__name {
@@ -3626,21 +3636,21 @@ body:has(> .rx-footer) > .rx-footer {
   overflow-wrap: anywhere;
 }
 .rx-founder__way--main {
-  background: #ec0702;
-  border-color: #ec0702;
+  background: #c80600;
+  border-color: #c80600;
   color: #fff;
 }
 .rx-founder__way--main:hover,
 .rx-founder__way--main:focus-visible {
-  background: #c80600;
-  border-color: #c80600;
+  background: #a30500;
+  border-color: #a30500;
 }
 .rx-founder__way--main svg {
   background: rgba(255, 255, 255, 0.18);
   stroke: #fff;
 }
 .rx-founder__way--main span span {
-  color: #ffe1df;
+  color: #fff;
 }
 .rx-founder__note {
   margin: 14px 0 12px;
