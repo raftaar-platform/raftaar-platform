@@ -44,7 +44,7 @@ begin
   where recipient_email = 'buyer@example.test' and template not in ('buyer_confirm', 'delivery_rating');
   assert n = 2, 'out-for-delivery and delivered emails queued';
   select count(*) into n from public.notifications
-  where recipient_email = 'buyer@example.test' and template <> 'buyer_confirm' and channel = 'EMAIL' and status = 'PENDING';
+  where recipient_email = 'buyer@example.test' and template not in ('buyer_confirm', 'delivery_rating') and channel = 'EMAIL' and status = 'PENDING';
   assert n = 2, 'queued as pending email (Release 1 email-first)';
 
   -- payout drafted before any dispute
