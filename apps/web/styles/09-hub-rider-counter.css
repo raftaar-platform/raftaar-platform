@@ -426,6 +426,42 @@ body:has(> .rx-footer) > .rx-footer {
   color: #b00020;
 }
 
+/* T-551: counter payment in one step — cash or a wallet, each a big button (field screen, 48 px). */
+.rx-pay {
+  display: grid;
+  gap: 10px;
+}
+.rx-pay__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.rx-pay__choice {
+  min-height: 52px;
+  min-width: 0;
+  padding: 8px 6px;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  border: 1.5px solid var(--rx-border, #d9d6e8);
+  border-radius: 12px;
+  background: var(--rx-surface, #fff);
+  color: var(--rx-ink);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rx-pay__choice.is-on {
+  border-color: var(--rx-indigo);
+  background: #eee9fa;
+  color: var(--rx-indigo);
+  box-shadow: inset 0 0 0 1px var(--rx-indigo);
+}
+.rx-pay__choice:focus-visible {
+  outline: 3px solid var(--rx-indigo);
+  outline-offset: 2px;
+}
 /* T-059 counter app shell */
 /* T-062 rider outbox */
 .rx-outbox {
