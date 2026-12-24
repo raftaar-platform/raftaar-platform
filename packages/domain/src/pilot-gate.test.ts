@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PilotDayInput, pilotDay, pilotGate } from "./pilot-gate.js";
+import { kpiWeekTrend, type PilotDayInput, pilotDay, pilotGate } from "./pilot-gate.js";
 
 const good = (day: string): PilotDayInput => ({
   day,
@@ -50,5 +50,33 @@ describe("pilotGate", () => {
   it("uses only the last 14 days", () => {
     const d = [{ ...good("old"), rtoReturned: 50 }, ...days(14)];
     expect(pilotGate(d).passed).toBe(true);
+  });
+});
+
+describe("kpiWeekTrend", () => {
+  const row = (i: number, delivered: number, returned: number) => ({
+    ...good(`d${i}`),
+    delivered,
+    rtoReturned: returned,
+    rtoOutcomes: 100,
+  });
+  it("compares the last 7 days with the 7 before", () => {
+    const rows = [
+      ...Array.from({ length: 7 }, (_, i) => row(i, 10, 10)),
+      ...Array.from({ length: 7 }, (_, i) => row(i + 7, 15, 5)),
+    ];
+    expect(kpiWeekTrend(rows)).toEqual({
+      deliveredNow: 105,
+      deliveredBefore: 70,
+      deliveredChangePercent: 50,
+      rtoNow: 5,
+      rtoBefore: 10,
+    });
+  });
+  it("has no change or RTO without data", () => {
+    const t = kpiWeekTrend([{ ...row(1, 3, 0), rtoOutcomes: 0 }]);
+    expect(t.deliveredChangePercent).toBeNull();
+    expect(t.rtoBefore).toBeNull();
+    expect(t.rtoNow).toBeNull();
   });
 });

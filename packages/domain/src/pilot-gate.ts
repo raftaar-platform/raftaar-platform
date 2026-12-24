@@ -66,3 +66,38 @@ export function pilotGate(days: readonly PilotDayInput[]): PilotGateResult {
       failedDays === 0,
   };
 }
+
+export interface KpiWeekTrend {
+  /** Delivered in the last 7 days and the 7 before. */
+  readonly deliveredNow: number;
+  readonly deliveredBefore: number;
+  /** Change in delivered, percent of the week before; null when that week had none. */
+  readonly deliveredChangePercent: number | null;
+  /** RTO percent over each week; null with no delivery outcomes. */
+  readonly rtoNow: number | null;
+  readonly rtoBefore: number | null;
+}
+
+/** Last 7 days against the 7 before (T-203). `days` = daily rows, oldest first. */
+export function kpiWeekTrend(
+  days: readonly (PilotDayInput & { readonly delivered: number })[],
+): KpiWeekTrend {
+  const now = days.slice(-7);
+  const before = days.slice(-14, -7);
+  const sum = (xs: readonly { delivered: number }[]) => xs.reduce((a, x) => a + x.delivered, 0);
+  const rto = (xs: readonly PilotDayInput[]) => {
+    const out = xs.reduce((a, x) => a + x.rtoOutcomes, 0);
+    return out > 0
+      ? Math.round((xs.reduce((a, x) => a + x.rtoReturned, 0) / out) * 1000) / 10
+      : null;
+  };
+  const dn = sum(now);
+  const db = sum(before);
+  return {
+    deliveredNow: dn,
+    deliveredBefore: db,
+    deliveredChangePercent: db > 0 ? Math.round(((dn - db) / db) * 1000) / 10 : null,
+    rtoNow: rto(now),
+    rtoBefore: rto(before),
+  };
+}
