@@ -167,6 +167,12 @@ textarea.rx-input {
   padding: 6px 12px;
   font-size: 14px;
 }
+/* T-042: compact buttons stay a full thumb-size target on touch screens. */
+@media (pointer: coarse) {
+  .rx-btn--sm {
+    min-height: 44px;
+  }
+}
 .rx-admin__cancel {
   display: flex;
   flex-wrap: wrap;
