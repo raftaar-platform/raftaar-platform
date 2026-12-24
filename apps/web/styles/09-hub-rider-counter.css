@@ -601,3 +601,97 @@ body:has(> .rx-footer) > .rx-footer {
 .rx-star:focus-visible {
   border-color: var(--rx-action);
 }
+
+/* "Load the bus" guided flow (T-547): field screen, 48 px targets. */
+.rx-loadbus__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 0 20px;
+}
+.rx-loadbus {
+  display: grid;
+  gap: 16px;
+}
+.rx-loadbus .rx-btn,
+.rx-loadbus .rx-input,
+.rx-loadbus .rx-select {
+  min-height: 48px;
+}
+.rx-loadbus__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.rx-loadbus__step {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 2px solid var(--rx-line);
+  border-radius: 12px;
+  background: var(--rx-surface);
+  color: var(--rx-ink-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.rx-loadbus__step.is-done {
+  border-color: var(--rx-success, #1a7f4b);
+  color: var(--rx-ink);
+}
+.rx-loadbus__step.is-current {
+  border-color: var(--rx-indigo);
+  background: var(--rx-indigo);
+  color: #fff;
+}
+.rx-loadbus__num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.08);
+  font-size: 14px;
+}
+.rx-loadbus__step.is-current .rx-loadbus__num {
+  background: rgb(255 255 255 / 0.2);
+}
+.rx-loadbus__panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.rx-loadbus__panel h2 {
+  margin: 0;
+}
+.rx-loadbus__panel > .rx-muted {
+  margin: 0;
+  font-size: 14px;
+}
+.rx-loadbus__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.rx-loadbus__form {
+  display: grid;
+  gap: 12px;
+}
+.rx-loadbus__route {
+  margin: 0;
+}
+.rx-loadbus__more {
+  margin-top: 24px;
+}
