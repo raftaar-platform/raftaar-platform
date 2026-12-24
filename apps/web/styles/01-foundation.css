@@ -476,3 +476,55 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* T-042: loading skeleton and offline notice */
+.rx-loading__text {
+  color: var(--rx-text-muted);
+  margin: 0 0 16px;
+}
+.rx-skel {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--rx-border) 25%, var(--rx-bg) 50%, var(--rx-border) 75%);
+  background-size: 200% 100%;
+  animation: rx-skel 1.2s ease-in-out infinite;
+  margin-bottom: 12px;
+}
+.rx-skel--title {
+  height: 36px;
+  width: 60%;
+}
+.rx-skel--line {
+  height: 16px;
+  width: 85%;
+}
+.rx-skel--card {
+  height: 112px;
+  width: 100%;
+}
+@keyframes rx-skel {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx-skel {
+    animation: none;
+  }
+}
+.rx-offline {
+  position: sticky;
+  top: 0;
+  z-index: var(--rx-layer-toast, 50);
+  padding: 10px 16px;
+  background: var(--rx-tone-warning-bg, #fff4d6);
+  color: var(--rx-tone-warning-fg, #7a4b00);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rx-offline > span {
+  display: block;
+}
