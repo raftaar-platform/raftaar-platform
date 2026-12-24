@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { DataTable } from "../../components/ui/DataTable";
+import { Foundations } from "../../components/ui/Foundations";
 import { Dialog } from "../../components/ui/Dialog";
 import { Banner, Toast } from "../../components/ui/Feedback";
 import { Field, Input, Select } from "../../components/ui/Field";
@@ -23,18 +24,18 @@ interface Row {
 // Obviously fake sample rows (CLAUDE.md: no real customer data).
 const ROWS: readonly Row[] = [
   {
-    awb: "REPK0000000018",
+    awb: "REPK4829135708",
     city: { en: "Rawalpindi", ur: "راولپنڈی" },
     state: "OUT_FOR_DELIVERY",
     cod: "Rs 2,450",
   },
   {
-    awb: "REPK0000000026",
+    awb: "REPK7310264953",
     city: { en: "Multan", ur: "ملتان" },
     state: "DELIVERED",
     cod: "Rs 1,200",
   },
-  { awb: "REPK0000000034", city: { en: "Peshawar", ur: "پشاور" }, state: "CONFIRMED", cod: "—" },
+  { awb: "REPK5068831427", city: { en: "Peshawar", ur: "پشاور" }, state: "CONFIRMED", cod: "—" },
 ];
 
 const T = {
@@ -133,6 +134,8 @@ export default async function DesignPage({ searchParams }: DesignPageProps) {
             <Link href={lang === "ur" ? "/design" : "/design?lang=ur"}>{t.switchTo}</Link>
           </p>
         </div>
+
+        <Foundations lang={lang} />
 
         <Card title={t.buttons}>
           <div className="rx-pills">

@@ -23,7 +23,66 @@ export const color = {
   successBg: "#E8F7EF",
   warningBg: "#FFF4EA",
   dangerBg: "#FDECEC",
+  // v2 (T-510): strong action red that passes AA for small text, info and warning text
+  redStrong: "#C80600",
+  info: "#1F4FB8",
+  infoBg: "#EAF0FD",
+  warning: "#8A4300",
+  neutralBg: "#EFECF6",
 } as const;
+
+/**
+ * Parcel and task status tones (T-510). Every screen shows a status with the same colour pair
+ * and always with a word (never colour alone). Each pair is tested for WCAG AA.
+ */
+export const tone = {
+  neutral: { fg: color.inkMuted, bg: color.neutralBg },
+  info: { fg: color.info, bg: color.infoBg },
+  progress: { fg: color.indigo, bg: color.surfaceMuted },
+  success: { fg: color.success, bg: color.successBg },
+  warning: { fg: color.warning, bg: color.warningBg },
+  danger: { fg: color.redDark, bg: color.dangerBg },
+} as const;
+
+/** Motion: quick and calm; everything stops under prefers-reduced-motion. */
+export const motion = {
+  fast: "120ms",
+  standard: "200ms",
+  slow: "320ms",
+  easeStandard: "cubic-bezier(0.2, 0, 0, 1)",
+  easeExit: "cubic-bezier(0.4, 0, 1, 1)",
+} as const;
+
+/** Elevation: 0 flat, 1 resting card, 2 raised (sticky bars, menus), 3 dialogs. */
+export const elevation = {
+  0: "none",
+  1: "0 1px 2px rgba(27, 16, 53, 0.06), 0 4px 12px rgba(46, 9, 112, 0.06)",
+  2: "0 8px 24px rgba(46, 9, 112, 0.12)",
+  3: "0 24px 56px rgba(15, 3, 41, 0.28)",
+} as const;
+
+/** Type scale in px [size, line height]. Urdu (Nastaliq) uses the urdu scale: bigger and taller. */
+export const type = {
+  display: [40, 1.1],
+  title: [28, 1.2],
+  heading: [20, 1.3],
+  body: [16, 1.5],
+  small: [14, 1.45],
+  caption: [12, 1.4],
+} as const;
+export const typeUrdu = {
+  display: [36, 1.7],
+  title: [26, 1.8],
+  heading: [20, 1.9],
+  body: [18, 2],
+  small: [16, 2],
+  caption: [14, 2],
+} as const;
+
+/** Minimum tap targets (docs/ux/accessibility-checklist.md). */
+export const touch = { public: "44px", field: "48px" } as const;
+
+export const layer = { header: 50, menu: 60, dialog: 100, toast: 110 } as const;
 
 export const font = {
   heading: "'Space Grotesk', Inter, system-ui, sans-serif",
@@ -55,6 +114,10 @@ export const textPairs: readonly (readonly [string, string, string])[] = [
   ["success on success bg", color.success, color.successBg],
   ["red-dark on danger bg", color.redDark, color.dangerBg],
   ["indigo on surface", color.indigo, color.surface],
+  ["white on strong red", color.surface, color.redStrong],
+  ["info on info bg", color.info, color.infoBg],
+  ["warning on warning bg", color.warning, color.warningBg],
+  ...Object.entries(tone).map(([k, v]) => [`${k} tone`, v.fg, v.bg] as const),
 ];
 
 function channel(c: number): number {

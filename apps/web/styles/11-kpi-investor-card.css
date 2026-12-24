@@ -141,3 +141,52 @@
   font-size: 14px;
   color: #5b5275;
 }
+
+/* Design gallery foundations (T-510) */
+.rx-found {
+  display: grid;
+  gap: 20px;
+}
+.rx-found__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rx-found__swatch {
+  display: grid;
+  gap: 4px;
+  width: 112px;
+  font-size: 13px;
+}
+.rx-found__swatch span {
+  height: 56px;
+  border-radius: var(--rx-radius-md);
+  border: 1px solid var(--rx-border);
+}
+.rx-found__tone {
+  padding: 6px 12px;
+  border-radius: var(--rx-radius-pill);
+  font-weight: 600;
+  font-size: 14px;
+}
+.rx-found__type {
+  display: grid;
+  gap: 8px;
+}
+.rx-found__elev {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 72px;
+  border-radius: var(--rx-radius-md);
+  background: var(--rx-bg-card);
+  font-size: 13px;
+}
+.rx-found__motion {
+  transition: transform var(--rx-motion-standard) var(--rx-ease-standard);
+  box-shadow: var(--rx-elev-1);
+}
+.rx-found__motion:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--rx-elev-2);
+}
