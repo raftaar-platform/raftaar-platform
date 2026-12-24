@@ -366,6 +366,11 @@ a.rx-dash__navitem:hover:not(.is-active) {
 .rx-trk__promise strong {
   color: var(--rx-text);
 }
+/* T-545: expected day before pickup is an estimate; say so plainly. */
+.rx-trk__estimate {
+  display: block;
+  margin-top: 4px;
+}
 .rx-trk__late {
   display: block;
   margin-top: 6px;
