@@ -1,5 +1,6 @@
 "use client";
 
+import { AddressHint } from "../ui/AddressHint";
 import { useActionState, useEffect, useState } from "react";
 import { bookParcel, type BookState, previewPrice } from "../../app/seller/book/actions";
 import { type QuoteView, rupeesToMinor } from "../../lib/booking/booking";
@@ -22,6 +23,7 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
   const t = BOOKING_TEXT[lang];
   const [state, action, pending] = useActionState<BookState, FormData>(bookParcel, { error: null });
   const [f, setF] = useState({ city: "", weight: "", cod: "", declared: "" });
+  const [addr, setAddr] = useState("");
   const [quote, setQuote] = useState<QuoteView | null>(null);
   const limit = rs(codLimitMinor);
   const codMinor = rupeesToMinor(f.cod);
@@ -103,10 +105,12 @@ export function BookingForm({ lang, cities, pickupCity, codLimitMinor, bookingKe
             minLength={5}
             maxLength={500}
             aria-describedby="address-hint"
+            onChange={(e) => setAddr(e.target.value)}
           />
           <span id="address-hint" className="rx-field__hint">
             {t.addressHint}
           </span>
+          <AddressHint value={addr} lang={lang} />
         </label>
         <label className="rx-field" htmlFor="city">
           <span className="rx-field__label">{t.city}</span>
