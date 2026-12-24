@@ -1,7 +1,9 @@
 /**
  * Shopify app connection (T-303 Shopify, ADR 0041). Pure helpers, Web Crypto only (works in the
  * Cloudflare Worker and in tests). Shopify's authorization code grant:
- *   1. seller enters their shop → we redirect to https://<shop>/admin/oauth/authorize
+ *   1. the merchant clicks install in Shopify (signed link with shop, timestamp, hmac; T-544) or,
+ *      as a fallback for direct connections, types their shop → we redirect to
+ *      https://<shop>/admin/oauth/authorize
  *   2. Shopify sends them back with code, shop, state, hmac → we check hmac and state
  *   3. we exchange the code for an access token (server to server) and keep it for that seller.
  */
@@ -84,4 +86,39 @@ export function newState(): string {
   const b = new Uint8Array(24);
   crypto.getRandomValues(b);
   return hex(b);
+}
+
+/**
+ * T-544: the install link from Shopify (admin or App Store) carries shop, timestamp and hmac.
+ * Accept it only when the signature is right and the timestamp is within a day.
+ */
+export async function installRequestOk(
+  params: URLSearchParams,
+  secret: string,
+  nowSec: number,
+): Promise<boolean> {
+  const ts = Number(params.get("timestamp") ?? "");
+  if (!Number.isInteger(ts) || Math.abs(nowSec - ts) > 86_400) return false;
+  if (!shopDomain(params.get("shop") ?? "")) return false;
+  return queryHmacOk(params, secret);
+}
+
+/**
+ * T-544: a merchant who installs from Shopify before signing in to Raftaar. We keep the shop in a
+ * short-lived signed cookie ("shop.expiry.signature") and offer to finish the connection after
+ * they sign in or sign up.
+ */
+export async function signPending(shop: string, expSec: number, secret: string): Promise<string> {
+  return `${shop}.${expSec}.${hex(await hmac(secret, `pending|${shop}|${expSec}`))}`;
+}
+
+export async function readPending(
+  value: string,
+  secret: string,
+  nowSec: number,
+): Promise<string | null> {
+  const m = /^([a-z0-9][a-z0-9-]{0,60}\.myshopify\.com)\.(\d{10})\.([0-9a-f]{64})$/.exec(value);
+  if (!m || Number(m[2]) < nowSec) return null;
+  const shop = m[1] ?? "";
+  return same(hex(await hmac(secret, `pending|${shop}|${m[2]}`)), m[3] ?? "") ? shop : null;
 }

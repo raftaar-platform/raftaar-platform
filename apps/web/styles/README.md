@@ -18,6 +18,7 @@ new numbered file at the end rather than inserting in the middle.
 | 09-hub-rider-counter               | Hub desk, rider run, buyer link, edit booking, staff, counter, jobs, rider wallet |
 | 10-home-public-pages               | Home story, public info pages, rider road and counter, Urdu readability           |
 | 11-kpi-investor-card               | KPI dashboard, investor founder card                                              |
+| 12-rewards                         | Rewards badges, streak and challenges (T-075)                                     |
 
 Colours, spacing and type come from `packages/tokens` (`--rx-*` variables); use them instead
 of new hex values. Accessibility rules: `docs/ux/accessibility-checklist.md`.

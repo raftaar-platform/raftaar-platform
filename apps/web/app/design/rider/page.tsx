@@ -50,7 +50,7 @@ export default async function RiderSample({
         dir={lang === "ur" ? "rtl" : "ltr"}
       >
         <h1 className="rx-h2">{RIDER_TEXT[lang].title}</h1>
-        <RiderRun lang={lang} run={RUN} />
+        <RiderRun lang={lang} run={RUN} riderName="Ahmed" />
       </main>
       <SiteFooter />
     </>

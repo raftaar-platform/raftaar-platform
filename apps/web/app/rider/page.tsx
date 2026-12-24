@@ -40,6 +40,12 @@ export default async function RiderPage({
   ]);
   // T-535: the rider's own score from buyers' ratings (shown from 10 ratings).
   const { data: rating } = await supabase.rpc("my_rider_rating");
+  // T-542: the rider's name goes into the WhatsApp "on the way" message.
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("full_name")
+    .eq("id", user.id)
+    .maybeSingle();
   const rt = rating as { count?: number; average?: number | null } | null;
   const other = lang === "ur" ? "en" : "ur";
   return (
@@ -80,12 +86,15 @@ export default async function RiderPage({
           <Link className="rx-btn rx-btn--secondary" href={`/rider/local?lang=${lang}`}>
             {lang === "ur" ? "دکانوں کی فوری ڈیلیوری" : "Shop deliveries now"}
           </Link>{" "}
+          <Link className="rx-btn rx-btn--secondary" href={`/rider/rewards?lang=${lang}`}>
+            {lang === "ur" ? "انعامات اور پوائنٹس" : "Rewards and points"}
+          </Link>{" "}
           <Link className="rx-btn rx-btn--secondary" href={`/rider/refer?lang=${lang}`}>
             {lang === "ur" ? "رائیڈر کو دعوت، Rs 1,500 کمائیں" : "Invite a rider, earn Rs 1,500"}
           </Link>
         </p>
         <RiderPickups lang={lang} pickups={parsePickups(pickupData)} />
-        <RiderRun lang={lang} run={parseRun(data)} />
+        <RiderRun lang={lang} run={parseRun(data)} riderName={me?.full_name ?? undefined} />
       </main>
       <SiteFooter />
     </>

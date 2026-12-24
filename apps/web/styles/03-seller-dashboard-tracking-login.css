@@ -306,6 +306,53 @@ a.rx-dash__navitem:hover:not(.is-active) {
   flex-wrap: wrap;
   gap: 12px;
 }
+/* T-548: buyer reports a problem from /track */
+.rx-problem {
+  display: grid;
+  gap: 12px;
+}
+.rx-problem__form {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.rx-problem__reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.rx-problem__reasons legend {
+  margin-bottom: 8px;
+}
+.rx-problem__reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--rx-line);
+  border-radius: 12px;
+  background: var(--rx-surface);
+  cursor: pointer;
+}
+.rx-problem__reason:has(input:checked) {
+  border-color: var(--rx-indigo);
+  box-shadow: 0 0 0 1px var(--rx-indigo);
+}
+.rx-problem__reason input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+}
+.rx-problem__item {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.rx-problem__note {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
 .rx-trk__privacy {
   margin: 0;
   font-size: var(--rx-type-small);
@@ -365,6 +412,11 @@ a.rx-dash__navitem:hover:not(.is-active) {
 }
 .rx-trk__promise strong {
   color: var(--rx-text);
+}
+/* T-545: expected day before pickup is an estimate; say so plainly. */
+.rx-trk__estimate {
+  display: block;
+  margin-top: 4px;
 }
 .rx-trk__late {
   display: block;

@@ -239,6 +239,9 @@ export default async function AdminHome({
           <Link href="/admin/ratings" className="rx-btn rx-btn--secondary">
             Ratings
           </Link>
+          <Link href="/admin/rewards" className="rx-btn rx-btn--secondary">
+            Rewards
+          </Link>
           <Link href="/admin/health" className="rx-btn rx-btn--secondary">
             System health
           </Link>
@@ -260,6 +263,9 @@ export default async function AdminHome({
           <Link href="/admin/incidents" className="rx-btn rx-btn--secondary">
             Incidents
           </Link>
+          <Link href="/admin/hub-photos" className="rx-btn rx-btn--secondary">
+            Hub photos
+          </Link>
           <Link href="/admin/audit" className="rx-btn rx-btn--secondary">
             Audit log
           </Link>
@@ -268,6 +274,9 @@ export default async function AdminHome({
           </Link>
           <Link href="/admin/riders" className="rx-btn rx-btn--secondary">
             Rider applications
+          </Link>
+          <Link href="/admin/community-carriers" className="rx-btn rx-btn--secondary">
+            Community carriers
           </Link>
           <Link href="/admin/jobs" className="rx-btn rx-btn--secondary">
             Background jobs

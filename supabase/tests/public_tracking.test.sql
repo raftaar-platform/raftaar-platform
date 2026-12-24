@@ -23,6 +23,7 @@ begin
   assert r ->> 'state' = 'IN_HUB', 'current state shown';
   assert jsonb_array_length(r -> 'events') >= 4, 'timeline lists every step (booked, confirmed, picked, in hub)';
   assert r ->> 'destination_city' is not null, 'destination city shown';
+  assert r ->> 'service' in ('intra_city', 'inter_city', 'partner', 'on_demand'), 'T-545: service shown for the expected day';
 
   txt := r::text;
   assert txt not like '%Ahmed Secret%' and txt not like '%+923001234567%' and txt not like '%secret@example%'

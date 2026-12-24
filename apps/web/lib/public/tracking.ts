@@ -1,4 +1,4 @@
-import type { ParcelState } from "@raftaar/domain";
+import type { ParcelState, Service } from "@raftaar/domain";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, supabaseKey } from "../supabase/config";
 
@@ -10,6 +10,8 @@ export type TrackResult =
       readonly origin_city: string | null;
       readonly destination_city: string | null;
       readonly delivered_at: string | null;
+      /** T-545: service type, for the expected-day estimate before pickup. */
+      readonly service?: Service | null;
       /** T-520: promised delivery date (YYYY-MM-DD) once picked up, and whether the fee was credited for lateness. */
       readonly promised_on?: string | null;
       readonly late_credited?: boolean;

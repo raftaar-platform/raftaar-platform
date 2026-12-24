@@ -9,6 +9,9 @@ import { STATUS } from "../../lib/shared/status";
 import { trackParcel, type TrackResult } from "../../lib/public/tracking";
 import { nextStep, offRoute, stageOf, STAGES } from "../../lib/public/track-journey";
 import { SITE_URL } from "../../lib/public/site-map";
+import { expectedDelivery, pkClock } from "@raftaar/domain";
+import { reportProblem } from "./actions";
+import { isProblemError, PROBLEM_REASONS, PROBLEM_TEXT } from "../../lib/public/problem-report";
 
 export const metadata: Metadata = pageMeta("/track", "Track your parcel");
 
@@ -27,6 +30,8 @@ const T = {
     privacy: "For privacy, this page never shows names, phone numbers, addresses or amounts.",
     progress: "Delivery progress",
     promised: "Promised by",
+    expected: "Expected by",
+    estimateNote: "Our estimate. The promised date is set when the rider picks it up.",
     lateCredited: "Late: the delivery fee has been refunded to the seller.",
     share: "Share on WhatsApp",
     shareText: "Track my Raftaar parcel:",
@@ -47,6 +52,8 @@ const T = {
     privacy: "رازداری کے لیے یہ صفحہ کبھی نام، فون نمبر، پتہ یا رقم نہیں دکھاتا۔",
     progress: "ڈیلیوری کی پیش رفت",
     promised: "وعدے کی تاریخ",
+    expected: "متوقع تاریخ",
+    estimateNote: "یہ ہمارا اندازہ ہے۔ وعدے کی تاریخ رائیڈر کے پارسل اٹھانے پر طے ہوتی ہے۔",
     lateCredited: "تاخیر ہوئی: ڈیلیوری فیس سیلر کو واپس کر دی گئی ہے۔",
     share: "واٹس ایپ پر بھیجیں",
     shareText: "میرا رفتار پارسل ٹریک کریں:",
@@ -59,7 +66,18 @@ interface TrackPageProps {
   readonly searchParams: Promise<{
     readonly awb?: string | string[];
     readonly lang?: string | string[];
+    readonly problem?: string | string[];
+    readonly ref?: string | string[];
   }>;
+}
+
+function day(iso: string, lang: "en" | "ur"): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "ur" ? "ur-PK" : "en-PK", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 }
 
 function when(iso: string, lang: "en" | "ur"): string {
@@ -77,9 +95,23 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
   const raw = Array.isArray(params.awb) ? (params.awb[0] ?? "") : (params.awb ?? "");
   const lang = params.lang === "ur" ? "ur" : "en";
   const t = T[lang];
+  const pt = PROBLEM_TEXT[lang];
+  const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? (v[0] ?? "") : (v ?? ""));
+  const problem = pick(params.problem);
+  const problemRef = /^RXP-\d{6,}$/.test(pick(params.ref)) ? pick(params.ref) : "";
+  const problemError = isProblemError(problem) ? problem : null;
   const asked = raw.length > 0;
   const check = checkAwb(raw);
   const result: TrackResult | null = check.ok ? await trackParcel(check.awb) : null;
+  const expected =
+    result && result.found
+      ? expectedDelivery({
+          state: result.state,
+          service: result.service ?? null,
+          promisedOn: result.promised_on ?? null,
+          ...pkClock(new Date()),
+        })
+      : null;
 
   return (
     <>
@@ -130,18 +162,18 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
                   {lang === "ur" ? STATUS[result.state].ur : STATUS[result.state].en}
                 </p>
                 <p className="rx-trk__next">{nextStep(result.state, lang)}</p>
-                {result.promised_on ? (
+                {expected ? (
                   <p className="rx-trk__promise">
-                    {t.promised}{" "}
-                    <strong>
-                      {new Date(`${result.promised_on}T12:00:00Z`).toLocaleDateString(
-                        lang === "ur" ? "ur-PK" : "en-PK",
-                        { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" },
-                      )}
-                    </strong>
-                    {result.late_credited ? (
-                      <span className="rx-trk__late">{t.lateCredited}</span>
+                    {expected.kind === "promise" ? t.promised : t.expected}{" "}
+                    <strong>{day(expected.day, lang)}</strong>
+                    {expected.kind === "estimate" && !result.promised_on ? (
+                      <span className="rx-trk__estimate">{t.estimateNote}</span>
                     ) : null}
+                  </p>
+                ) : null}
+                {result.late_credited ? (
+                  <p className="rx-trk__promise">
+                    <span className="rx-trk__late">{t.lateCredited}</span>
                   </p>
                 ) : null}
                 <div className="rx-trk__route">
@@ -228,6 +260,54 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
                 <Link className="rx-btn rx-btn--ghost" href="/contact">
                   {t.help}
                 </Link>
+              </div>
+              <div id="problem" className="rx-problem">
+                {(problem === "sent" || problem === "already") && problemRef ? (
+                  <Banner tone="success">
+                    {problem === "sent" ? pt.sent(problemRef) : pt.already(problemRef)}
+                  </Banner>
+                ) : null}
+                {problemError ? <Banner tone="danger">{pt.errors[problemError]}</Banner> : null}
+                {problem === "sent" || problem === "already" ? null : (
+                  <details open={problemError !== null}>
+                    <summary className="rx-btn rx-btn--secondary">{pt.open}</summary>
+                    <form action={reportProblem} className="rx-problem__form">
+                      <input type="hidden" name="awb" value={result.awb} />
+                      <input type="hidden" name="lang" value={lang} />
+                      <p className="rx-field__hint">{pt.lead}</p>
+                      <fieldset className="rx-problem__reasons">
+                        <legend className="rx-field__label">{pt.reason}</legend>
+                        {PROBLEM_REASONS.map((r) => (
+                          <label key={r} className="rx-problem__reason">
+                            <input type="radio" name="reason" value={r} required />
+                            <span>{pt.reasons[r]}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                      <label className="rx-field">
+                        <span className="rx-field__label">{pt.note}</span>
+                        <textarea name="note" className="rx-input" rows={3} maxLength={500} />
+                      </label>
+                      <label className="rx-field">
+                        <span className="rx-field__label">{pt.phone}</span>
+                        <input
+                          name="phone"
+                          className="rx-input rx-ltr"
+                          dir="ltr"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          placeholder="0300 1234567"
+                          required
+                        />
+                        <span className="rx-field__hint">{pt.phoneHint}</span>
+                      </label>
+                      <button type="submit" className="rx-btn rx-btn--primary">
+                        {pt.send}
+                      </button>
+                    </form>
+                  </details>
+                )}
               </div>
               <p className="rx-trk__privacy">{t.privacy}</p>
             </section>

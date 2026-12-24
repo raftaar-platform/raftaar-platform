@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LOAD_TEXT } from "../../lib/hub/load-bus";
 import { notFound, redirect } from "next/navigation";
 import { requireStaffDevice } from "../../lib/staff/staff-auth";
 import { HubDesk } from "../../components/hub/HubDesk";
@@ -93,6 +94,17 @@ export default async function HubPage({ searchParams }: { readonly searchParams:
         <p className="rx-hub__mode">
           <span className="rx-chip rx-chip--progress">{t.modes[mode]}</span>
         </p>
+        {mode !== "counter" ? (
+          <p className="rx-loadbus__cta">
+            <Link
+              className="rx-btn rx-btn--primary rx-btn--lg"
+              href={`/hub/load?lang=${lang}&node=${chosen.id}`}
+            >
+              {LOAD_TEXT[lang].title}
+            </Link>
+            <span className="rx-field__hint">{LOAD_TEXT[lang].intro}</span>
+          </p>
+        ) : null}
         <ul className="rx-hub__flows" aria-label={t.modes[mode]}>
           {flows.map((f) => (
             <li key={f.id} className={`rx-hub__flow${f.ready ? "" : " is-soon"}`}>

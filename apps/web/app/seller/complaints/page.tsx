@@ -21,6 +21,7 @@ import { supabaseServer } from "../../../lib/supabase/server";
 import { addComplaintNote, appealComplaint, openComplaint } from "./actions";
 import { PhotoPick } from "../../../components/ui/PhotoPick";
 import { rs } from "../../../lib/shared/format";
+import { parseProblemReports, PROBLEM_TEXT } from "../../../lib/public/problem-report";
 
 export const metadata: Metadata = { title: "Complaints", robots: { index: false } };
 
@@ -47,6 +48,23 @@ export default async function ComplaintsPage({
     .order("created_at", { ascending: false })
     .limit(50);
   const list = parseComplaints(data, user.id);
+  const { data: reportData } = await supabase.rpc("my_parcel_problems");
+  const reports = parseProblemReports(reportData);
+  const pt = PROBLEM_TEXT[lang];
+  const RT = {
+    en: {
+      h: "Buyer reports",
+      lead: "Buyers can report a problem from the tracking page. These do not hold your payout. Our team follows up; please help them.",
+      open: "Open",
+      closed: "Closed",
+    },
+    ur: {
+      h: "خریداروں کی رپورٹس",
+      lead: "خریدار ٹریکنگ صفحے سے مسئلہ رپورٹ کر سکتے ہیں۔ اس سے آپ کی ادائیگی نہیں رکتی۔ ہماری ٹیم رابطہ کرتی ہے، ان کی مدد کریں۔",
+      open: "کھلی",
+      closed: "بند",
+    },
+  }[lang];
   const err = one(sp.error);
   const ok = one(sp.ok);
   const prefill = one(sp.awb) ?? "";
@@ -116,6 +134,35 @@ export default async function ComplaintsPage({
                 </button>
               </form>
             </section>
+
+            {reports.length > 0 ? (
+              <section aria-labelledby="buyer-reports-h">
+                <h2 id="buyer-reports-h" className="rx-h3">
+                  {RT.h}
+                </h2>
+                <p className="rx-field__hint">{RT.lead}</p>
+                {reports.map((r) => (
+                  <article key={r.id} className="rx-card rx-problem__item">
+                    <p style={{ margin: 0 }}>
+                      <strong className="rx-ltr">{r.ref}</strong> ·{" "}
+                      <span className="rx-ltr">{r.awb}</span> ·{" "}
+                      <span className={`rx-chip${r.status === "OPEN" ? " rx-chip--danger" : ""}`}>
+                        {r.status === "OPEN" ? RT.open : RT.closed}
+                      </span>
+                    </p>
+                    <p style={{ margin: "6px 0" }}>
+                      {pt.reasons[r.reason]} · {when(r.created_at)}
+                    </p>
+                    {r.note ? (
+                      <p className="rx-problem__note" dir="auto">
+                        {r.note}
+                      </p>
+                    ) : null}
+                    {r.closing_note ? <p className="rx-field__hint">{r.closing_note}</p> : null}
+                  </article>
+                ))}
+              </section>
+            ) : null}
 
             <h2 className="rx-h3">{t.list}</h2>
             {list.length === 0 ? <p className="rx-field__hint">{t.none}</p> : null}

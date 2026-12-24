@@ -9,6 +9,7 @@ interface Text {
   readonly receiver: string;
   readonly name: string;
   readonly phone: string;
+  readonly savedBuyer: string;
   readonly email: string;
   readonly address: string;
   readonly city: string;
@@ -50,6 +51,8 @@ export const COUNTER_BOOKING_TEXT: Record<"en" | "ur", Text> = {
     receiver: "Receiver",
     name: "Receiver name",
     phone: "Receiver mobile",
+    savedBuyer:
+      "Filled from the last parcel to this number at this counter. Check with the customer.",
     email: "Receiver email (optional, for updates)",
     address: "Delivery address",
     city: "City",
@@ -102,6 +105,7 @@ export const COUNTER_BOOKING_TEXT: Record<"en" | "ur", Text> = {
     receiver: "وصول کرنے والا",
     name: "وصول کرنے والے کا نام",
     phone: "وصول کرنے والے کا موبائل",
+    savedBuyer: "اس کاؤنٹر سے اس نمبر پر پچھلے پارسل سے بھرا گیا۔ گاہک سے تصدیق کر لیں۔",
     email: "وصول کرنے والے کا ای میل (اختیاری، اطلاعات کے لیے)",
     address: "ڈیلیوری کا پتہ",
     city: "شہر",

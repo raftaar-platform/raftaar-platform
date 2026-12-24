@@ -3,6 +3,7 @@ import { openHubPage } from "../../../lib/hub/hub-page";
 import Link from "next/link";
 import { GRACE_HOURS } from "@raftaar/domain";
 import { IncidentDesk } from "../../../components/hub/IncidentDesk";
+import { hubPhotosFor } from "../../../lib/hub/hub-photos";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import {
   type Incident,
@@ -55,6 +56,11 @@ export default async function IncidentsPage({
     resolvedAt: r.resolved_at,
     note: r.resolution_note,
   }));
+  const photos = await hubPhotosFor(
+    supabase,
+    "incident",
+    list.map((i) => i.id),
+  );
   const other = lang === "ur" ? "en" : "ur";
 
   return (
@@ -83,6 +89,8 @@ export default async function IncidentsPage({
         </p>
         <IncidentDesk
           lang={lang}
+          node={chosen.id}
+          photos={photos}
           open={list.filter((i) => !i.resolvedAt)}
           closed={list.filter((i) => i.resolvedAt).slice(0, 20)}
           operators={parseOperatorRows(counts)}
