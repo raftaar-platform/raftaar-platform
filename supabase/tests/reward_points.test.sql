@@ -5,7 +5,7 @@ do $$
 declare
   u_r uuid := gen_random_uuid(); u_s uuid := gen_random_uuid(); u_fi uuid := gen_random_uuid();
   u_ad uuid := gen_random_uuid(); u_o uuid := gen_random_uuid();
-  sid uuid; sid2 uuid; isb uuid; city uuid; p uuid; q uuid; awb text; j jsonb; ok boolean;
+  sid uuid; sid2 uuid; isb uuid; city uuid; p uuid; q uuid; v_awb text; j jsonb; ok boolean;
 begin
   update public.withholding_rules set effective_from = date '2000-01-01', effective_to = date '2000-01-02';
   execute 'set constraints all immediate';
@@ -30,7 +30,7 @@ begin
   insert into public.parcels (country_code, seller_id, booked_via, service, origin_node_id, destination_node_id,
       receiver_name, receiver_phone, receiver_address, receiver_city_id, weight_grams, cod_amount_minor, delivery_fee_minor)
   values ('PK', sid, 'seller_portal', 'intra_city', isb, isb, 'Ali', '+923001234569', 'House 5, Street 6, G-10', city, 400, 0, 15000)
-  returning id, awb into p, awb;
+  returning id, awb into p, v_awb;
   update public.parcels set state = 'CONFIRMED' where id = p;
   update public.parcels set state = 'PICKED' where id = p;
   update public.parcels set state = 'IN_HUB', current_node_id = isb where id = p;
@@ -71,7 +71,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', u_s, 'role', 'authenticated')::text, true);
   j := public.my_reward_points(sid);
   assert (j ->> 'balance')::int = 10 and (j ->> 'lifetime')::int = 10 and j ->> 'level' = 'BRONZE', 'D: seller view';
-  assert j -> 'recent' -> 0 ->> 'awb' = awb, 'D: recent shows the parcel';
+  assert j -> 'recent' -> 0 ->> 'awb' = v_awb, 'D: recent shows the parcel';
   ok := false;
   begin perform public.my_reward_points(sid2); exception when insufficient_privilege then ok := true; end;
   assert ok, 'D: not another shop';
@@ -80,7 +80,7 @@ begin
   assert ok, 'D: seller is not a rider';
   assert (select count(*) from public.reward_points) = 1, 'D: RLS shows only own rows';
   ok := false;
-  begin perform public.reverse_parcel_rewards(awb, 'Returned by buyer'); exception when insufficient_privilege then ok := true; end;
+  begin perform public.reverse_parcel_rewards(v_awb, 'Returned by buyer'); exception when insufficient_privilege then ok := true; end;
   assert ok, 'D: seller cannot take back';
 
   -- E. rider sees own points
@@ -90,10 +90,10 @@ begin
   -- F. admin takes back once, with a note
   perform set_config('request.jwt.claims', json_build_object('sub', u_ad, 'role', 'authenticated')::text, true);
   ok := false;
-  begin perform public.reverse_parcel_rewards(awb, ''); exception when others then ok := sqlerrm = 'NOTE_REQUIRED'; end;
+  begin perform public.reverse_parcel_rewards(v_awb, ''); exception when others then ok := sqlerrm = 'NOTE_REQUIRED'; end;
   assert ok, 'F: note required';
-  assert public.reverse_parcel_rewards(awb, 'Returned by buyer, checked') = 2, 'F: two rows taken back';
-  assert public.reverse_parcel_rewards(awb, 'Returned by buyer, checked') = 0, 'F: only once';
+  assert public.reverse_parcel_rewards(v_awb, 'Returned by buyer, checked') = 2, 'F: two rows taken back';
+  assert public.reverse_parcel_rewards(v_awb, 'Returned by buyer, checked') = 0, 'F: only once';
   perform set_config('request.jwt.claims', json_build_object('sub', u_s, 'role', 'authenticated')::text, true);
   j := public.my_reward_points(sid);
   assert (j ->> 'balance')::int = 0 and (j ->> 'lifetime')::int = 0, 'F: seller back to 0';
