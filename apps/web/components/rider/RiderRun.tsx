@@ -1,5 +1,6 @@
 "use client";
 
+import { riderOnTheWayText, whatsAppLink } from "@raftaar/domain";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { attemptFailed, deliver, type RiderResult, sendOtp } from "../../app/rider/actions";
@@ -54,10 +55,12 @@ function ParcelCard({
   p,
   lang,
   stop,
+  riderName,
 }: {
   readonly p: RunParcel;
   readonly lang: "en" | "ur";
   readonly stop: number;
+  readonly riderName?: string | undefined;
 }) {
   const t = RIDER_TEXT[lang];
   const router = useRouter();
@@ -69,8 +72,8 @@ function ParcelCard({
   );
   const [sentTo, setSentTo] = useState("");
   const [otp, setOtp] = useState("");
-  const [reason, setReason] = useState<FailReason>("buyer_unreachable");
-  const [retryOn, setRetryOn] = useState<string>(() => retryDates(new Date())[0] ?? "");
+  // T-542: one tap on a reason saves it; "rescheduled" first shows the days to pick from.
+  const [reason, setReason] = useState<FailReason | null>(null);
   const [msg, setMsg] = useState<{ tone: "success" | "danger" | "info"; text: string } | null>(
     null,
   );
@@ -161,7 +164,7 @@ function ParcelCard({
       }
       show(r, t.delivered(p.codMinor ? `${t.collect} ${rs(p.codMinor)}` : t.noCash));
     });
-  const fail = () =>
+  const fail = (reason: FailReason, retryOn: string | null) =>
     start(async () => {
       let g: Gps | null = null;
       try {
@@ -178,7 +181,7 @@ function ParcelCard({
             {
               awb: p.awb,
               reason,
-              retry_on: reason === "buyer_rescheduled" ? retryOn : null,
+              retry_on: retryOn,
               lat: gp?.lat ?? null,
               lng: gp?.lng ?? null,
               accuracy_m: gp ? Math.round(gp.accuracy * 10) / 10 : null,
@@ -189,17 +192,17 @@ function ParcelCard({
         );
         setMsg({ tone: "info", text: OUTBOX_TEXT[lang].savedOffline });
         setMode("idle");
+        setReason(null);
       };
       if (!navigator.onLine) return saveOffline();
       try {
-        show(
-          await attemptFailed(p.awb, reason, gp, reason === "buyer_rescheduled" ? retryOn : null),
-          t.failedSaved,
-        );
+        show(await attemptFailed(p.awb, reason, gp, retryOn), t.failedSaved);
       } catch {
         await saveOffline();
       }
     });
+
+  const wa = whatsAppLink(p.phone, riderOnTheWayText(lang, p.awb, riderName));
 
   return (
     <article className="rx-card rx-run__card">
@@ -236,6 +239,16 @@ function ParcelCard({
         <a className="rx-btn rx-btn--secondary" href={`tel:${p.phone}`}>
           📞 {t.call}
         </a>
+        {wa ? (
+          <a
+            className="rx-btn rx-btn--secondary rx-run__wa"
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            💬 WhatsApp
+          </a>
+        ) : null}
         <a
           className="rx-btn rx-btn--secondary"
           href={mapsLink(p.address, p.city)}
@@ -264,7 +277,10 @@ function ParcelCard({
           <button
             type="button"
             className="rx-btn rx-btn--secondary"
-            onClick={() => setMode("fail")}
+            onClick={() => {
+              setReason(null);
+              setMode("fail");
+            }}
           >
             {t.cannot}
           </button>
@@ -378,56 +394,56 @@ function ParcelCard({
 
       {mode === "fail" ? (
         <div className="rx-run__flow">
-          <label className="rx-field">
-            <span className="rx-field__label">{t.reason}</span>
-            <select
-              className="rx-input rx-select"
-              value={reason}
-              onChange={(e) => setReason(e.target.value as FailReason)}
-            >
+          {reason !== "buyer_rescheduled" ? (
+            <fieldset className="rx-run__choices">
+              <legend className="rx-field__label">{t.reason}</legend>
               {FAIL_REASONS.map((r) => (
-                <option key={r} value={r}>
-                  {t.reasons[r]}
-                </option>
+                <button
+                  key={r}
+                  type="button"
+                  className="rx-btn rx-btn--secondary rx-run__choice"
+                  disabled={pending}
+                  aria-pressed={reason === r}
+                  onClick={() => {
+                    setReason(r);
+                    if (r !== "buyer_rescheduled") fail(r, null);
+                  }}
+                >
+                  {pending && reason === r ? t.working : t.reasons[r]}
+                </button>
               ))}
-            </select>
-          </label>
-          {reason === "buyer_rescheduled" ? (
-            <label className="rx-field">
-              <span className="rx-field__label">{t.retryOn}</span>
-              <select
-                className="rx-input rx-select"
-                value={retryOn}
-                onChange={(e) => setRetryOn(e.target.value)}
-              >
-                {retryDates(new Date()).map((d) => (
-                  <option key={d} value={d}>
-                    {new Date(`${d}T12:00:00Z`).toLocaleDateString(
-                      lang === "ur" ? "ur-PK" : "en-PK",
-                      {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "short",
-                      },
-                    )}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+            </fieldset>
+          ) : (
+            <fieldset className="rx-run__choices">
+              <legend className="rx-field__label">{t.retryOn}</legend>
+              {retryDates(new Date()).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className="rx-btn rx-btn--secondary rx-run__choice"
+                  disabled={pending}
+                  onClick={() => fail("buyer_rescheduled", d)}
+                >
+                  {new Date(`${d}T12:00:00Z`).toLocaleDateString(
+                    lang === "ur" ? "ur-PK" : "en-PK",
+                    {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "short",
+                    },
+                  )}
+                </button>
+              ))}
+            </fieldset>
+          )}
           <div className="rx-run__actions">
             <button
               type="button"
-              className="rx-btn rx-btn--primary"
-              onClick={fail}
-              disabled={pending}
-            >
-              {pending ? t.working : t.saveFail}
-            </button>
-            <button
-              type="button"
               className="rx-btn rx-btn--secondary"
-              onClick={() => setMode("idle")}
+              onClick={() => {
+                if (reason === "buyer_rescheduled") setReason(null);
+                else setMode("idle");
+              }}
             >
               {t.cancel}
             </button>
@@ -471,9 +487,11 @@ function RunSummary({
 export function RiderRun({
   lang,
   run,
+  riderName,
 }: {
   readonly lang: "en" | "ur";
   readonly run: readonly RunParcel[];
+  readonly riderName?: string | undefined;
 }) {
   const t = RIDER_TEXT[lang];
   return run.length === 0 ? (
@@ -483,7 +501,7 @@ export function RiderRun({
       <RunSummary lang={lang} run={run} />
       <p className="rx-lead">{t.lead(run.length)}</p>
       {run.map((p, i) => (
-        <ParcelCard key={p.awb} p={p} lang={lang} stop={i + 1} />
+        <ParcelCard key={p.awb} p={p} lang={lang} stop={i + 1} riderName={riderName} />
       ))}
     </div>
   );

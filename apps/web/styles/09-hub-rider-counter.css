@@ -601,3 +601,27 @@ body:has(> .rx-footer) > .rx-footer {
 .rx-star:focus-visible {
   border-color: var(--rx-action);
 }
+
+/* T-542: could-not-deliver reasons and reschedule days as big one-tap buttons (field screen, 48 px+) */
+.rx-run__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.rx-run__choices legend {
+  margin-bottom: 8px;
+}
+.rx-run__choice {
+  min-height: 56px;
+  white-space: normal;
+  text-align: center;
+  font-size: 1.05rem;
+}
+.rx-run__choice[aria-pressed="true"] {
+  border-color: var(--rx-indigo);
+}
+@media (max-width: 420px) {
+  .rx-run__choices {
+    grid-template-columns: 1fr;
+  }
+}
