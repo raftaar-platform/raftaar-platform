@@ -95,6 +95,11 @@ export default async function SellerFulfilment({
           rider. Book the parcel as usual and we attach it when packing.{" "}
           <Link href="/seller">Back to dashboard</Link>
         </p>
+        <p>
+          <Link href="/seller/listings" className="rx-btn rx-btn--secondary">
+            Sell on the marketplace · مارکیٹ پلیس پر بیچیں
+          </Link>
+        </p>
         {msg ? <Banner tone="info">{msg}</Banner> : null}
 
         <h2 className="rx-h3">This month&apos;s fulfilment charges</h2>
