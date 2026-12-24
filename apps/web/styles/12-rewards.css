@@ -1,0 +1,43 @@
+/* Rewards slice 2 (T-075): badges and challenges */
+.rx-badges {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.rx-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--rx-radius-pill);
+  background: var(--rx-surface-muted);
+  border: 1px solid var(--rx-line);
+  font-weight: 600;
+}
+.rx-challenges {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.rx-challenge {
+  padding: 16px;
+}
+.rx-challenge__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.rx-challenge .rx-progress {
+  margin: 10px 0 8px;
+}
+.rx-challenge .rx-progress > span {
+  animation: none;
+}
