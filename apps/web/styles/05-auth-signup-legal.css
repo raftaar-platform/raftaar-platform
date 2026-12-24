@@ -287,3 +287,7 @@
 [dir="rtl"] .rx-ltr {
   word-spacing: normal;
 }
+/* T-531: fields placed straight in a form (e.g. hub "call the buyer") were touching on phones. */
+.rx-kyc__form > .rx-input + * {
+  margin-top: 12px;
+}
