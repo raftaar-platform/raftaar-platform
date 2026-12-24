@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { color, contrast, textPairs } from "../src/index.js";
+import { color, contrast, elevation, motion, textPairs, touch } from "../src/index.js";
 
 const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
 const kebab = (k: string) => k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
@@ -10,6 +10,20 @@ describe("design tokens (T-035)", () => {
     for (const [name, hex] of Object.entries(color)) {
       expect(css.toLowerCase(), name).toContain(`--rx-${kebab(name)}: ${hex.toLowerCase()};`);
     }
+  });
+
+  it("motion, elevation and touch tokens match the CSS (T-510)", () => {
+    for (const [k, v] of Object.entries(motion)) {
+      const name = k.startsWith("ease")
+        ? `--rx-ease-${kebab(k.slice(4)).slice(1)}`
+        : `--rx-motion-${k}`;
+      expect(css, k).toContain(`${name}: ${v};`);
+    }
+    for (const [k, v] of Object.entries(elevation))
+      expect(css, `elev ${k}`).toContain(`--rx-elev-${k}: ${v};`);
+    expect(css).toContain(`--rx-touch: ${touch.public};`);
+    expect(css).toContain(`--rx-touch-field: ${touch.field};`);
+    expect(css).toContain("prefers-reduced-motion");
   });
 
   it("uses the logo's colours", () => {

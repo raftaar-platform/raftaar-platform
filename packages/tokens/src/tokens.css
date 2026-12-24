@@ -20,6 +20,11 @@
   --rx-success-bg: #e8f7ef;
   --rx-warning-bg: #fff4ea;
   --rx-danger-bg: #fdecec;
+  --rx-red-strong: #c80600;
+  --rx-info: #1f4fb8;
+  --rx-info-bg: #eaf0fd;
+  --rx-warning: #8a4300;
+  --rx-neutral-bg: #efecf6;
   --rx-font-heading: "Space Grotesk", Inter, system-ui, sans-serif;
   --rx-font-body: Inter, system-ui, sans-serif;
   --rx-font-urdu: "Noto Nastaliq Urdu", serif;
@@ -30,4 +35,65 @@
   --rx-radius-pill: 999px;
   --rx-shadow-card: 0 18px 36px rgba(46, 9, 112, 0.12);
   --rx-shadow-pop: 0 40px 80px rgba(10, 0, 40, 0.45);
+
+  /* v2 (T-510): semantic names. Use these in new styles; the raw colours above stay for old ones. */
+  --rx-text: var(--rx-ink);
+  --rx-text-muted: var(--rx-ink-muted);
+  --rx-text-on-brand: #ffffff;
+  --rx-bg: var(--rx-page);
+  --rx-bg-card: var(--rx-surface);
+  --rx-border: var(--rx-line);
+  --rx-action: var(--rx-red-strong);
+  --rx-action-hover: var(--rx-red-dark);
+  --rx-brand: var(--rx-indigo);
+  --rx-focus: #4a1a9e;
+
+  --rx-tone-neutral-fg: var(--rx-ink-muted);
+  --rx-tone-neutral-bg: var(--rx-neutral-bg);
+  --rx-tone-info-fg: var(--rx-info);
+  --rx-tone-info-bg: var(--rx-info-bg);
+  --rx-tone-progress-fg: var(--rx-indigo);
+  --rx-tone-progress-bg: var(--rx-surface-muted);
+  --rx-tone-success-fg: var(--rx-success);
+  --rx-tone-success-bg: var(--rx-success-bg);
+  --rx-tone-warning-fg: var(--rx-warning);
+  --rx-tone-warning-bg: var(--rx-warning-bg);
+  --rx-tone-danger-fg: var(--rx-red-dark);
+  --rx-tone-danger-bg: var(--rx-danger-bg);
+
+  --rx-motion-fast: 120ms;
+  --rx-motion-standard: 200ms;
+  --rx-motion-slow: 320ms;
+  --rx-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --rx-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --rx-elev-0: none;
+  --rx-elev-1: 0 1px 2px rgba(27, 16, 53, 0.06), 0 4px 12px rgba(46, 9, 112, 0.06);
+  --rx-elev-2: 0 8px 24px rgba(46, 9, 112, 0.12);
+  --rx-elev-3: 0 24px 56px rgba(15, 3, 41, 0.28);
+
+  --rx-type-display: 40px;
+  --rx-type-title: 28px;
+  --rx-type-heading: 20px;
+  --rx-type-body: 16px;
+  --rx-type-small: 14px;
+  --rx-type-caption: 12px;
+  --rx-type-urdu-body: 18px;
+  --rx-leading-urdu: 2;
+
+  --rx-touch: 44px;
+  --rx-touch-field: 48px;
+
+  --rx-layer-header: 50;
+  --rx-layer-menu: 60;
+  --rx-layer-dialog: 100;
+  --rx-layer-toast: 110;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rx-motion-fast: 0ms;
+    --rx-motion-standard: 0ms;
+    --rx-motion-slow: 0ms;
+  }
 }
