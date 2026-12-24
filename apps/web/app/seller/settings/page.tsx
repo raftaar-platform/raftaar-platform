@@ -157,6 +157,18 @@ export default async function SettingsPage({
               </details>
             </section>
 
+            <section className="rx-card" style={{ marginTop: 16 }}>
+              <h2 className="rx-h3" style={{ marginTop: 0 }}>
+                {lang === "ur" ? "اپنی ویب سائٹ سے بکنگ (API)" : "Book from your own system (API)"}
+              </h2>
+              <p>
+                {lang === "ur"
+                  ? "اپنی ویب سائٹ یا شاپ سافٹ ویئر سے براہ راست پارسل بک کریں۔"
+                  : "Book parcels straight from your website or shop software."}{" "}
+                <Link href="/seller/api">{lang === "ur" ? "API کیز" : "API keys"} →</Link>
+              </p>
+            </section>
+
             <p className="rx-field__hint">
               {t.help}{" "}
               <a
