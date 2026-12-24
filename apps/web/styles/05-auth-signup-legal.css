@@ -147,7 +147,8 @@
 }
 .rx-kyc-facts {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  /* T-530: never wider than the phone; long values wrap */
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   gap: 6px 16px;
   margin: 0 0 12px;
 }
@@ -156,6 +157,7 @@
 }
 .rx-kyc-facts dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .rx-kyc-flags {
   margin: 0 0 12px;
