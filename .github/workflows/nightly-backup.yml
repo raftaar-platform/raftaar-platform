@@ -6,6 +6,12 @@ name: Nightly encrypted backup
 # cannot be read — not by GitHub, not by anyone with repo access.
 #
 # Restore runbook: docs/runbooks/restore-backup.md
+#
+# T-028 restore drill: every night the same dump is also restored into a throwaway Postgres on
+# the runner and checked (row counts at least those counted just before the dump, every journal
+# balanced). The plain dump only ever lives in /dev/shm (memory) and is deleted with the runner.
+# This proves the backup restores without anyone needing the offline private key; the founders'
+# decrypt test (runbook step 2) stays a monthly manual check.
 
 on:
   schedule:
@@ -22,7 +28,19 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      SCRATCH_URL: postgresql://postgres:drill@localhost:5432/postgres
+    services:
+      scratch:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: drill
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Skip when not configured
         if: env.SUPABASE_DB_URL == '' || env.AGE_RECIPIENT == ''
         run: echo "::warning::SUPABASE_DB_URL secret or BACKUP_AGE_RECIPIENT variable missing — backup skipped."
@@ -38,6 +56,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client-17 age >/dev/null
 
+      - name: Count rows before the dump
+        if: env.SUPABASE_DB_URL != '' && env.AGE_RECIPIENT != ''
+        run: |
+          set -euo pipefail
+          /usr/lib/postgresql/17/bin/psql "$SUPABASE_DB_URL" -X -A -t -F' ' -f scripts/ci/backup-drill-counts.sql > /dev/shm/before.txt
+          cat /dev/shm/before.txt
+
       - name: Dump and encrypt
         if: env.SUPABASE_DB_URL != '' && env.AGE_RECIPIENT != ''
         run: |
@@ -47,9 +72,34 @@ jobs:
           /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
               --format=custom --no-owner --no-privileges \
               --schema=public --schema=auth --schema=storage \
-            | age -r "$AGE_RECIPIENT" -o "out/raftaar-db-$stamp.dump.age"
+              --file=/dev/shm/db.dump
+          age -r "$AGE_RECIPIENT" -o "out/raftaar-db-$stamp.dump.age" /dev/shm/db.dump
           ls -lh out
           echo "STAMP=$stamp" >> "$GITHUB_ENV"
+
+      - name: Restore drill into a throwaway database
+        if: env.SUPABASE_DB_URL != '' && env.AGE_RECIPIENT != ''
+        run: |
+          set -euo pipefail
+          bin=/usr/lib/postgresql/17/bin
+          # Roles and extensions Supabase provides, so policies and defaults restore.
+          $bin/psql "$SCRATCH_URL" -X -q -v ON_ERROR_STOP=1 <<'SQL'
+          do $$ declare r text; begin
+            foreach r in array array['anon','authenticated','service_role','authenticator',
+                'supabase_admin','supabase_auth_admin','supabase_storage_admin','dashboard_user'] loop
+              if not exists (select 1 from pg_roles where rolname = r) then execute format('create role %I', r); end if;
+            end loop; end $$;
+          create schema if not exists extensions;
+          create extension if not exists pgcrypto with schema extensions;
+          create extension if not exists "uuid-ossp" with schema extensions;
+          SQL
+          $bin/pg_restore --no-owner --no-privileges -d "$SCRATCH_URL" /dev/shm/db.dump 2> /dev/shm/restore.log || true
+          errs=$(grep -c "ERROR" /dev/shm/restore.log || true)
+          echo "pg_restore reported $errs error line(s) (Supabase-only extensions and roles are expected):"
+          grep "ERROR" /dev/shm/restore.log | sed 's/^/  /' | head -20 || true
+          $bin/psql "$SCRATCH_URL" -X -A -t -F' ' -f scripts/ci/backup-drill-counts.sql > /dev/shm/after.txt
+          rm -f /dev/shm/db.dump
+          python3 scripts/ci/backup-drill-compare.py /dev/shm/before.txt /dev/shm/after.txt | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Store encrypted backup
         if: env.SUPABASE_DB_URL != '' && env.AGE_RECIPIENT != ''
