@@ -121,6 +121,23 @@ export default async function SellerApiPage() {
           </table>
         </div>
 
+        <section className="rx-card" style={{ marginTop: 16 }}>
+          <h2 className="rx-h3" style={{ marginTop: 0 }}>
+            WooCommerce shop?
+          </h2>
+          <p>
+            Install our free plugin: book from any order with one click, tracking link in the
+            customer&apos;s email, and orders marked completed when delivered.{" "}
+            <a
+              href="https://github.com/raftaar-platform/raftaar-platform/tree/main/integrations/woocommerce/raftaar-express"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get the plugin
+            </a>
+          </p>
+        </section>
+
         <h2 className="rx-h3">Webhooks</h2>
         <p className="rx-muted">
           We send a POST to your address each time one of your parcels changes state, signed with
