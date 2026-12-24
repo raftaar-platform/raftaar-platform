@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 40
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -47,3 +48,12 @@ jobs:
       - name: Apply to production
         if: env.SUPABASE_DB_URL != '' && github.event_name != 'pull_request'
         run: supabase db push --db-url "$SUPABASE_DB_URL"
+      # T-204: the database checks Shopify webhook signatures itself, so it needs the app secret
+      # in Vault. Read from the environment inside psql (\getenv); never on a command line or printed.
+      - name: Keep the Shopify app secret in Vault
+        if: env.SUPABASE_DB_URL != '' && env.SHOPIFY_CLIENT_SECRET != '' && github.event_name != 'pull_request'
+        run: |
+          psql "$SUPABASE_DB_URL" -X -q -t -v ON_ERROR_STOP=1 <<'SQL'
+          \getenv s SHOPIFY_CLIENT_SECRET
+          select private.set_shopify_client_secret(:'s');
+          SQL

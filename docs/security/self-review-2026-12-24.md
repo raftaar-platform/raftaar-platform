@@ -1,0 +1,35 @@
+# Security self-review, 24 December 2026 (T-204)
+
+Scope: Supabase security and performance advisors for the production project, row-level
+security and grants on the tables added in December (API keys, webhooks, Shopify, ratings,
+customer and rider referrals), `SECURITY DEFINER` functions, and the public routes
+`/api/v1/*` and `/api/shopify/*`. Read-only checks on production; fixes ship through CI.
+
+## Findings
+
+| #   | Severity | Finding                                                                                                                                                          | Status                                                                                                                                                                                                                                                                                                                                                                         |
+| --- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **High** | `shopify_shop_redact(shop)` was executable by `anon`. Anyone with the public key (it is in every browser) could disconnect any seller's Shopify store.           | **Fixed**: the function now takes the raw webhook body and Shopify's HMAC, checks the signature against the app secret in Vault (`shopify_client_secret`), and requires the body to name the same shop. Without the Vault secret it deletes nothing. The migrate workflow writes the secret from `SHOPIFY_CLIENT_SECRET`. Test: `supabase/tests/shopify_connections.test.sql`. |
+| 2   | Medium   | Seller webhook URLs accepted wildcard-DNS names (`10.0.0.1.nip.io`, `*.sslip.io`, …) that resolve to any IP, so `pg_net` could be pointed at internal addresses. | **Fixed**: those services are refused in `private.webhook_url_ok`. Test: `supabase/tests/seller_webhooks.test.sql`. Residual: a seller's own domain can still resolve to a private IP (DNS rebinding). Accepted for the pilot; only approved sellers can set a URL, and calls are logged. Revisit with an egress proxy before opening the API widely.                          |
+| 3   | Medium   | Leaked-password protection (HaveIBeenPwned check) is off in Supabase Auth.                                                                                       | **Founder action**: Supabase → Authentication → Sign In / Providers → Email → turn on "Prevent use of leaked passwords". Most sign-ins use email codes, so impact is limited.                                                                                                                                                                                                  |
+| 4   | Low      | 16 other `SECURITY DEFINER` functions are executable by `anon` (track, buyer link, rating link, partner manifest, freight bid, API v1, health, error log).       | **Accepted (by design)**: each requires a hashed one-time token, an API key, or returns only public data; the error log is capped at 200 new rows an hour and strips emails and long numbers.                                                                                                                                                                                  |
+| 5   | Low      | 242 `SECURITY DEFINER` functions are executable by signed-in users.                                                                                              | **Accepted (by design)**: these are the app's RPCs; every one checks the caller's role or ownership inside (`private.is_seller_owner`, `private.has_any_role`, …). No function lacks `set search_path` (checked: 0 found).                                                                                                                                                     |
+| 6   | Info     | Tables with RLS on but no policy: 15 in `legacy`, plus `delivery_otps`, `seller_api_usage`, `stock_count_scans`.                                                 | **Accepted**: deny-all by intent; reached only through checked functions.                                                                                                                                                                                                                                                                                                      |
+| 7   | Info     | Secret columns (`seller_api_keys.key_hash`, `seller_webhooks.secret`, `shopify_connections.access_token`, `delivery_ratings.token_hash`)                         | **OK**: not granted to `anon` or `authenticated` (column grants checked).                                                                                                                                                                                                                                                                                                      |
+| 8   | Info     | `pg_net` in schema `public`; `regproc` columns in `jobs` / `event_handlers`.                                                                                     | **Accepted**: Supabase default install; `regproc` is internal-only and never exposed.                                                                                                                                                                                                                                                                                          |
+| 9   | Perf     | 227 unindexed foreign keys, 27 unused indexes, 5 tables with several permissive policies, 2 `auth.uid()` per-row calls in `legacy.profiles`.                     | **Deferred** to a performance pass (T-203 weekly review); no user-facing slowness at pilot volume.                                                                                                                                                                                                                                                                             |
+
+## Routes
+
+- `/api/v1/parcels`, `/api/v1/parcels/[awb]`: bearer key hashed and checked in the database,
+  60 requests a minute per key, seller must be approved. Errors map to fixed codes; no stack
+  traces. OK.
+- `/api/shopify/install` and `/callback`: state cookie (48 hex) bound to seller and shop, query
+  HMAC checked, code format checked, token saved by an owner-only function. OK.
+- `/api/shopify/webhooks`: body capped at 100 KB, HMAC checked before anything else; the
+  database now checks it again (finding 1).
+
+## Next review
+
+Before the external penetration test (T-204 quotes) and before the API is offered beyond
+pilot sellers.

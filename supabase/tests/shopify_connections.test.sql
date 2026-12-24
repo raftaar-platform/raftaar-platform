@@ -3,7 +3,7 @@
 do $$
 declare
   u_own uuid := gen_random_uuid(); u_staff uuid := gen_random_uuid(); u_other uuid := gen_random_uuid();
-  sa uuid; sb uuid; city uuid; failed boolean;
+  sa uuid; sb uuid; city uuid; failed boolean; sec text; body text; good text;
 begin
   select city_id into city from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email) values (u_own, 'sh-own@example.test'), (u_staff, 'sh-staff@example.test'), (u_other, 'sh-o@example.test');
@@ -35,8 +35,23 @@ begin
   exception when check_violation then failed := true; end;
   assert failed, 'one store, one seller';
 
+  -- T-204: redact needs Shopify's signature over the raw body, and the body must name the shop.
+  execute 'reset role';
+  select decrypted_secret into sec from vault.decrypted_secrets where name = 'shopify_client_secret';
+  if sec is null then
+    sec := 'test-shopify-secret-000';
+    perform private.set_shopify_client_secret(sec);
+  end if;
+  body := '{"shop_id":1,"shop_domain":"shop-a.myshopify.com"}';
+  good := encode(extensions.hmac(convert_to(body, 'UTF8'), convert_to(sec, 'UTF8'), 'sha256'), 'base64');
   execute 'set local role anon';
-  perform public.shopify_shop_redact('shop-a.myshopify.com');
+  assert public.shopify_shop_redact('shop-a.myshopify.com', null, null) = 'BAD_SIGNATURE', 'no signature, no delete';
+  assert public.shopify_shop_redact('shop-a.myshopify.com', body, 'AAAA' || good) = 'BAD_SIGNATURE', 'wrong signature refused';
+  assert public.shopify_shop_redact('shop-b.myshopify.com', body, good) = 'SHOP_MISMATCH', 'signed body for another shop refused';
+  execute 'reset role';
+  assert exists (select 1 from public.shopify_connections where shop = 'shop-a.myshopify.com'), 'still connected after bad calls';
+  execute 'set local role anon';
+  assert public.shopify_shop_redact('shop-a.myshopify.com', body, good) = 'ok', 'signed redact accepted';
   execute 'reset role';
   assert not exists (select 1 from public.shopify_connections where shop = 'shop-a.myshopify.com'), 'redact forgets';
 
