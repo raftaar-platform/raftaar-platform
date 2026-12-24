@@ -1,0 +1,221 @@
+/* Seller parcels, pickups, settings, COD and payouts, complaints. Loaded in this order by app/globals.css; later files win ties. */
+
+/* ---------- Seller parcels and pickup requests (T-105) ---------- */
+.rx-plist {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.rx-plist__search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rx-plist__search .rx-input {
+  flex: 1;
+  min-width: 0;
+}
+.rx-plist__tabs {
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.rx-plist__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+}
+.rx-plist__form {
+  flex-basis: 100%;
+  display: grid;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.rx-plist__form legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.rx-plist__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-plist__slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rx-border, #d9d6e8);
+  border-radius: 12px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.rx-plist__slot.is-on {
+  border-color: var(--rx-indigo);
+  background: #eee9fa;
+  font-weight: 600;
+}
+.rx-plist__plist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rx-plist__plist li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rx-border, #ece9f5);
+}
+.rx-plist__plist li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.rx-plist__tag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  font-size: 12px;
+  color: var(--rx-ink-muted);
+}
+.rx-table tr.is-picked td {
+  background: #f4f0fd;
+}
+.rx-table input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rx-indigo);
+}
+.rx-plist__pages {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+/* ---------- Seller settings (T-108) ---------- */
+.rx-settings {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.rx-settings__facts {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr;
+  gap: 8px 24px;
+  margin: 0 0 12px;
+}
+.rx-settings__facts dt {
+  color: var(--rx-ink-muted);
+}
+.rx-settings__facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rx-settings__change > summary {
+  list-style: none;
+  display: inline-flex;
+  cursor: pointer;
+}
+.rx-settings__change > summary::-webkit-details-marker {
+  display: none;
+}
+.rx-settings__change[open] > summary {
+  margin-bottom: 12px;
+}
+@media (max-width: 520px) {
+  .rx-settings__facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .rx-settings__facts dd {
+    margin-bottom: 8px;
+  }
+}
+
+/* ---------- Seller COD and payouts (T-109) ---------- */
+.rx-cod__how > summary {
+  cursor: pointer;
+  margin: 0;
+}
+.rx-cod__how ul {
+  margin: 12px 0 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+}
+.rx-cod__minus {
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
+
+/* ---------- Complaints (T-110) ---------- */
+.rx-complaint {
+  display: grid;
+  gap: 12px;
+}
+.rx-complaint__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.rx-complaint__seller {
+  color: var(--rx-ink-muted);
+}
+.rx-complaint__thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rx-complaint__thread li {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f4f2fb;
+}
+.rx-complaint__thread li.is-team {
+  justify-self: end;
+  background: #eaf3ff;
+}
+.rx-complaint__thread li.is-decision {
+  max-width: 100%;
+  background: #e9f7ee;
+  border-inline-start: 4px solid #1f8a4c;
+}
+.rx-complaint__thread p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.rx-complaint__who {
+  font-size: 13px;
+  color: var(--rx-ink-muted);
+}
+.rx-complaint__reply {
+  display: flex;
+  gap: 8px;
+}
+.rx-complaint__reply .rx-input {
+  flex: 1;
+  min-width: 0;
+}
+.rx-complaint__admin {
+  display: grid;
+  gap: 10px;
+}
+.rx-complaint__admin details > summary {
+  list-style: none;
+  display: inline-flex;
+  cursor: pointer;
+}

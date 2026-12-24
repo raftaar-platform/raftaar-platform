@@ -1,0 +1,378 @@
+/* Site header, hero, sections, footer line, Urdu right-to-left. Loaded in this order by app/globals.css; later files win ties. */
+
+/* ---------- site header ---------- */
+.rx-header {
+  background: #fff;
+  border-bottom: 1px solid var(--rx-line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.rx-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+.rx-header__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+.rx-header__logo img {
+  height: clamp(32px, 4vw, 46px);
+  width: auto;
+  display: block;
+}
+.rx-header__nav {
+  display: flex;
+  gap: 24px;
+  font-weight: 500;
+  font-size: 15px;
+}
+.rx-header__nav a {
+  text-decoration: none;
+}
+.rx-header__actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rx-menu {
+  display: none;
+}
+/* Anchor targets land below the sticky header. */
+[id] {
+  scroll-margin-top: 88px;
+}
+.rx-menu__toggle {
+  background: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.rx-menu__toggle,
+.rx-menu summary {
+  list-style: none;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #d8d0ea;
+  display: grid;
+  place-items: center;
+}
+.rx-menu summary::-webkit-details-marker {
+  display: none;
+}
+.rx-menu__panel {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 64px;
+  background: #fff;
+  border: 1px solid var(--rx-line);
+  border-radius: 16px;
+  box-shadow: var(--rx-shadow-card);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  width: min(260px, calc(100vw - 32px));
+}
+.rx-menu__panel a {
+  padding: 12px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 500;
+}
+.rx-menu__panel a:hover {
+  background: var(--rx-surface-muted);
+}
+@media (max-width: 860px) {
+  .rx-header__nav,
+  .rx-header__login {
+    display: none;
+  }
+  .rx-menu {
+    display: block;
+  }
+}
+
+/* ---------- hero ---------- */
+.rx-hero {
+  background: radial-gradient(1200px 600px at 85% 20%, #4a1a9e 0%, #2e0970 45%, #1a0545 100%);
+  color: #fff;
+  overflow: hidden;
+}
+.rx-hero__copy {
+  flex: 1 1 460px;
+}
+.rx-hero__card {
+  flex: 1 1 380px;
+  animation-delay: 0.15s;
+}
+.rx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--rx-radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+  font-weight: 500;
+}
+.rx-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rx-orange);
+  flex: none;
+}
+.rx-hero__urdu {
+  font-size: clamp(22px, 3vw, 30px);
+  color: #ffd9b8;
+  margin: 8px 0;
+}
+.rx-hero__lead {
+  color: #dcd3f2;
+  margin: 0 0 28px;
+}
+.rx-parcel {
+  background: #fff;
+  color: var(--rx-ink);
+  border-radius: var(--rx-radius-xl);
+  padding: clamp(18px, 3vw, 28px);
+  box-shadow: var(--rx-shadow-pop);
+}
+.rx-parcel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rx-parcel__awb {
+  font: 700 clamp(18px, 2vw, 22px) var(--rx-font-heading);
+}
+.rx-progress {
+  height: 10px;
+  border-radius: 10px;
+  background: #efeaf8;
+  margin: 20px 0 16px;
+  overflow: hidden;
+}
+.rx-progress > span {
+  display: block;
+  height: 100%;
+  width: 75%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--rx-orange), var(--rx-red));
+  animation: rx-fill 1.6s ease-out 0.4s both;
+}
+.rx-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 15px;
+}
+.rx-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.rx-step-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.rx-step-icon--done {
+  background: var(--rx-indigo);
+}
+.rx-step-icon--now {
+  background: var(--rx-orange);
+}
+.rx-step-icon--next {
+  border: 2px dashed #cfc6e4;
+}
+.rx-steps .rx-muted {
+  color: #6a5f8a;
+}
+.rx-code {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--rx-surface-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #4b3f6b;
+}
+.rx-code b {
+  font: 700 20px var(--rx-font-heading);
+  letter-spacing: 6px;
+  color: var(--rx-indigo);
+}
+
+/* ---------- sections ---------- */
+.rx-trust {
+  border-bottom: 1px solid var(--rx-line);
+  padding-block: 24px;
+}
+.rx-trust__item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-weight: 600;
+}
+.rx-trust__item svg {
+  flex: none;
+}
+.rx-audience {
+  background: var(--rx-surface-muted);
+}
+.rx-audience__card {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--rx-line);
+  border-radius: var(--rx-radius-xl);
+  padding: clamp(22px, 3vw, 32px);
+  color: var(--rx-ink);
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.rx-audience__card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--rx-shadow-card);
+  color: var(--rx-ink);
+}
+.rx-audience__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+}
+.rx-audience__card h3 {
+  font: 700 clamp(21px, 2.4vw, 26px) var(--rx-font-heading);
+  margin: 20px 0 8px;
+}
+.rx-audience__card p {
+  color: var(--rx-ink-muted);
+  margin: 0 0 18px;
+}
+.rx-audience__cta {
+  font-weight: 700;
+  color: var(--rx-red);
+}
+.rx-price {
+  border-radius: var(--rx-radius-xl);
+  padding: 26px;
+  border: 1px solid var(--rx-line);
+}
+.rx-price__amount {
+  font: 700 clamp(34px, 4.5vw, 48px) var(--rx-font-heading);
+  margin: 8px 0 4px;
+}
+.rx-cities {
+  background: var(--rx-indigo-deep);
+  color: #fff;
+}
+.rx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rx-pill {
+  padding: 12px 20px;
+  border-radius: var(--rx-radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+.rx-pill--outline {
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  color: #dcd3f2;
+  font-weight: 400;
+}
+/* Links inside the dark city band stay readable (founder, 23 Dec). */
+.rx-pill--outline a {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.rx-pill--outline a:hover,
+.rx-pill--outline a:focus-visible {
+  color: #ff9a3d;
+  text-decoration: underline;
+}
+/* One quiet line (founder, 30 Nov): contact and social live on /contact. */
+.rx-footer {
+  background: #f6f4fb;
+  border-top: 1px solid rgba(46, 9, 112, 0.08);
+  color: var(--rx-ink-muted);
+  font-size: 14px;
+  padding-block: 18px;
+}
+.rx-footer a {
+  color: var(--rx-ink-muted);
+  text-decoration: none;
+  /* T-040: thumb-sized tap area without changing the look */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.rx-footer a:hover {
+  color: var(--rx-indigo);
+  text-decoration: underline;
+}
+.rx-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.rx-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+/* ---------- Urdu, right-to-left (T-037) ---------- */
+/* All spacing above uses logical properties (inline start/end), so layouts flip by themselves
+   under dir="rtl". Nastaliq script needs extra line height so the letters are not clipped. */
+[dir="rtl"] {
+  font-family: var(--rx-font-urdu);
+  line-height: 2;
+}
+[dir="rtl"] .rx-h1,
+[dir="rtl"] .rx-h2,
+[dir="rtl"] .rx-card__title,
+[dir="rtl"] .rx-dialog__title {
+  font-family: var(--rx-font-urdu);
+  letter-spacing: 0;
+  line-height: 1.8;
+}
+[dir="rtl"] .rx-btn,
+[dir="rtl"] .rx-input,
+[dir="rtl"] .rx-chip {
+  font-family: var(--rx-font-urdu);
+  line-height: 1.9;
+}
+/* Tracking numbers, phone numbers and amounts stay left-to-right inside Urdu text. */
+[dir="rtl"] .rx-track__input,
+[dir="rtl"] .rx-ltr {
+  direction: ltr;
+  font-family: var(--rx-font-heading);
+  unicode-bidi: isolate;
+}

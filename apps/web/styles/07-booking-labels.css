@@ -1,0 +1,359 @@
+/* Seller booking, bulk booking, admin on phones, shipping labels. Loaded in this order by app/globals.css; later files win ties. */
+
+/* ---------- Seller booking (T-054) ---------- */
+.rx-book__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rx-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 16px;
+  align-items: start;
+}
+.rx-book__group {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  min-width: 0;
+}
+.rx-book__group:nth-of-type(2) {
+  grid-column: 1;
+}
+.rx-book__price {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 12px;
+}
+/* A fieldset legend normally sits on the border; float keeps it inside the card. */
+fieldset > .rx-book__legend {
+  float: left;
+  width: 100%;
+}
+fieldset > .rx-book__legend + * {
+  clear: both;
+}
+.rx-book__legend {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+  color: var(--rx-indigo);
+}
+.rx-book__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.rx-book__lines {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+}
+.rx-book__lines dt {
+  color: var(--rx-ink-muted);
+}
+.rx-book__lines dd {
+  margin: 0;
+  text-align: end;
+  font-weight: 600;
+}
+.rx-book__lines .rx-book__total {
+  padding-top: 8px;
+  border-top: 1px solid rgba(46, 9, 112, 0.12);
+  font-weight: 800;
+  color: var(--rx-indigo);
+  font-size: 18px;
+}
+.rx-book__error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
+textarea.rx-input {
+  resize: vertical;
+  min-height: 72px;
+}
+@media (max-width: 860px) {
+  .rx-book {
+    grid-template-columns: 1fr;
+  }
+  .rx-book__group:nth-of-type(2),
+  .rx-book__price {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+  .rx-book__row {
+    grid-template-columns: 1fr;
+  }
+}
+.rx-booked__label {
+  margin: 16px 0 0;
+  color: var(--rx-ink-muted);
+}
+.rx-booked__awb {
+  margin: 0 0 16px;
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rx-indigo);
+}
+.rx-booked__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ---------- Bulk booking (T-055) ---------- */
+.rx-bulk {
+  display: grid;
+  gap: 16px;
+}
+.rx-bulk__upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.rx-bulk__choose {
+  cursor: pointer;
+}
+.rx-bulk__single {
+  margin-inline-start: auto;
+}
+.rx-bulk__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.rx-bulk__bad,
+.rx-bulk__bad td {
+  background: var(--rx-danger-bg);
+}
+.rx-bulk__hint {
+  margin: 16px 0;
+}
+.rx-bulk__errors {
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
+
+/* ---------- Admin page on phones (T-104) ---------- */
+.rx-admin {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rx-break {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.rx-btn--sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.rx-admin__cancel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.rx-admin__roles {
+  margin: 14px 0 0;
+  padding-inline-start: 18px;
+  font-size: 14px;
+  color: var(--rx-ink-muted);
+}
+.rx-admin__staff {
+  min-width: 0;
+}
+
+/* ---------- Shipping labels (T-058): 100 × 150 mm, black on white ---------- */
+.rx-labels {
+  padding: 24px;
+  background: var(--rx-bg-muted, #f4f4f7);
+  min-height: 100vh;
+}
+.rx-labels__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  max-width: 960px;
+  margin: 0 auto 24px;
+}
+.rx-labels__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rx-labels__pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+.rx-label {
+  box-sizing: border-box;
+  width: 100mm;
+  height: 150mm;
+  padding: 4mm;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto auto auto;
+  gap: 2mm;
+  background: #fff;
+  color: #000;
+  font-family: var(--rx-font-sans, Inter, Arial, sans-serif);
+  font-size: 9pt;
+  line-height: 1.25;
+  border: 0.3mm solid #000;
+  overflow: hidden;
+  direction: ltr;
+}
+.rx-label p {
+  margin: 0;
+}
+.rx-label__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.6mm solid #000;
+  padding-bottom: 1.5mm;
+}
+.rx-label__brand {
+  font-size: 12pt;
+  letter-spacing: 0.04em;
+}
+.rx-label__service {
+  background: #000;
+  color: #fff;
+  font-weight: 800;
+  padding: 0.8mm 2mm;
+  font-size: 9pt;
+}
+.rx-label__route {
+  display: flex;
+  gap: 2mm;
+  align-items: baseline;
+  font-size: 10pt;
+}
+.rx-label__route strong {
+  font-size: 14pt;
+}
+.rx-label__barcode svg {
+  display: block;
+  width: 100%;
+  height: 18mm;
+}
+.rx-label__awb {
+  text-align: center;
+  font-size: 13pt;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.rx-label__to {
+  border: 0.4mm solid #000;
+  padding: 2mm;
+  min-height: 0;
+  overflow: hidden;
+}
+.rx-label__tag {
+  font-size: 7pt;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.rx-label__name {
+  font-size: 13pt;
+  font-weight: 800;
+}
+.rx-label__phone {
+  font-size: 12pt;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rx-label__addr {
+  font-size: 10pt;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rx-label__city {
+  font-size: 14pt;
+  font-weight: 900;
+  margin-top: 1mm !important;
+}
+.rx-label__money {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 0.6mm solid #000;
+  padding: 1.5mm 2mm;
+}
+.rx-label__money .rx-label__tag {
+  font-family: var(--rx-font-urdu), var(--rx-font-sans, Arial), sans-serif;
+}
+.rx-label__money strong {
+  font-size: 16pt;
+  font-variant-numeric: tabular-nums;
+}
+.rx-label__bottom {
+  display: grid;
+  grid-template-columns: 1fr 24mm;
+  gap: 2mm;
+  align-items: end;
+  font-size: 8pt;
+}
+.rx-label__qr {
+  width: 24mm;
+  height: 24mm;
+}
+.rx-label__foot {
+  border-top: 0.3mm solid #000;
+  padding-top: 1mm;
+  text-align: center;
+  font-size: 7pt;
+}
+@media print {
+  @page {
+    size: 100mm 150mm;
+    margin: 0;
+  }
+  .rx-labels {
+    padding: 0;
+    background: #fff;
+  }
+  .rx-labels__bar {
+    display: none;
+  }
+  .rx-labels__pages {
+    display: block;
+  }
+  .rx-label {
+    border: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+  .rx-label:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
