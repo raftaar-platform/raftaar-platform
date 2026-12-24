@@ -13,7 +13,8 @@ import {
 import { COMPLAINTS_TEXT } from "../../../lib/public/complaints-text";
 import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
-import { replyComplaint, resolveComplaint, takeComplaint } from "./actions";
+import { closeProblemReport, replyComplaint, resolveComplaint, takeComplaint } from "./actions";
+import { parseProblemReports, PROBLEM_TEXT } from "../../../lib/public/problem-report";
 
 export const metadata: Metadata = { title: "Complaints", robots: { index: false } };
 
@@ -22,6 +23,7 @@ const MESSAGES: Record<string, { tone: "success" | "danger"; text: string }> = {
   review: { tone: "success", text: "Complaint taken into review." },
   note: { tone: "success", text: "Reply sent to the seller." },
   resolved: { tone: "success", text: "Complaint closed; the seller can see the decision." },
+  report_closed: { tone: "success", text: "Buyer report closed; the seller can see your note." },
   reason: { tone: "danger", text: "Write the decision for the seller (at least 5 characters)." },
   amount: { tone: "danger", text: "Enter the compensation amount in whole rupees." },
   cap: {
@@ -69,6 +71,8 @@ export default async function AdminComplaints({
   const appealed = appealIds.length
     ? (await supabase.from("disputes").select(COMPLAINT_SELECT).in("id", appealIds)).data
     : [];
+  const { data: reportData } = await supabase.rpc("parcel_problem_queue");
+  const reports = parseProblemReports(reportData);
   const meId = user?.id ?? "";
   const seen = new Set<string>();
   const list = [
@@ -95,6 +99,52 @@ export default async function AdminComplaints({
           second person approves it in the evidence pack. Sellers can appeal once within 7 days.
         </p>
         {msg ? <Banner tone={msg.tone}>{msg.text}</Banner> : null}
+        <h2 className="rx-h3">Buyer reports from the tracking page</h2>
+        <p className="rx-field__hint">
+          Buyers report these from /track after confirming their phone. They do not hold any payout.
+          Call the buyer, involve the seller, or open a complaint for the seller if needed.
+        </p>
+        {reports.length === 0 ? <p className="rx-field__hint">No buyer reports.</p> : null}
+        {reports.map((r) => (
+          <article key={r.id} className="rx-card rx-problem__item">
+            <p style={{ margin: 0 }}>
+              <strong>{r.ref}</strong> · <span className="rx-ltr">{r.awb}</span> · {r.seller ?? ""}
+              {" · "}
+              <span className={`rx-chip${r.status === "OPEN" ? " rx-chip--danger" : ""}`}>
+                {r.status === "OPEN" ? "Open" : "Closed"}
+              </span>
+            </p>
+            <p style={{ margin: "6px 0" }}>
+              {PROBLEM_TEXT.en.reasons[r.reason]} · {when(r.created_at)}
+            </p>
+            {r.note ? (
+              <p className="rx-problem__note" dir="auto">
+                {r.note}
+              </p>
+            ) : null}
+            {r.status === "OPEN" ? (
+              <form action={closeProblemReport} className="rx-complaint__reply">
+                <input type="hidden" name="report" value={r.id} />
+                <input
+                  name="note"
+                  className="rx-input"
+                  minLength={5}
+                  maxLength={1000}
+                  placeholder="What was done (the seller sees this)"
+                  aria-label="What was done"
+                  required
+                />
+                <button type="submit" className="rx-btn rx-btn--secondary rx-btn--sm">
+                  Close report
+                </button>
+              </form>
+            ) : (
+              <p className="rx-field__hint">{r.closing_note}</p>
+            )}
+          </article>
+        ))}
+
+        <h2 className="rx-h3">Seller complaints</h2>
         {list.length === 0 ? <p className="rx-field__hint">No complaints.</p> : null}
         {list.map((c) => (
           <ComplaintThread

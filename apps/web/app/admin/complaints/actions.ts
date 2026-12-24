@@ -98,3 +98,22 @@ export async function decideAppeal(form: FormData): Promise<void> {
   if (error) packBack(id, { error: failed(error.message) });
   packBack(id, data === "ok" ? { ok: "appeal" } : { error: String(data) });
 }
+
+/** T-548: close a buyer report from /track with a note (admin, finance, hub manager; 2FA). */
+export async function closeProblemReport(form: FormData): Promise<void> {
+  const id = String(form.get("report") ?? "");
+  const note = String(form.get("note") ?? "").trim();
+  if (!UUID.test(id)) back({ error: "failed" });
+  if (note.length < 5 || note.length > 1000) back({ error: "reason" });
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("close_parcel_problem", { p_report: id, p_note: note });
+  if (error)
+    back({
+      error: error.message.includes("ONLY")
+        ? "not_allowed"
+        : error.message.includes("NOT_OPEN")
+          ? "closed"
+          : "failed",
+    });
+  back({ ok: "report_closed" });
+}

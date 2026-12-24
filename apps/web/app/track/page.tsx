@@ -10,6 +10,8 @@ import { trackParcel, type TrackResult } from "../../lib/public/tracking";
 import { nextStep, offRoute, stageOf, STAGES } from "../../lib/public/track-journey";
 import { SITE_URL } from "../../lib/public/site-map";
 import { expectedDelivery, pkClock } from "@raftaar/domain";
+import { reportProblem } from "./actions";
+import { isProblemError, PROBLEM_REASONS, PROBLEM_TEXT } from "../../lib/public/problem-report";
 
 export const metadata: Metadata = pageMeta("/track", "Track your parcel");
 
@@ -64,6 +66,8 @@ interface TrackPageProps {
   readonly searchParams: Promise<{
     readonly awb?: string | string[];
     readonly lang?: string | string[];
+    readonly problem?: string | string[];
+    readonly ref?: string | string[];
   }>;
 }
 
@@ -91,6 +95,11 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
   const raw = Array.isArray(params.awb) ? (params.awb[0] ?? "") : (params.awb ?? "");
   const lang = params.lang === "ur" ? "ur" : "en";
   const t = T[lang];
+  const pt = PROBLEM_TEXT[lang];
+  const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? (v[0] ?? "") : (v ?? ""));
+  const problem = pick(params.problem);
+  const problemRef = /^RXP-\d{6,}$/.test(pick(params.ref)) ? pick(params.ref) : "";
+  const problemError = isProblemError(problem) ? problem : null;
   const asked = raw.length > 0;
   const check = checkAwb(raw);
   const result: TrackResult | null = check.ok ? await trackParcel(check.awb) : null;
@@ -251,6 +260,54 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
                 <Link className="rx-btn rx-btn--ghost" href="/contact">
                   {t.help}
                 </Link>
+              </div>
+              <div id="problem" className="rx-problem">
+                {(problem === "sent" || problem === "already") && problemRef ? (
+                  <Banner tone="success">
+                    {problem === "sent" ? pt.sent(problemRef) : pt.already(problemRef)}
+                  </Banner>
+                ) : null}
+                {problemError ? <Banner tone="danger">{pt.errors[problemError]}</Banner> : null}
+                {problem === "sent" || problem === "already" ? null : (
+                  <details open={problemError !== null}>
+                    <summary className="rx-btn rx-btn--secondary">{pt.open}</summary>
+                    <form action={reportProblem} className="rx-problem__form">
+                      <input type="hidden" name="awb" value={result.awb} />
+                      <input type="hidden" name="lang" value={lang} />
+                      <p className="rx-field__hint">{pt.lead}</p>
+                      <fieldset className="rx-problem__reasons">
+                        <legend className="rx-field__label">{pt.reason}</legend>
+                        {PROBLEM_REASONS.map((r) => (
+                          <label key={r} className="rx-problem__reason">
+                            <input type="radio" name="reason" value={r} required />
+                            <span>{pt.reasons[r]}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                      <label className="rx-field">
+                        <span className="rx-field__label">{pt.note}</span>
+                        <textarea name="note" className="rx-input" rows={3} maxLength={500} />
+                      </label>
+                      <label className="rx-field">
+                        <span className="rx-field__label">{pt.phone}</span>
+                        <input
+                          name="phone"
+                          className="rx-input rx-ltr"
+                          dir="ltr"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          placeholder="0300 1234567"
+                          required
+                        />
+                        <span className="rx-field__hint">{pt.phoneHint}</span>
+                      </label>
+                      <button type="submit" className="rx-btn rx-btn--primary">
+                        {pt.send}
+                      </button>
+                    </form>
+                  </details>
+                )}
               </div>
               <p className="rx-trk__privacy">{t.privacy}</p>
             </section>
