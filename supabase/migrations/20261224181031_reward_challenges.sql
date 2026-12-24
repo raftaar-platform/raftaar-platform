@@ -30,8 +30,7 @@ alter table public.reward_points add constraint reward_points_reason_check
   check (reason in ('DELIVERED', 'LOCAL_DELIVERED', 'TAKEN_BACK', 'CHALLENGE'));
 grant select (challenge_id) on public.reward_points to authenticated;
 
-create function private.pk_today() returns date
-language sql stable set search_path = '' as $$ select (now() at time zone 'Asia/Karachi')::date $$;
+-- private.pk_today() (Pakistan date) already exists (stock counts).
 
 -- Delivered parcels for one seller or one rider between two Pakistan days (inclusive).
 create function private.delivered_between(p_seller uuid, p_rider uuid, p_from date, p_to date) returns int
@@ -72,8 +71,8 @@ begin
   end loop;
   return n;
 end $$;
-revoke all on function private.award_reward_challenges(), private.delivered_between(uuid, uuid, date, date),
-  private.pk_today() from public, anon, authenticated;
+revoke all on function private.award_reward_challenges(), private.delivered_between(uuid, uuid, date, date)
+  from public, anon, authenticated;
 select cron.schedule('reward-challenges', '7 * * * *', 'select private.award_reward_challenges()');
 
 -- Admin: create and cancel challenges; list them with how many earned the bonus.
