@@ -40,6 +40,12 @@ export default async function RiderPage({
   ]);
   // T-535: the rider's own score from buyers' ratings (shown from 10 ratings).
   const { data: rating } = await supabase.rpc("my_rider_rating");
+  // T-542: the rider's name goes into the WhatsApp "on the way" message.
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("full_name")
+    .eq("id", user.id)
+    .maybeSingle();
   const rt = rating as { count?: number; average?: number | null } | null;
   const other = lang === "ur" ? "en" : "ur";
   return (
@@ -88,7 +94,7 @@ export default async function RiderPage({
           </Link>
         </p>
         <RiderPickups lang={lang} pickups={parsePickups(pickupData)} />
-        <RiderRun lang={lang} run={parseRun(data)} />
+        <RiderRun lang={lang} run={parseRun(data)} riderName={me?.full_name ?? undefined} />
       </main>
       <SiteFooter />
     </>
