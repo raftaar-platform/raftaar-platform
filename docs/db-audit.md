@@ -67,3 +67,19 @@ though empty).
 `supabase/migrations/20261129123036_revoke_public_definer_functions.sql` closes
 finding 1 now, so the public API cannot call privileged functions while the rebuild is
 in progress. **Applied to the live project on 2026-11-29**; the security advisor no longer reports anonymous access to these functions.
+
+## Performance review, 24 Dec 2026 (T-550)
+
+Supabase performance advisor on the live project (production was still applying the day's
+queued migrations, so tables added today were also read from `supabase/migrations`).
+Fixed in `supabase/migrations/20261224182638_db_performance.sql`, proven by
+`supabase/tests/db_performance.test.sql`. No business rule, state machine or money change.
+
+| Advisor finding                     | Count                               | Action                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unindexed foreign keys              | 200 in public/private, 30 in legacy | Indexed every foreign key in `public` and `private` that has no index starting with its columns. Done by a generic block, so today's new tables are covered too; the test fails if any foreign key is left unindexed. `legacy` (parked prototype) left alone.                                              |
+| Multiple permissive SELECT policies | 5 tables                            | `job_offers` and `seller_pickups`: two SELECT policies merged into one (OR of both, same rows). `pricing_rule_sets`, `pricing_rates`, `tax_rules`: the FOR ALL write policy split into INSERT / UPDATE / DELETE with the same conditions; every reader it admitted is already admitted by the read policy. |
+| auth.uid() re-evaluated per row     | 2 policies                          | `legacy.profiles` select and update now use `(select auth.uid())` (production only; skipped where the table does not exist).                                                                                                                                                                               |
+| Unused indexes                      | 32                                  | **Not dropped** — the database is young and traffic is pilot-sized. Review again after a month of live traffic.                                                                                                                                                                                            |
+
+Unused indexes to review later: legacy.audit_log (1), legacy.cod_ledger (2), legacy.parcels (5), legacy.profiles (1), legacy.scan_events (1), legacy.sync_queue (1), public.app_errors (1), public.community_carrier_applications (5), public.crates (2), public.disputes (1), public.freight_loads (1), public.incidents (1), public.inventory (1), public.linehaul_exceptions (1), public.manifests (1), public.notifications (1), public.parcels (1), public.payouts (1), public.seller_dropoffs (1), public.seller_pickups (1), public.sellers (2).
