@@ -34,7 +34,26 @@ const probe = () => {
       `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} (${Math.round(r.width)}px)`,
     );
   }
-  return { scroll: document.documentElement.scrollWidth, W, out: out.slice(0, 5) };
+  // T-539: Urdu (Nastaliq) text must have room above and below, or tall letters clip.
+  const urdu = [];
+  for (const el of document.querySelectorAll('[dir="rtl"] *')) {
+    const own = [...el.childNodes].some(
+      (n) => n.nodeType === 3 && /[\u0600-\u06FF]/.test(n.textContent ?? ""),
+    );
+    if (!own || !el.getClientRects().length) continue;
+    const cs = getComputedStyle(el);
+    const lh = cs.lineHeight === "normal" ? 0 : parseFloat(cs.lineHeight) / parseFloat(cs.fontSize);
+    if (lh < 1.75)
+      urdu.push(
+        `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} (${lh.toFixed(2)})`,
+      );
+  }
+  return {
+    scroll: document.documentElement.scrollWidth,
+    W,
+    out: out.slice(0, 5),
+    urdu: urdu.slice(0, 5),
+  };
 };
 
 const browser = await chromium.launch(
@@ -51,6 +70,10 @@ for (const width of WIDTHS) {
         bad += 1;
         console.warn(`WIDER THAN ${width}px: ${url} (page ${r.scroll}px) ${r.out.join(", ")}`);
       }
+      if (r.urdu.length) {
+        bad += 1;
+        console.warn(`URDU LINE HEIGHT TOO TIGHT: ${url} ${r.urdu.join(", ")}`);
+      }
     }
   }
   await page.close();
@@ -60,4 +83,6 @@ if (bad) {
   console.warn(`${bad} page(s) do not fit a phone.`);
   process.exit(1);
 }
-console.warn("All public pages fit 360 and 390 px phones in English and Urdu.");
+console.warn(
+  "All public pages fit 360 and 390 px phones in English and Urdu, with room for Urdu letters.",
+);
