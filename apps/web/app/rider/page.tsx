@@ -38,6 +38,9 @@ export default async function RiderPage({
     supabase.rpc("rider_my_pickups"),
     supabase.rpc("rider_cash_limits"),
   ]);
+  // T-535: the rider's own score from buyers' ratings (shown from 10 ratings).
+  const { data: rating } = await supabase.rpc("my_rider_rating");
+  const rt = rating as { count?: number; average?: number | null } | null;
   const other = lang === "ur" ? "en" : "ur";
   return (
     <>
@@ -59,6 +62,20 @@ export default async function RiderPage({
         </div>
         <OutboxSync lang={lang} />
         <RiderWallet lang={lang} wallet={parseWallet(walletData)} />
+        {rt && (rt.count ?? 0) > 0 ? (
+          <p className="rx-field__hint">
+            {lang === "ur" ? "خریداروں کی ریٹنگ" : "Buyer rating"}:{" "}
+            <strong className="rx-ltr">
+              {typeof rt.average === "number" ? `★ ${Number(rt.average).toFixed(1)}` : "—"} (
+              {rt.count})
+            </strong>
+            {typeof rt.average !== "number"
+              ? lang === "ur"
+                ? " · 10 ریٹنگز کے بعد اوسط دکھے گی"
+                : " · average shows after 10 ratings"
+              : null}
+          </p>
+        ) : null}
         <p>
           <Link className="rx-btn rx-btn--secondary" href={`/rider/local?lang=${lang}`}>
             {lang === "ur" ? "دکانوں کی فوری ڈیلیوری" : "Shop deliveries now"}
