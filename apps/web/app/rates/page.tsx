@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "../../components/InfoPage";
+import { PROMISE_DAYS } from "@raftaar/domain";
 import { COD_FEE, RATE_CARD, RATE_WEIGHTS } from "../../lib/public/public-info";
 import { pageMeta } from "../../lib/public/seo";
 
@@ -56,6 +57,27 @@ export default function RatesPage() {
           It is shown on your booking and on every payout slip.
         </li>
         <li>Home pickup: pay the rider at pickup, cash or JazzCash / Easypaisa.</li>
+      </ul>
+      <h2 className="rx-h3" id="promise">
+        On-time promise{" "}
+        <span className="rx-urdu" lang="ur">
+          وقت پر پہنچانے کا وعدہ
+        </span>
+      </h2>
+      <ul className="rx-info-list">
+        <li>
+          Within your city: delivered within {PROMISE_DAYS.intra_city} working day of pickup.
+          Between cities: within {PROMISE_DAYS.inter_city} working days. Working days are Monday to
+          Saturday.
+        </li>
+        <li>
+          If a seller&apos;s parcel arrives more than one working day after that date, the full
+          delivery fee is refunded automatically in the next COD payout. No claim needed.
+        </li>
+        <li>
+          Not refunded when the buyer could not be reached, refused or asked for another day, the
+          address could not be found, or the parcel was held for a check.
+        </li>
       </ul>
       <p className="rx-info-cta">
         <Link className="rx-btn rx-btn--primary" href="/send">

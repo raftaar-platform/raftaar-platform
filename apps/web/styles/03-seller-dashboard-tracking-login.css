@@ -353,3 +353,21 @@ a.rx-dash__navitem:hover:not(.is-active) {
 [lang="ur"] .rx-qa__item {
   line-height: 1.8;
 }
+/* Delivery promise on tracking (T-520) */
+.rx-trk__promise {
+  margin: -8px 0 16px;
+  font-size: var(--rx-type-small);
+  color: var(--rx-text-muted);
+}
+.rx-trk__promise strong {
+  color: var(--rx-text);
+}
+.rx-trk__late {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: var(--rx-radius-sm);
+  background: var(--rx-tone-success-bg);
+  color: var(--rx-tone-success-fg);
+  font-weight: 600;
+}

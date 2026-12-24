@@ -26,6 +26,8 @@ const T = {
     down: "Tracking is temporarily unavailable. Please try again shortly.",
     privacy: "For privacy, this page never shows names, phone numbers, addresses or amounts.",
     progress: "Delivery progress",
+    promised: "Promised by",
+    lateCredited: "Late: the delivery fee has been refunded to the seller.",
     share: "Share on WhatsApp",
     shareText: "Track my Raftaar parcel:",
     help: "Need help?",
@@ -44,6 +46,8 @@ const T = {
     down: "ٹریکنگ عارضی طور پر دستیاب نہیں۔ تھوڑی دیر بعد کوشش کریں۔",
     privacy: "رازداری کے لیے یہ صفحہ کبھی نام، فون نمبر، پتہ یا رقم نہیں دکھاتا۔",
     progress: "ڈیلیوری کی پیش رفت",
+    promised: "وعدے کی تاریخ",
+    lateCredited: "تاخیر ہوئی: ڈیلیوری فیس سیلر کو واپس کر دی گئی ہے۔",
     share: "واٹس ایپ پر بھیجیں",
     shareText: "میرا رفتار پارسل ٹریک کریں:",
     help: "مدد چاہیے؟",
@@ -126,6 +130,20 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
                   {lang === "ur" ? STATUS[result.state].ur : STATUS[result.state].en}
                 </p>
                 <p className="rx-trk__next">{nextStep(result.state, lang)}</p>
+                {result.promised_on ? (
+                  <p className="rx-trk__promise">
+                    {t.promised}{" "}
+                    <strong>
+                      {new Date(`${result.promised_on}T12:00:00Z`).toLocaleDateString(
+                        lang === "ur" ? "ur-PK" : "en-PK",
+                        { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" },
+                      )}
+                    </strong>
+                    {result.late_credited ? (
+                      <span className="rx-trk__late">{t.lateCredited}</span>
+                    ) : null}
+                  </p>
+                ) : null}
                 <div className="rx-trk__route">
                   <span>
                     <small>{t.from}</small>
