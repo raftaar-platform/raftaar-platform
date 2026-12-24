@@ -20,14 +20,16 @@ export default async function AdminReferrals({
   const [{ data: refs }, { data: sellers }] = await Promise.all([
     supabase
       .from("seller_referrals")
-      .select("referred_seller_id, referrer_seller_id, status, flags, qualified_at, created_at")
+      .select(
+        "referred_seller_id, referrer_seller_id, status, flags, qualified_at, created_at, first_approved_by, first_note",
+      )
       .order("created_at", { ascending: false })
       .limit(300),
     supabase.from("sellers").select("id, business_name").limit(1000),
   ]);
   const { data: rrefs } = await supabase
     .from("rider_referrals")
-    .select("referred_rider_id, referrer_rider_id, status, flags")
+    .select("referred_rider_id, referrer_rider_id, status, flags, first_approved_by, first_note")
     .order("created_at", { ascending: false })
     .limit(300);
   const riderRows = (rrefs ?? []) as {
@@ -35,6 +37,8 @@ export default async function AdminReferrals({
     referrer_rider_id: string;
     status: string;
     flags: string[];
+    first_approved_by: string | null;
+    first_note: string | null;
   }[];
   const riderIds = [
     ...new Set(riderRows.flatMap((r) => [r.referred_rider_id, r.referrer_rider_id])),
@@ -52,6 +56,8 @@ export default async function AdminReferrals({
     referrer_seller_id: string;
     status: string;
     flags: string[];
+    first_approved_by: string | null;
+    first_note: string | null;
     qualified_at: string | null;
   }[];
   const name = new Map(
@@ -86,6 +92,11 @@ export default async function AdminReferrals({
               <strong>{name.get(r.referrer_seller_id)}</strong> invited{" "}
               <strong>{name.get(r.referred_seller_id)}</strong> · flags: {r.flags.join(", ")}
             </p>
+            {r.first_approved_by ? (
+              <p className="rx-muted">
+                First approval given: “{r.first_note}”. Needs a second finance person.
+              </p>
+            ) : null}
             <form action={decide} style={{ display: "grid", gap: 8 }}>
               <input type="hidden" name="referred" value={r.referred_seller_id} />
               <input
@@ -97,7 +108,7 @@ export default async function AdminReferrals({
               />
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button className="rx-btn rx-btn--primary" type="submit" name="approve" value="1">
-                  Pay Rs 1,000
+                  {r.first_approved_by ? "Second approval: pay Rs 1,000" : "Approve (1 of 2)"}
                 </button>
                 <button className="rx-btn" type="submit" name="approve" value="0">
                   Block
@@ -127,6 +138,11 @@ export default async function AdminReferrals({
               <strong>{riderName.get(r.referrer_rider_id)}</strong> invited{" "}
               <strong>{riderName.get(r.referred_rider_id)}</strong> · flags: {r.flags.join(", ")}
             </p>
+            {r.first_approved_by ? (
+              <p className="rx-muted">
+                First approval given: “{r.first_note}”. Needs a second finance person.
+              </p>
+            ) : null}
             <form action={decide} style={{ display: "grid", gap: 8 }}>
               <input type="hidden" name="kind" value="rider" />
               <input type="hidden" name="referred" value={r.referred_rider_id} />
@@ -139,7 +155,7 @@ export default async function AdminReferrals({
               />
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button className="rx-btn rx-btn--primary" type="submit" name="approve" value="1">
-                  Pay Rs 1,500
+                  {r.first_approved_by ? "Second approval: pay Rs 1,500" : "Approve (1 of 2)"}
                 </button>
                 <button className="rx-btn" type="submit" name="approve" value="0">
                   Block

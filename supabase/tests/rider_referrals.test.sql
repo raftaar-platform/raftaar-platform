@@ -5,7 +5,7 @@
 do $$
 declare
   u_a uuid := gen_random_uuid(); u_b uuid := gen_random_uuid(); u_c uuid := gen_random_uuid();
-  u_d uuid := gen_random_uuid(); u_e uuid := gen_random_uuid(); u_fi uuid := gen_random_uuid();
+  u_d uuid := gen_random_uuid(); u_e uuid := gen_random_uuid(); u_fi uuid := gen_random_uuid(); u_f2 uuid := gen_random_uuid();
   u_s uuid := gen_random_uuid();
   sid uuid; isb uuid; city uuid; code_a text; code_b text; i int; p uuid;
 begin
@@ -14,12 +14,12 @@ begin
   select id, city_id into isb, city from public.nodes where code = 'ISB-HUB-01';
   insert into auth.users (id, email) values (u_a, 'rr-a@example.test'), (u_b, 'rr-b@example.test'),
     (u_c, 'rr-c@example.test'), (u_d, 'rr-d@example.test'), (u_e, 'rr-e@example.test'),
-    (u_fi, 'rr-fi@example.test'), (u_s, 'rr-s@example.test');
+    (u_fi, 'rr-fi@example.test'), (u_f2, 'rr-f2@example.test'), (u_s, 'rr-s@example.test');
   insert into public.profiles (id, full_name, phone) values (u_a, 'Ahmed', '+923005550001'), (u_b, 'Bilal', '+923005550002'),
     (u_c, 'Sana', '+923005550003'), (u_d, 'Danish', '+923005550004'), (u_e, 'Erum', '+923005550005'),
-    (u_fi, 'Fin', null), (u_s, 'Shop', null)
+    (u_fi, 'Fin', null), (u_f2, 'Fin Two', null), (u_s, 'Shop', null)
   on conflict (id) do update set phone = excluded.phone;
-  insert into public.role_assignments (profile_id, role) values (u_fi, 'finance');
+  insert into public.role_assignments (profile_id, role) values (u_fi, 'finance'), (u_f2, 'finance');
   insert into public.sellers (business_name, status, kyc_status, pickup_city_id, phone, pickup_address)
   values ('Shop One', 'active', 'approved', city, '+923009990000', 'Shop 1, Blue Area') returning id into sid;
   insert into public.riders (profile_id, home_node_id, kind)
@@ -101,7 +101,12 @@ begin
   assert (select count(*) from public.rider_referrals) = 0, 'D: C sees none';
   perform set_config('request.jwt.claims', json_build_object('sub', u_fi, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   assert public.decide_rider_referral(u_d, true, 'ok') = 'note', 'D: note needed';
-  assert public.decide_rider_referral(u_d, true, 'Cash handed in next morning, slip checked') = 'ok', 'D: approved';
+  -- Two people: the first approval waits; the same person cannot be the second; another finance person pays.
+  assert public.decide_rider_referral(u_d, true, 'Cash handed in next morning, slip checked') = 'first_approval', 'D: first approval';
+  assert not exists (select 1 from public.rider_referral_credits where referred_rider_id = u_d and kind = 'REFERRER'), 'D: not paid yet';
+  assert public.decide_rider_referral(u_d, true, 'Approving again myself') = 'same_person', 'D: not the same person';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_f2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  assert public.decide_rider_referral(u_d, true, 'Checked the deposit slip too') = 'ok', 'D: second person pays';
   assert (select count(*) from public.rider_referral_credits where referred_rider_id = u_d and kind = 'REFERRER') = 1, 'D: paid once';
 
   raise exception 'ALL_TESTS_PASSED';
