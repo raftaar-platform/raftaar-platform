@@ -80,6 +80,9 @@ export default async function RiderPage({
           <Link className="rx-btn rx-btn--secondary" href={`/rider/local?lang=${lang}`}>
             {lang === "ur" ? "دکانوں کی فوری ڈیلیوری" : "Shop deliveries now"}
           </Link>{" "}
+          <Link className="rx-btn rx-btn--secondary" href={`/rider/rewards?lang=${lang}`}>
+            {lang === "ur" ? "انعامات اور پوائنٹس" : "Rewards and points"}
+          </Link>{" "}
           <Link className="rx-btn rx-btn--secondary" href={`/rider/refer?lang=${lang}`}>
             {lang === "ur" ? "رائیڈر کو دعوت، Rs 1,500 کمائیں" : "Invite a rider, earn Rs 1,500"}
           </Link>
