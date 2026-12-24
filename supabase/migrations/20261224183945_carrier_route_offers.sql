@@ -101,7 +101,7 @@ begin
   if exists (select 1 from public.carrier_offer_bags where bag_id = any (bags)) then
     raise exception 'BAG_USED' using errcode = 'unique_violation';
   end if;
-  select split_part(code, '-', 2) into oc from public.nodes where id = p_origin;
+  select split_part(code, '-', 1) into oc from public.nodes where id = p_origin;
   insert into public.carrier_route_offers
     (code, origin_node_id, destination_node_id, travel_date, max_weight_kg, created_by)
   values ('RO-' || oc || '-' || lpad(nextval('private.route_offer_seq')::text, 6, '0'),
