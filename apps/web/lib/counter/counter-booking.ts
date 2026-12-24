@@ -18,6 +18,25 @@ export type CounterError =
   | "no_rates"
   | "failed";
 
+/** One-step payment choice on the counter (T-551): cash, or a wallet picked directly. */
+export type PayChoice = "cash" | WalletProvider;
+export const PAY_CHOICES: readonly PayChoice[] = ["cash", ...WALLET_PROVIDERS];
+export const WALLET_LABEL: Record<WalletProvider, string> = {
+  jazzcash: "JazzCash",
+  easypaisa: "Easypaisa",
+};
+/** The form fields the existing counter actions read (method, provider). */
+export function payFields(choice: PayChoice): {
+  method: PayMethod;
+  provider: WalletProvider | null;
+} {
+  return choice === "cash"
+    ? { method: "cash", provider: null }
+    : { method: "wallet", provider: choice };
+}
+/** Every wallet we take today needs its transaction ID; cash never does. */
+export const needsRef = (choice: PayChoice): boolean => choice !== "cash";
+
 export const isWalletProvider = (v: unknown): v is WalletProvider =>
   v === "jazzcash" || v === "easypaisa";
 

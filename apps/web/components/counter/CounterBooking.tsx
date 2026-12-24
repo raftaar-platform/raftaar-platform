@@ -4,10 +4,10 @@ import { useActionState, useEffect, useState } from "react";
 import { type CounterState, counterBook } from "../../app/counter/actions";
 import { previewPrice } from "../../app/seller/book/actions";
 import type { QuoteView } from "../../lib/booking/booking";
-import { WALLET_PROVIDERS } from "../../lib/counter/counter-booking";
 import { COUNTER_BOOKING_TEXT } from "../../lib/counter/counter-booking-text";
 import { Banner } from "../ui/Feedback";
 import { useSavedBuyer } from "../booking/useSavedBuyer";
+import { PayPicker } from "./PayPicker";
 
 const rs = (minor: number) => `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;
 
@@ -29,7 +29,6 @@ export function CounterBooking({
     error: null,
   });
   const [f, setF] = useState({ city: "", weight: "", declared: "" });
-  const [method, setMethod] = useState<"cash" | "wallet">("cash");
   const [fromScale, setFromScale] = useState(false);
   const [quote, setQuote] = useState<QuoteView | null>(null);
   const saved = useSavedBuyer({ node, onCity: (city) => setF((x) => ({ ...x, city })) });
@@ -199,55 +198,7 @@ export function CounterBooking({
           <legend className="rx-field__label" style={{ fontWeight: 700 }}>
             {t.payment}
           </legend>
-          <div className="rx-plist__slots" role="radiogroup" aria-label={t.payment}>
-            <label className="rx-plist__slot">
-              <input
-                type="radio"
-                name="method"
-                value="cash"
-                checked={method === "cash"}
-                onChange={() => setMethod("cash")}
-              />{" "}
-              {t.cash}
-            </label>
-            <label className="rx-plist__slot">
-              <input
-                type="radio"
-                name="method"
-                value="wallet"
-                checked={method === "wallet"}
-                onChange={() => setMethod("wallet")}
-              />{" "}
-              {t.wallet}
-            </label>
-          </div>
-          {method === "wallet" ? (
-            <>
-              <select
-                name="provider"
-                className="rx-input"
-                aria-label={t.provider}
-                required
-                defaultValue="jazzcash"
-              >
-                {WALLET_PROVIDERS.map((p) => (
-                  <option key={p} value={p}>
-                    {p === "jazzcash" ? "JazzCash" : "Easypaisa"}
-                  </option>
-                ))}
-              </select>
-              <input
-                name="ref"
-                className="rx-input rx-ltr"
-                dir="ltr"
-                placeholder={t.ref}
-                aria-label={t.ref}
-                required
-                maxLength={40}
-              />
-              <p className="rx-field__hint">{t.refHint}</p>
-            </>
-          ) : null}
+          <PayPicker label={t.payment} cash={t.cash} refLabel={t.ref} refHint={t.refHint} />
         </fieldset>
 
         <div
