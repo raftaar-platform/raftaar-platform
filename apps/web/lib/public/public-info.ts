@@ -133,13 +133,15 @@ export const LAUNCHES: readonly CityLaunch[] = [
   },
   {
     city: { en: "Sadiqabad", ur: "صادق آباد" },
-    status: "next",
-    when: { en: "Mid-February 2027", ur: "فروری 2027 کا وسط" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [{ en: "Aslam Town", ur: "اسلم ٹاؤن" }],
   },
   {
     city: { en: "Taxila", ur: "ٹیکسلا" },
-    status: "planned",
-    when: { en: "Riders and outlets joining now", ur: "رائیڈرز اور آؤٹ لیٹس شامل ہو رہے ہیں" },
+    status: "live",
+    when: LIVE_NOTE,
+    points: [{ en: "New City Phase II, F Block", ur: "نیو سٹی فیز 2، ایف بلاک" }],
   },
 ];
 
