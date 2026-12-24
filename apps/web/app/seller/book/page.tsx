@@ -6,6 +6,7 @@ import { BookingClosed } from "../../../components/seller/BookingClosed";
 import { BookingForm } from "../../../components/seller/BookingForm";
 import { SellerNav } from "../../../components/seller/SellerNav";
 import { gateFor, loadBookingContext } from "../../../lib/booking/booking-context";
+import { loadLastParcelDefaults } from "../../../lib/booking/last-parcel";
 import { BOOKING_TEXT } from "../../../lib/booking/booking-text";
 import { BULK_TEXT } from "../../../lib/booking/bulk-text";
 import { supabaseServer } from "../../../lib/supabase/server";
@@ -33,6 +34,7 @@ export default async function BookPage({
   const gate = gateFor(ctx);
   if (gate === "no_seller") redirect(`/seller/onboarding?lang=${lang}`);
   const cities = (cityData ?? []) as { id: string; name: string }[];
+  const last = ctx.seller ? await loadLastParcelDefaults(supabase, ctx.seller) : null;
   const other = lang === "ur" ? "en" : "ur";
 
   return (
@@ -57,6 +59,7 @@ export default async function BookPage({
               <BookingForm
                 lang={lang}
                 cities={cities}
+                last={last}
                 pickupCity={ctx.pickupCity}
                 codLimitMinor={ctx.codLimitMinor}
                 bookingKey={crypto.randomUUID()}

@@ -124,8 +124,14 @@ export function IncidentDesk({
           <ul className="rx-info-list">
             {closed.map((i) => (
               <li key={i.id}>
-                {t.kinds[i.kind]} · <span className="rx-ltr">{i.crate}</span>
-                {i.awb ? <span className="rx-ltr"> · {i.awb}</span> : null} · {i.note}
+                {t.kinds[i.kind]} · <span className="rx-ltr rx-nowrap">{i.crate}</span>
+                {i.awb ? (
+                  <>
+                    {" · "}
+                    <span className="rx-ltr rx-nowrap">{i.awb}</span>
+                  </>
+                ) : null}{" "}
+                · {i.note}
                 <HubPhotoStrip lang={lang} photos={photos[String(i.id)] ?? []} />
               </li>
             ))}
