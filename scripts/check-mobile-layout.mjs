@@ -56,6 +56,7 @@ const probe = () => {
   for (const el of document.querySelectorAll(targets)) {
     const r = el.getBoundingClientRect();
     if (!r.width || getComputedStyle(el).visibility === "hidden") continue;
+    if (el.classList.contains("rx-sr-only")) continue; // hidden input behind a visible label
     if (r.height < 43.5)
       small.push(
         `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} "${(el.textContent ?? "").trim().slice(0, 20)}" (${Math.round(r.height)}px)`,
@@ -67,6 +68,7 @@ const probe = () => {
     const cs = getComputedStyle(el);
     if (cs.overflowY !== "hidden" && cs.overflow !== "hidden") continue;
     if (cs.textOverflow === "ellipsis" || !el.getClientRects().length) continue;
+    if (el.classList.contains("rx-sr-only") || el.clientWidth <= 1) continue; // screen-reader text
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim());
     if (own && el.scrollHeight > el.clientHeight + 2)
       cut.push(`${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`);
@@ -86,7 +88,11 @@ const browser = await chromium.launch(
 );
 let bad = 0;
 for (const width of WIDTHS) {
-  const page = await browser.newPage({ viewport: { width, height: 800 } });
+  const page = await browser.newPage({
+    viewport: { width, height: 800 },
+    hasTouch: true,
+    isMobile: true,
+  });
   for (const u of await urls()) {
     for (const url of [u, `${u}${u.includes("?") ? "&" : "?"}lang=ur`]) {
       await page.goto(url, { waitUntil: "networkidle", timeout: 45000 });
