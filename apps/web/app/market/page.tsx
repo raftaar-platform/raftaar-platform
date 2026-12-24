@@ -42,7 +42,11 @@ function Item({ item, lang, city }: { item: MarketItem; lang: Lang; city: string
           ) : null}
         </p>
         {off ? <span className="rx-chip">{t.off(off)}</span> : null}
-        <p className="rx-mkt__meta">{item.same_city ? t.sameCity : t.from(item.from_city)}</p>
+        <p className="rx-mkt__meta">
+          {item.same_city
+            ? t.sameCity
+            : t.from(item.area ? `${item.area}, ${item.from_city}` : item.from_city)}
+        </p>
         {item.stock === "low" ? <p className="rx-mkt__meta">{t.low}</p> : null}
       </Link>
     </li>

@@ -8,6 +8,7 @@ declare
 begin
   select id, city_id into isb, city from public.nodes where code = 'ISB-HUB-01';
   select id into other_city from public.cities where id <> city and active limit 1;
+  update public.nodes set active = true where id = isb;  -- fresh databases start with sites closed
   insert into public.sellers (business_name, status, kyc_status, pickup_city_id) values ('Ahmed Store', 'active', 'approved', city) returning id into sel;
   insert into public.fulfilment_skus (seller_id, code, name) values (sel, 'TSHIRT-M', 'Cotton T-shirt M') returning id into sku;
   insert into public.fulfilment_skus (seller_id, code, name) values (sel, 'MUG', 'Mug') returning id into sku2;
@@ -32,6 +33,7 @@ begin
   assert r -> 'items' -> 0 ->> 'id' = l1::text and (r -> 'items' -> 0 ->> 'same_city')::boolean, 'B: same city';
   assert r -> 'items' -> 0 ->> 'stock' = 'in_stock', 'B: stock hint';
   assert not (r -> 'items' -> 0 ? 'seller_id') and not (r -> 'items' -> 0 ? 'qty'), 'B: no private fields';
+  assert r -> 'items' -> 0 ->> 'source' = 'hub' and r -> 'items' -> 0 ->> 'shop' = 'Ahmed Store', 'B: source and shop';
   -- C. filters and search (English and Urdu), other city
   assert jsonb_array_length(public.market_browse(city, 'beauty') -> 'items') = 0, 'C: category filter';
   assert jsonb_array_length(public.market_browse(city, null, 'shirt') -> 'items') = 1, 'C: search en';

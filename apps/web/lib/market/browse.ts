@@ -5,6 +5,9 @@ import { SUPABASE_URL, supabaseKey } from "../supabase/config";
 
 export type StockHint = "in_stock" | "low" | "out";
 
+/** Where a listing comes from: stock at our hub today; local shops later (T-568/T-569). */
+export type ListingSource = "hub" | "local_shop";
+
 export interface MarketCity {
   readonly id: string;
   readonly name: string;
@@ -26,6 +29,11 @@ export interface MarketItem {
   readonly from_city: string;
   readonly same_city: boolean;
   readonly stock: StockHint;
+  readonly source: ListingSource;
+  readonly shop: string;
+  /** Shop photo and area/bazaar, set once local-shop listings exist. */
+  readonly shop_photo: string | null;
+  readonly area: string | null;
 }
 
 export interface MarketProduct {
@@ -42,6 +50,9 @@ export interface MarketProduct {
   readonly from_city: string;
   readonly from_city_id: string;
   readonly stock: StockHint;
+  readonly source: ListingSource;
+  readonly shop_photo: string | null;
+  readonly area: string | null;
 }
 
 function client() {

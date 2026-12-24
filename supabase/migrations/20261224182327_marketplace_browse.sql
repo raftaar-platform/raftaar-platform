@@ -3,6 +3,10 @@
 -- descriptions, price, return days, the shop's business name, the hub's city and a stock hint
 -- (in_stock / low / out). Never the seller's id, phone, address, SKU code, bin or exact stock.
 -- No cart, no reservations and no money change in this slice.
+-- Founder direction: listings will later also come from local shops (shop photo, area, products
+-- with photos), not only fulfilment stock at our hubs. The public shape already carries that:
+-- 'source' ('hub' today; 'local_shop' later), 'shop_photo' and 'area' (null until then), so the
+-- browse pages will not need to change when local shops arrive (T-568/T-569).
 
 -- Stock of a listing at its hub: units of the SKU in that hub's bins.
 create function private.market_listing_qty(p_sku uuid, p_node uuid) returns int
@@ -48,6 +52,7 @@ begin
              'id', l.id, 'title_en', l.title_en, 'title_ur', l.title_ur,
              'price_minor', l.price_minor, 'compare_at_minor', l.compare_at_minor,
              'category', cat.slug, 'from_city', c.name, 'same_city', n.city_id = p_city,
+             'source', 'hub', 'shop', s.business_name, 'shop_photo', null, 'area', null,
              'stock', private.market_stock_hint(private.market_listing_qty(l.fulfilment_sku_id, l.node_id))
            ) as j
       from public.market_listings l
@@ -81,6 +86,7 @@ language sql stable security definer set search_path = '' as $$
            'return_days', l.return_days,
            'category', jsonb_build_object('slug', cat.slug, 'name_en', cat.name_en, 'name_ur', cat.name_ur),
            'shop', s.business_name, 'from_city', c.name, 'from_city_id', c.id,
+           'source', 'hub', 'shop_photo', null, 'area', null,
            'stock', private.market_stock_hint(private.market_listing_qty(l.fulfilment_sku_id, l.node_id)))
     from public.market_listings l
     join public.market_categories cat on cat.id = l.category_id and cat.active and not cat.banned

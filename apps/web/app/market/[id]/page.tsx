@@ -119,7 +119,9 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
                 <dd>
                   <span dir="auto">{p.shop}</span>
                   <br />
-                  <small className="rx-muted">{t.from(p.from_city)}</small>
+                  <small className="rx-muted">
+                    {t.from(p.area ? `${p.area}, ${p.from_city}` : p.from_city)}
+                  </small>
                 </dd>
               </div>
               <div>
