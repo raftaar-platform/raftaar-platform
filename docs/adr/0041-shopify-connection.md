@@ -35,3 +35,23 @@ idempotency key `shopify-<order id>` makes a double press book once), then creat
 fulfillment with our tracking number and link (`notifyCustomer: true`). COD is collected only
 for orders paid with Shopify's cash-on-delivery method, for the amount still owed. Weight comes
 from the order (500 g if missing); the city must match one of our cities by name.
+
+## Slice 3 (T-544): install from Shopify and expiring tokens
+
+- **Install from Shopify.** Shopify opens our app URL (`/seller/shopify`) with a signed link
+  (`shop`, `timestamp`, `hmac`). The page hands it to `/api/shopify/install`, which checks the
+  signature and that the timestamp is within a day, then goes straight into OAuth: the merchant
+  never types a shop name (App Store rule 2.3.1). If they are not signed in to Raftaar, the shop
+  is kept for 30 minutes in an httpOnly cookie signed with the app secret, and after sign-in
+  (or seller sign-up) `/seller/shopify` shows "Finish connecting". Opening the app from Shopify
+  when that store is already connected just shows the page. The typed store name stays as a
+  fallback for direct connections.
+- **Expiring offline tokens.** The code exchange sends `expiring=1`; Shopify returns a 1-hour
+  access token and a 90-day refresh token that rotates on every refresh. Both expiry times and
+  the refresh token are stored next to the access token, in columns no app role can select.
+  Before each call to the store (`freshShopifyToken`) we refresh 5 minutes early with
+  `grant_type=refresh_token`; `save_shopify_tokens` stores the new pair only if the token it
+  replaces is still current, so two refreshes at once cannot overwrite a newer pair. Stores
+  connected before T-544 are migrated once with Shopify's token exchange
+  (`subject_token_type` = offline access token, `expiring=1`); if that call fails the old token
+  keeps working and we try again next time.

@@ -44,19 +44,19 @@ The route checks Shopify's signature first: wrong signature → **401**, signed 
 
 Checked against Shopify's App Store requirements (24 Dec 2026). Gaps in our build:
 
-| Requirement                                                                                                                                                 | Status                                                                                                        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Mandatory compliance webhooks with HMAC (privacy)                                                                                                           | Done (this file + route).                                                                                     |
-| Install starts from Shopify; never ask the merchant to type a shop domain (2.3.1)                                                                           | **Gap**: `/seller/shopify` asks for the shop name. Needs install from the App Store link straight into OAuth. |
-| OAuth right after install, redirect to app UI, repeat on reinstall (2.3.2–2.3.4)                                                                            | Mostly done; reinstall path to test.                                                                          |
-| Expiring offline access tokens (3.1.2)                                                                                                                      | **Gap**: we store a non-expiring offline token. Move to expiring tokens with refresh.                         |
-| Embedded app with latest App Bridge (2.2.3, wording says "all apps")                                                                                        | **To confirm with Shopify**; we are a standalone app.                                                         |
-| Charges only through Shopify Billing (1.2.1)                                                                                                                | We do not charge through the app (shipping is billed by Raftaar per parcel); confirm with review.             |
-| Only needed scopes (3.2)                                                                                                                                    | Done (3 scopes).                                                                                              |
-| Listing: demo screencast (English), real screenshots, working test login without OTP, emergency contact, privacy policy (https://raftaarexpress.pk/privacy) | Founder to prepare once the gaps are closed.                                                                  |
+| Requirement                                                                                                                                                 | Status                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mandatory compliance webhooks with HMAC (privacy)                                                                                                           | Done (this file + route).                                                                                         |
+| Install starts from Shopify; never ask the merchant to type a shop domain (2.3.1)                                                                           | Done (T-544): the signed install link goes straight into OAuth; typing is only a fallback for direct connections. |
+| OAuth right after install, redirect to app UI, repeat on reinstall (2.3.2–2.3.4)                                                                            | Mostly done; reinstall path to test.                                                                              |
+| Expiring offline access tokens (3.1.2)                                                                                                                      | Done (T-544): expiring tokens with rotating refresh; old tokens migrated on first use.                            |
+| Embedded app with latest App Bridge (2.2.3, wording says "all apps")                                                                                        | **To confirm with Shopify**; we are a standalone app.                                                             |
+| Charges only through Shopify Billing (1.2.1)                                                                                                                | We do not charge through the app (shipping is billed by Raftaar per parcel); confirm with review.                 |
+| Only needed scopes (3.2)                                                                                                                                    | Done (3 scopes).                                                                                                  |
+| Listing: demo screencast (English), real screenshots, working test login without OTP, emergency contact, privacy policy (https://raftaarexpress.pk/privacy) | Founder to prepare once the gaps are closed.                                                                      |
 
-Recommendation: keep direct connections for the pilot; close the two gaps above in a later
-slice, then submit.
+Both gaps above were closed in T-544. Before submitting: confirm the embedded App Bridge
+question with Shopify, test reinstall, and prepare the listing.
 
 Sources: [Privacy law compliance](https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance),
 [App Store requirements](https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements),

@@ -10,6 +10,8 @@ import {
   type ShopifyOrder,
 } from "../../../lib/shopify/orders";
 import { isUuid } from "../../../lib/shared/format";
+import { shopifyConfig } from "../../../lib/shopify/config";
+import { freshShopifyToken } from "../../../lib/shopify/session";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export async function disconnectShopify(fd: FormData): Promise<void> {
@@ -27,8 +29,7 @@ export async function bookShopifyOrder(fd: FormData): Promise<void> {
   const back = (r: string): never => redirect(`/seller/shopify?${new URLSearchParams({ r })}`);
   if (!isUuid(seller) || !/^gid:\/\/shopify\/Order\/\d+$/.test(order)) return back("book_failed");
   const supabase = await supabaseServer();
-  const { data: tok } = await supabase.rpc("shopify_token", { p_seller: seller });
-  const t = tok as { shop?: string; token?: string } | null;
+  const t = await freshShopifyToken(supabase, seller, shopifyConfig());
   const shop = t?.shop;
   const token = t?.token;
   if (!shop || !token) return back("not_connected");
