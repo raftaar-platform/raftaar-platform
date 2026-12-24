@@ -45,6 +45,13 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       "Raftaar Express delivery rates: same city from Rs 157 for 0.5 kg, all charges included. Same-province and other-province prices up to 2 kg.",
   },
   {
+    path: "/market",
+    priority: 0.7,
+    changeFrequency: "weekly",
+    description:
+      "Raftaar marketplace: shop from Pakistani sellers whose stock is already at our hubs. Pay cash on delivery; see the delivery day before you order.",
+  },
+  {
     path: "/cities",
     priority: 0.8,
     changeFrequency: "weekly",
