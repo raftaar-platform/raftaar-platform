@@ -10,6 +10,9 @@ export type TrackResult =
       readonly origin_city: string | null;
       readonly destination_city: string | null;
       readonly delivered_at: string | null;
+      /** T-520: promised delivery date (YYYY-MM-DD) once picked up, and whether the fee was credited for lateness. */
+      readonly promised_on?: string | null;
+      readonly late_credited?: boolean;
       /** Bus or truck leg (T-156), once the parcel is on a manifest. */
       readonly linehaul?: {
         readonly bilty: string | null;
