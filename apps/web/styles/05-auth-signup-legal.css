@@ -1,0 +1,287 @@
+/* Sign-in polish, seller sign-up and KYC, legal pages and 404, staff two-step, Urdu typography. Loaded in this order by app/globals.css; later files win ties. */
+
+/* Sign-in page polish (founder feedback, 30 Nov) */
+.rx-auth {
+  max-width: 480px;
+  padding-block: 20px 48px;
+}
+.rx-auth__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.rx-langswitch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: var(--rx-radius-pill);
+  border: 1px solid var(--rx-line);
+  background: var(--rx-surface);
+  color: var(--rx-indigo);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  line-height: 1.6;
+}
+.rx-langswitch:lang(en) {
+  font-family: var(--rx-font-body, inherit);
+}
+.rx-auth__title {
+  font-family: var(--rx-font-heading);
+  font-size: clamp(24px, 6.2vw, 32px);
+  line-height: 1.25;
+  margin: 0 0 8px;
+  color: var(--rx-ink);
+}
+.rx-auth [dir="rtl"] .rx-auth__title,
+.rx-auth[dir="rtl"] .rx-auth__title {
+  font-family: var(--rx-font-urdu);
+  font-size: clamp(22px, 5.6vw, 28px);
+  line-height: 1.9;
+}
+.rx-auth__lead {
+  margin: 0 0 16px;
+  color: var(--rx-ink-muted);
+  font-size: 16px;
+}
+.rx-auth__trust {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--rx-ink-muted);
+  text-align: center;
+}
+.rx-auth__help {
+  margin: 6px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .rx-footer {
+    padding-block: 14px;
+    font-size: 13px;
+  }
+  .rx-footer__inner {
+    justify-content: center;
+    text-align: center;
+  }
+  .rx-footer__links {
+    justify-content: center;
+    gap: 6px 14px;
+  }
+  .rx-social {
+    gap: 6px;
+  }
+  .rx-social__link {
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+}
+
+/* Seller sign-up and KYC (T-052) */
+.rx-kyc {
+  max-width: 820px;
+}
+.rx-kyc__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.rx-kyc__note {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--rx-surface-muted);
+}
+.rx-kyc__steps {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.rx-kyc-step__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.rx-kyc-step__num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--rx-surface-muted);
+  color: var(--rx-indigo);
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.rx-kyc-step__num.is-done {
+  background: var(--rx-indigo);
+  color: #fff;
+}
+.rx-kyc__form + .rx-kyc__form {
+  margin-top: 20px;
+}
+.rx-kyc__fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.rx-kyc__fields:disabled {
+  opacity: 0.6;
+}
+.rx-kyc__file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.rx-kyc__file input[type="file"] {
+  max-width: 100%;
+}
+.rx-kyc-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+}
+.rx-kyc-facts dt {
+  color: var(--rx-ink-muted);
+}
+.rx-kyc-facts dd {
+  margin: 0;
+}
+.rx-kyc-flags {
+  margin: 0 0 12px;
+  padding: 10px 14px 10px 30px;
+  border-radius: 12px;
+  background: #fff4e5;
+  color: var(--rx-red-dark);
+}
+
+/* ---------- Legal pages and 404 (T-099) ---------- */
+.rx-legal {
+  max-width: 760px;
+  padding-block: 48px 64px;
+  line-height: 1.7;
+}
+.rx-legal h1 {
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: clamp(28px, 5vw, 40px);
+  margin-block-end: 12px;
+}
+.rx-legal h2 {
+  font-size: 20px;
+  margin-block: 32px 8px;
+}
+.rx-legal p {
+  margin-block: 0 12px;
+}
+.rx-legal__summary {
+  font-size: 18px;
+}
+.rx-legal__updated {
+  opacity: 0.7;
+  font-size: 14px;
+}
+.rx-notfound {
+  text-align: center;
+  padding-block: 72px 96px;
+}
+.rx-notfound__code {
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: clamp(88px, 22vw, 160px);
+  font-weight: 700;
+  line-height: 1;
+  margin: 0;
+  color: #2e0970;
+  opacity: 0.12;
+}
+.rx-notfound h1 {
+  margin-block: 8px 12px;
+}
+.rx-notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-block-start: 28px;
+}
+
+/* ---------- Staff two-step sign-in (T-051) ---------- */
+.rx-mfa__setup {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+.rx-mfa__setup img {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  border: 1px solid rgba(46, 9, 112, 0.15);
+}
+.rx-mfa__manual {
+  font-size: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rx-mfa__manual code {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Urdu typography polish (T-101) ---------- */
+/* Nastaliq letters sit low in their line box and its spaces are narrow. These rules centre
+   Urdu text inside boxes (buttons, pills, tabs, table cells), give words a little room, and
+   line up Urdu labels with English values. Checked at 390 and 1280 px. */
+[dir="rtl"] {
+  word-spacing: 0.08em;
+}
+[dir="rtl"] .rx-btn {
+  line-height: 1.6;
+  padding-block: 7px 13px;
+}
+[dir="rtl"] .rx-btn--lg {
+  padding-block: 9px 17px;
+}
+[dir="rtl"] .rx-chip {
+  line-height: 1.55;
+  padding: 1px 12px 5px;
+}
+[dir="rtl"] .rx-tab,
+[dir="rtl"] .rx-dash__navitem,
+[dir="rtl"] .rx-langswitch {
+  line-height: 1.6;
+  padding-block: 6px 11px;
+}
+[dir="rtl"] .rx-tab {
+  font-size: 16px;
+}
+[dir="rtl"] .rx-table th,
+[dir="rtl"] .rx-table td {
+  vertical-align: middle;
+  line-height: 1.7;
+}
+[dir="rtl"] .rx-table th {
+  padding-block: 8px 12px;
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  [dir="rtl"] .rx-table td {
+    align-items: center;
+    min-height: 40px;
+  }
+}
+/* Numbers, codes and amounts keep Latin spacing inside Urdu text. */
+[dir="rtl"] .rx-ltr {
+  word-spacing: normal;
+}

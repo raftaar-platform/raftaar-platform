@@ -1,0 +1,194 @@
+/* Investors and partners page, status tags, leadership cards. Loaded in this order by app/globals.css; later files win ties. */
+
+/* Investors and partners page (T-094) */
+.rx-h3 {
+  font-family: var(--rx-font-heading);
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+.rx-inv-hero {
+  background:
+    radial-gradient(1000px 360px at 85% 0%, rgb(230 0 0 / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--rx-surface-muted), var(--rx-surface));
+}
+.rx-inv-hero .rx-h1 {
+  margin: 16px 0;
+}
+.rx-inv-band {
+  background: var(--rx-surface-muted);
+}
+.rx-inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.rx-inv-grid--4 {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.rx-inv-card {
+  display: flex;
+  flex-direction: column;
+  border-top: 4px solid var(--rx-red);
+}
+.rx-inv-card p {
+  flex: 1;
+  color: var(--rx-ink-muted);
+  margin: 0 0 16px;
+}
+.rx-inv-link {
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--rx-indigo);
+  text-decoration: none;
+}
+.rx-inv-built {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--rx-surface);
+  border: 1px solid var(--rx-line);
+}
+.rx-inv-built span {
+  color: var(--rx-ink-muted);
+  font-size: 15px;
+}
+.rx-inv-roadmap {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 12px;
+}
+.rx-inv-roadmap li {
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--rx-line);
+  border-inline-start: 4px solid var(--rx-line);
+}
+.rx-inv-roadmap li.is-done {
+  border-inline-start-color: var(--rx-indigo);
+}
+.rx-inv-roadmap__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.rx-inv-roadmap__phase {
+  font-weight: 700;
+  color: var(--rx-red);
+}
+.rx-inv-roadmap p {
+  margin: 6px 0 0;
+  color: var(--rx-ink-muted);
+}
+.rx-inv-steps {
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 17px;
+}
+/* Small status tag for light backgrounds */
+.rx-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--rx-radius-pill);
+  background: var(--rx-surface-muted);
+  border: 1px solid var(--rx-line);
+  color: var(--rx-indigo);
+  font-size: 13px;
+  font-weight: 600;
+}
+.rx-tag--done {
+  background: var(--rx-indigo);
+  border-color: var(--rx-indigo);
+  color: #fff;
+}
+.rx-tag--brand {
+  background: #fff;
+  color: var(--rx-red-dark);
+  border-color: var(--rx-red);
+}
+
+/* Leadership cards and social links (T-097) */
+.rx-team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.rx-team__card {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.rx-team__photo {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--rx-surface-muted);
+}
+.rx-team__initials {
+  display: grid;
+  place-items: center;
+  background: var(--rx-indigo);
+  color: #fff;
+  font-family: var(--rx-font-heading);
+  font-size: 36px;
+  font-weight: 700;
+}
+.rx-team__role {
+  margin: 0 0 8px;
+  color: var(--rx-red-dark);
+  font-weight: 600;
+}
+.rx-team__bio {
+  margin: 0 0 8px;
+  color: var(--rx-ink-muted);
+}
+@media (max-width: 480px) {
+  .rx-team__card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+.rx-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-social__link {
+  padding: 6px 14px;
+  border-radius: var(--rx-radius-pill);
+  border: 1px solid var(--rx-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rx-indigo);
+  text-decoration: none;
+  background: var(--rx-surface);
+}
+.rx-social__link:hover {
+  border-color: var(--rx-indigo);
+}
+.rx-footer__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.rx-social--dark .rx-social__link {
+  background: transparent;
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.35);
+}
+.rx-social--dark .rx-social__link:hover {
+  border-color: #fff;
+}

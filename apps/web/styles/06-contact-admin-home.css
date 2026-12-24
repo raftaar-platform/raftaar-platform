@@ -1,0 +1,155 @@
+/* Contact page, application number, admin home. Loaded in this order by app/globals.css; later files win ties. */
+
+/* ---------- Contact page, application number, admin home (T-100) ---------- */
+.rx-contact {
+  max-width: 880px;
+  padding-block: 48px 64px;
+}
+.rx-contact h1 {
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: clamp(30px, 5vw, 42px);
+  margin: 0 0 8px;
+}
+.rx-contact__lead {
+  font-size: 17px;
+  color: var(--rx-ink-muted);
+  margin: 0 0 6px;
+}
+.rx-contact__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-block: 28px 36px;
+}
+.rx-contact__item {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(46, 9, 112, 0.12);
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(46, 9, 112, 0.06);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.rx-contact__item:hover {
+  border-color: var(--rx-indigo);
+  transform: translateY(-1px);
+}
+.rx-contact__label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #e30613;
+}
+.rx-contact__value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--rx-indigo);
+  overflow-wrap: anywhere;
+}
+.rx-contact__hint {
+  font-size: 13px;
+  color: var(--rx-ink-muted);
+}
+.rx-contact__more h2 {
+  font-size: 19px;
+  margin: 24px 0 6px;
+}
+.rx-contact__more p {
+  margin: 0;
+}
+.rx-ref-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 12px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2e0970, #4b1aa3);
+  color: #fff;
+}
+.rx-ref-card p {
+  margin: 0;
+}
+.rx-ref-card__label {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.rx-ref-card__number {
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.rx-ref-card__body {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.rx-ref-card .rx-btn {
+  background: #fff;
+}
+.rx-admin__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-block: 20px;
+}
+.rx-admin__tile {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(46, 9, 112, 0.12);
+  color: inherit;
+  text-decoration: none;
+}
+a.rx-admin__tile:hover {
+  border-color: var(--rx-indigo);
+}
+.rx-admin__tile--alert {
+  border-color: #e30613;
+  background: #fff5f5;
+}
+.rx-admin__value {
+  font-family: var(--rx-font-grotesk), sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--rx-indigo);
+}
+.rx-admin__tile--alert .rx-admin__value {
+  color: #e30613;
+}
+.rx-admin__label {
+  font-size: 14px;
+  color: var(--rx-ink-muted);
+}
+.rx-admin__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+}
+.rx-admin__soon {
+  font-size: 14px;
+  color: var(--rx-ink-muted);
+}
+.rx-admin__invite {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+}
+@media (max-width: 700px) {
+  .rx-admin__invite {
+    grid-template-columns: 1fr;
+  }
+}

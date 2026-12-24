@@ -1,0 +1,520 @@
+/* Hub desk, rider run, buyer link, edit booking, staff, counter, jobs, drop-off, rider wallet. Loaded in this order by app/globals.css; later files win ties. */
+
+/* ---------- Hub desk (T-111) ---------- */
+.rx-hub__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-hub__scan {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+.rx-hub__results,
+.rx-hub__ready {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rx-hub__results li,
+.rx-hub__ready li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f5fb;
+}
+.rx-hub__results li.is-ok {
+  background: #e9f7ee;
+}
+.rx-hub__results li.is-bad {
+  background: var(--rx-danger-bg);
+}
+.rx-hub__ready label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rx-hub__ready input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--rx-indigo);
+}
+.rx-hub__area {
+  flex: 1 1 160px;
+  color: var(--rx-ink-muted);
+  overflow-wrap: anywhere;
+}
+.rx-hub__dispatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* ---------- Rider run (T-112): big targets, one card per parcel ---------- */
+.rx-run {
+  max-width: 640px;
+}
+.rx-run__card {
+  display: grid;
+  gap: 10px;
+}
+.rx-run__card p {
+  margin: 0;
+}
+.rx-run__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.rx-run__name {
+  font-size: 20px;
+  font-weight: 700;
+}
+.rx-run__cod {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--rx-red-dark);
+}
+.rx-run__cod.is-none {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--rx-ink-muted);
+}
+.rx-run__quick,
+.rx-run__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rx-run__quick .rx-btn,
+.rx-run__actions .rx-btn {
+  min-height: 56px; /* T-067: thumb-sized */
+  font-size: 1.05rem;
+}
+/* T-067 one-handed: on phones the confirm buttons stay at the bottom, within thumb reach */
+@media (max-width: 640px) {
+  .rx-run__flow .rx-run__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    background: var(--rx-surface, #fff);
+    box-shadow: 0 -6px 12px rgb(0 0 0 / 0.06);
+  }
+  .rx-run__actions .rx-btn {
+    flex: 1 1 100%;
+  }
+}
+.rx-voice {
+  min-height: 44px;
+}
+.rx-run__flow {
+  display: grid;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rx-border, #ece9f5);
+}
+.rx-run__photo {
+  cursor: pointer;
+  justify-content: center;
+}
+.rx-run__verify {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rx-run__verify legend {
+  float: left;
+  width: 100%;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.rx-run__otp {
+  font-size: 28px;
+  letter-spacing: 0.4em;
+  text-align: center;
+  max-width: 260px;
+}
+
+/* T-056 buyer confirmation link */
+.rx-buyer {
+  max-width: 560px;
+}
+.rx-buyer__stack {
+  display: grid;
+  gap: 16px;
+}
+.rx-buyer__stage {
+  font-weight: 700;
+  color: var(--rx-indigo, #2e0970);
+  margin: 4px 0 12px;
+}
+.rx-buyer__facts {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.rx-buyer__facts dt {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.rx-buyer__facts dd {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.rx-buyer__done {
+  color: #0a7a3d;
+  font-weight: 700;
+}
+.rx-buyer__reasons {
+  display: grid;
+  gap: 8px;
+}
+.rx-buyer__warn {
+  color: #b00020;
+  font-weight: 700;
+}
+.rx-buyer__row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* T-057 edit / cancel booking */
+.rx-edit {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+.rx-edit__row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.rx-edit__versions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.rx-edit__version {
+  border-top: 1px solid rgba(46, 9, 112, 0.12);
+  padding-top: 12px;
+}
+.rx-edit__version p {
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.rx-plist__edit {
+  margin-inline-start: 8px;
+  font-size: 0.9rem;
+}
+
+/* T-118 mobile polish: footer at the bottom on short pages, bulk upload buttons */
+body:has(> .rx-footer) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+body:has(> .rx-footer) > * {
+  width: 100%;
+}
+body:has(> .rx-footer) > .rx-footer {
+  margin-top: auto;
+}
+@media (max-width: 520px) {
+  .rx-bulk__upload > .rx-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .rx-bulk__single {
+    margin-inline: auto;
+  }
+}
+
+/* T-053 staff management */
+.rx-staff {
+  display: grid;
+  gap: 16px;
+}
+.rx-staff__sub {
+  font-size: 1rem;
+  margin: 12px 0 4px;
+}
+.rx-staff__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.rx-staff__list li {
+  overflow-wrap: anywhere;
+}
+.rx-staff__act {
+  display: inline-block;
+  margin-inline-start: 8px;
+}
+.rx-staff__act > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+.rx-staff__act[open] {
+  display: block;
+  margin: 8px 0;
+}
+.rx-staff__row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.rx-staff__ok {
+  color: #0a7a3d;
+}
+.rx-staff__warn {
+  color: #b00020;
+}
+
+/* T-059 counter app shell */
+/* T-062 rider outbox */
+.rx-outbox {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 12px;
+}
+.rx-outbox:empty {
+  display: none;
+}
+.rx-counter__grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+/* T-070 background jobs */
+.rx-jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.rx-jobs__err {
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--rx-surface-muted);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rx-jobs__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-jobs__form .rx-input {
+  flex: 1 1 220px;
+}
+.rx-counter__nodes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.rx-counter__checks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.rx-counter__checks .is-ok {
+  color: #0a7a3d;
+  font-weight: 700;
+}
+.rx-counter__scan {
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
+}
+.rx-counter__scans {
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+  font-family: ui-monospace, monospace;
+}
+.rx-counter__weight {
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin: 12px 0 4px;
+  min-height: 1.2em;
+}
+.rx-counter__row {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.rx-counter__tips {
+  padding-inline-start: 20px;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 4px;
+}
+.rx-counter__err {
+  color: #b00020;
+  font-weight: 600;
+  margin: 6px 0 0;
+}
+
+/* Seller drop-off (T-061) */
+.rx-counter__dropoff {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+}
+.rx-counter__receipts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rx-counter__receipts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--rx-border, #e2e8f0);
+  border-radius: 10px;
+}
+.rx-counter__scans .is-bad {
+  color: var(--rx-danger, #b91c1c);
+}
+.rx-receipt__dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.rx-receipt__dl dd {
+  margin: 0;
+}
+.rx-receipt__awbs {
+  margin: 4px 0;
+  padding-inline-start: 20px;
+  font:
+    600 12px/1.5 ui-monospace,
+    monospace;
+  columns: 2;
+}
+.rx-receipt__note {
+  font-size: 11px;
+  margin: 8px 0 0;
+}
+
+/* T-117 seller UI polish at phone width */
+@media (max-width: 900px) {
+  /* Every section visible at once: wrap instead of a hidden sideways scroll. */
+  .rx-dash__nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .rx-dash__navitem {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 9px 12px;
+  }
+  .rx-dash__main {
+    padding-top: 20px;
+  }
+}
+@media (max-width: 640px) {
+  /* Card rows: label on one side, all values grouped on the other; empty cells hidden. */
+  .rx-table td {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .rx-table td::before {
+    margin-inline-end: auto;
+  }
+  .rx-table td:empty {
+    display: none;
+  }
+  .rx-table tr.is-picked {
+    background: #f6f2fd;
+  }
+  .rx-plist__tag {
+    margin-inline-start: 0;
+  }
+  .rx-plist__edit {
+    margin-inline-start: 0;
+    padding: 4px 12px;
+    border: 1px solid var(--rx-line);
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+}
+@media (max-width: 520px) {
+  /* Dashboard numbers: first two side by side, money full width. */
+  .rx-dash__main .rx-grid:has(> .rx-stat) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rx-dash__main .rx-grid:has(> .rx-stat) > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .rx-stat {
+    padding: 16px;
+  }
+  .rx-dash__head .rx-pills {
+    width: 100%;
+  }
+  .rx-dash__head .rx-pills .rx-btn--brand {
+    flex: 1 1 auto;
+  }
+}
+
+/* T-066 rider wallet */
+.rx-wallet__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.rx-wallet__grid dt {
+  font-size: 0.85rem;
+  color: var(--rx-muted, #555);
+}
+.rx-wallet__grid dd {
+  margin: 2px 0 0;
+  font-size: 1.15rem;
+}
+.rx-wallet__bar {
+  width: 100%;
+  height: 10px;
+  margin-bottom: 8px;
+}

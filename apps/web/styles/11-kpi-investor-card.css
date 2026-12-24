@@ -1,0 +1,143 @@
+/* KPI dashboard, investor founder card. Loaded in this order by app/globals.css; later files win ties. */
+
+/* KPI dashboard (T-147) */
+.rx-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.rx-kpi {
+  border-top: 6px solid #c9c9c9;
+}
+.rx-kpi--good {
+  border-top-color: #1a9e55;
+}
+.rx-kpi--bad {
+  border-top-color: #ec0702;
+}
+.rx-kpi__title {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.rx-kpi__value {
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+/* Investor page: founder contact card (founder feedback, 23 Dec). */
+.rx-founder {
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(46, 9, 112, 0.16);
+  align-self: flex-start;
+}
+.rx-founder__head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 22px 22px 20px;
+  background: linear-gradient(135deg, #2e0970 0%, #4b14a8 100%);
+  color: #fff;
+}
+.rx-founder__photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ff7705;
+  flex: none;
+}
+.rx-founder__kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffb877;
+}
+.rx-founder__name {
+  margin: 2px 0;
+  font-size: 22px;
+  line-height: 1.15;
+  color: #fff;
+}
+.rx-founder__role {
+  margin: 0;
+  font-size: 14px;
+  color: #ddd2f5;
+}
+.rx-founder__body {
+  padding: 18px 22px 22px;
+}
+.rx-founder__ways {
+  display: grid;
+  gap: 10px;
+}
+.rx-founder__way {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  min-height: 56px;
+  border: 1.5px solid #e6e0f2;
+  border-radius: 14px;
+  color: #1a1230;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.rx-founder__way:hover,
+.rx-founder__way:focus-visible {
+  border-color: #2e0970;
+  background: #f6f3fc;
+}
+.rx-founder__way svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  flex: none;
+  border-radius: 10px;
+  background: #f1ecfb;
+  fill: none;
+  stroke: #2e0970;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rx-founder__way > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rx-founder__way strong {
+  font-size: 15px;
+}
+.rx-founder__way span span {
+  font-size: 14px;
+  color: #5b5275;
+  overflow-wrap: anywhere;
+}
+.rx-founder__way--main {
+  background: #c80600;
+  border-color: #c80600;
+  color: #fff;
+}
+.rx-founder__way--main:hover,
+.rx-founder__way--main:focus-visible {
+  background: #a30500;
+  border-color: #a30500;
+}
+.rx-founder__way--main svg {
+  background: rgba(255, 255, 255, 0.18);
+  stroke: #fff;
+}
+.rx-founder__way--main span span {
+  color: #fff;
+}
+.rx-founder__note {
+  margin: 14px 0 12px;
+  font-size: 14px;
+  color: #5b5275;
+}
