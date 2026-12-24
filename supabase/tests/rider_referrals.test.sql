@@ -1,4 +1,5 @@
--- T-075 (ADR 0038): rider referrals. Self (same phone) and rings blocked; new rider gets Rs 500
+-- T-075 (ADR 0038): rider referrals. Self-referral and rings blocked (phone and CNIC are unique per
+-- account, so a second account with the same ones cannot exist); new rider gets Rs 500
 -- at 50 deliveries; referrer gets Rs 1,500 at 100 deliveries after a 14-day hold, unless the new
 -- rider still holds cash (then finance decides). Always rolls back; success = ERROR: ALL_TESTS_PASSED.
 do $$
@@ -15,7 +16,7 @@ begin
     (u_c, 'rr-c@example.test'), (u_d, 'rr-d@example.test'), (u_e, 'rr-e@example.test'),
     (u_fi, 'rr-fi@example.test'), (u_s, 'rr-s@example.test');
   insert into public.profiles (id, full_name, phone) values (u_a, 'Ahmed', '+923005550001'), (u_b, 'Bilal', '+923005550002'),
-    (u_c, 'Sana', '+923005550001'), (u_d, 'Danish', '+923005550004'), (u_e, 'Erum', '+923005550005'),
+    (u_c, 'Sana', '+923005550003'), (u_d, 'Danish', '+923005550004'), (u_e, 'Erum', '+923005550005'),
     (u_fi, 'Fin', null), (u_s, 'Shop', null)
   on conflict (id) do update set phone = excluded.phone;
   insert into public.role_assignments (profile_id, role) values (u_fi, 'finance');
@@ -31,13 +32,11 @@ begin
   update public.riders set active = true where profile_id in (u_a, u_b, u_c, u_d, u_e);
 
   execute 'set local role authenticated';
-  -- A. codes; self, same phone, ring, too late
+  -- A. codes; self, ring, too late
   perform set_config('request.jwt.claims', json_build_object('sub', u_a, 'role', 'authenticated')::text, true);
   code_a := public.my_rider_referral_code();
   assert code_a ~ '^RD-[A-HJ-NP-Z2-9]{6}$' and public.my_rider_referral_code() = code_a, 'A: stable code';
   assert public.apply_rider_referral_code(code_a) = 'self', 'A: self';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_c, 'role', 'authenticated')::text, true);
-  assert public.apply_rider_referral_code(code_a) = 'self', 'A: same phone';
   perform set_config('request.jwt.claims', json_build_object('sub', u_e, 'role', 'authenticated')::text, true);
   assert public.apply_rider_referral_code(code_a) = 'too_late', 'A: joined 40 days ago';
   perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);
