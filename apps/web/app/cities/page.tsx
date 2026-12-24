@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DeliveryCounter } from "../../components/DeliveryCounter";
 import { InfoPage } from "../../components/InfoPage";
-import { LAUNCHES, type LaunchStatus } from "../../lib/public/public-info";
+import { citySlug, LAUNCHES, LIVE_CITIES, type LaunchStatus } from "../../lib/public/public-info";
 import { pageMeta } from "../../lib/public/seo";
 
 export const metadata: Metadata = pageMeta("/cities", "Cities and pickup points");
@@ -16,7 +16,7 @@ const LABEL: Record<LaunchStatus, string> = {
 export default function CoveragePage() {
   return (
     <InfoPage
-      kicker="Live in 10 cities"
+      kicker={`Live in ${LIVE_CITIES.length} cities`}
       title="Cities we serve"
       titleUr="ہمارے شہر"
       lead="Drop off or pick up parcels at our points below. Every city has verified riders and partner outlets, and we keep opening new ones."
@@ -27,7 +27,13 @@ export default function CoveragePage() {
         {LAUNCHES.map((c) => (
           <li key={c.city.en} className={`rx-city rx-city--${c.status}`}>
             <span className="rx-city__tag">{LABEL[c.status]}</span>
-            <span className="rx-city__name">{c.city.en}</span>
+            <span className="rx-city__name">
+              {c.status === "live" ? (
+                <Link href={`/cities/${citySlug(c.city.en)}`}>{c.city.en}</Link>
+              ) : (
+                c.city.en
+              )}
+            </span>
             <span className="rx-urdu rx-city__ur" lang="ur" dir="rtl">
               {c.city.ur}
             </span>

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { GUIDES } from "../lib/public/guides";
+import { citySlug, LAUNCHES } from "../lib/public/public-info";
 import { PUBLIC_PAGES, SITE_UPDATED, SITE_URL } from "../lib/public/site-map";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,5 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
-  return [...pages, ...guides];
+  const cities = LAUNCHES.filter((c) => c.status === "live").map((c) => ({
+    url: `${SITE_URL}/cities/${citySlug(c.city.en)}`,
+    lastModified: SITE_UPDATED,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+  return [...pages, ...guides, ...cities];
 }

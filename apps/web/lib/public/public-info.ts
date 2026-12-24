@@ -147,6 +147,13 @@ export const LAUNCHES: readonly CityLaunch[] = [
 
 export const LIVE_CITIES = LAUNCHES.filter((c) => c.status === "live").map((c) => c.city.en);
 
+/** URL name of a city: "Rahim Yar Khan" -> "rahim-yar-khan" (T-537 city pages). */
+export const citySlug = (en: string): string =>
+  en
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export interface Faq {
   readonly q: { readonly en: string; readonly ur: string };
   readonly a: { readonly en: string; readonly ur: string };

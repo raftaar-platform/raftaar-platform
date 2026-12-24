@@ -1,20 +1,11 @@
 /** SEO helpers: per-page metadata and JSON-LD structured data. Pure, no I/O. */
 import type { Metadata } from "next";
 import { CONTACT, SOCIAL } from "./contact";
+import { LIVE_CITIES } from "./public-info";
 import { PUBLIC_PAGES, SITE_URL } from "./site-map";
 
-export const SERVED_CITIES = [
-  "Islamabad",
-  "Rawalpindi",
-  "Wah Cantt",
-  "Hasan Abdal",
-  "Peshawar",
-  "Karak",
-  "Multan",
-  "Rahim Yar Khan",
-  "Khanpur",
-  "Liaquatpur",
-] as const;
+/** Live cities, from the one list on /cities (lib/public/public-info.ts). */
+export const SERVED_CITIES = LIVE_CITIES;
 
 /** Description and canonical URL for a public page listed in site-map.ts. */
 export function pageMeta(path: string, title?: string): Metadata {
