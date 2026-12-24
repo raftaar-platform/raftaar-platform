@@ -58,6 +58,16 @@ export default async function DukaanPage({
           </Link>
         </div>
         <p className="rx-muted">{t.intro}</p>
+        <p className="rx-dukaan__online">
+          <Link className="rx-btn rx-btn--secondary" href={`/dukaan/shop?lang=${lang}`}>
+            🏪 {lang === "ur" ? "میری دکان آن لائن" : "My shop online"}
+          </Link>
+          {shop ? (
+            <Link className="rx-btn rx-btn--secondary" href={`/dukaan/products?lang=${lang}`}>
+              🛍️ {lang === "ur" ? "مارکیٹ پر سامان" : "Products on the marketplace"}
+            </Link>
+          ) : null}
+        </p>
         {shop ? (
           <DukaanApp lang={lang} shop={shop} />
         ) : (
