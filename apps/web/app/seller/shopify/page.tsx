@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 import { pkTime } from "../../../lib/shared/format";
-import { shopifyConfig } from "../../../lib/shopify/config";
+import { cookies } from "next/headers";
+import { PENDING_COOKIE, shopifyConfig } from "../../../lib/shopify/config";
+import { readPending } from "../../../lib/shopify/oauth";
+import { freshShopifyToken } from "../../../lib/shopify/session";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { bookingKey, openOrders, type ShopifyOrder } from "../../../lib/shopify/orders";
 import { rs } from "../../../lib/shared/format";
@@ -70,6 +73,13 @@ export default async function SellerShopifyPage({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
+  // T-544: Shopify opens the app URL with a signed install link (shop, timestamp, hmac). Hand it
+  // to the install route before anything else, signed in or not.
+  if (typeof sp.hmac === "string" && typeof sp.shop === "string") {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) if (typeof v === "string") q.set(k, v);
+    redirect(`/api/shopify/install?${q}`);
+  }
   const supabase = await supabaseServer();
   const {
     data: { user },
@@ -90,7 +100,13 @@ export default async function SellerShopifyPage({
     .eq("seller_id", any)
     .maybeSingle();
   const c = conn as { shop: string; connected_at: string } | null;
-  const ready = shopifyConfig() !== null;
+  const cfg = shopifyConfig();
+  const ready = cfg !== null;
+  const pendingRaw = (await cookies()).get(PENDING_COOKIE)?.value ?? "";
+  const pending =
+    !conn && cfg && pendingRaw
+      ? await readPending(pendingRaw, cfg.clientSecret, Math.floor(Date.now() / 1000))
+      : null;
   const rawR = typeof sp.r === "string" ? sp.r : "";
   const r = RESULT[rawR] ?? bookResult(rawR);
 
@@ -99,9 +115,8 @@ export default async function SellerShopifyPage({
   let ordersError = false;
   const booked = new Map<string, string>();
   if (c && own) {
-    const { data: tok } = await supabase.rpc("shopify_token", { p_seller: own });
-    const t = tok as { shop?: string; token?: string } | null;
-    if (t?.shop && t.token) {
+    const t = await freshShopifyToken(supabase, own, shopifyConfig());
+    if (t) {
       try {
         orders = await openOrders(t.shop, t.token);
       } catch {
@@ -197,26 +212,45 @@ export default async function SellerShopifyPage({
         {c ? null : !ready ? (
           <Banner tone="info">{RESULT.not_ready?.text}</Banner>
         ) : own ? (
-          <form
-            action="/api/shopify/install"
-            method="get"
-            className="rx-card rx-crates__box"
-            style={{ display: "grid", gap: 12 }}
-          >
-            <label className="rx-field">
-              <span className="rx-field__label">Your store name</span>
-              <input
-                className="rx-input rx-ltr"
-                name="shop"
-                required
-                maxLength={80}
-                placeholder="myshop.myshopify.com"
-              />
-            </label>
-            <button className="rx-btn rx-btn--primary" type="submit">
-              Connect Shopify
-            </button>
-          </form>
+          <>
+            {pending ? (
+              <section className="rx-card" style={{ display: "grid", gap: 12, marginBottom: 16 }}>
+                <p style={{ margin: 0 }}>
+                  You started installing Raftaar Express from Shopify for{" "}
+                  <strong className="rx-ltr">{pending}</strong>.
+                </p>
+                <a
+                  className="rx-btn rx-btn--primary"
+                  href={`/api/shopify/install?${new URLSearchParams({ shop: pending })}`}
+                >
+                  Finish connecting
+                </a>
+              </section>
+            ) : null}
+            <p className="rx-field__hint" style={{ margin: "0 0 8px" }}>
+              Easiest: install Raftaar Express from your Shopify admin. Or connect by store name:
+            </p>
+            <form
+              action="/api/shopify/install"
+              method="get"
+              className="rx-card rx-crates__box"
+              style={{ display: "grid", gap: 12 }}
+            >
+              <label className="rx-field">
+                <span className="rx-field__label">Your store name</span>
+                <input
+                  className="rx-input rx-ltr"
+                  name="shop"
+                  required
+                  maxLength={80}
+                  placeholder="myshop.myshopify.com"
+                />
+              </label>
+              <button className="rx-btn rx-btn--primary" type="submit">
+                Connect Shopify
+              </button>
+            </form>
+          </>
         ) : (
           <p>Only the shop owner can connect a store.</p>
         )}

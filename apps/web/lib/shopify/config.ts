@@ -19,3 +19,7 @@ export function shopifyConfig(): ShopifyConfig | null {
 }
 
 export const STATE_COOKIE = "rx_shopify_state";
+
+/** T-544: shop waiting to be connected after the merchant signs in (signed, 30 minutes). */
+export const PENDING_COOKIE = "rx_shopify_pending";
+export const PENDING_SECONDS = 1800;
