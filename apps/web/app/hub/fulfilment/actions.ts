@@ -13,6 +13,8 @@ const MSG: Record<string, string> = {
   not_found: "Not found.",
   not_empty: "Empty the bin before giving it to another seller.",
   seller: "Choose an active seller.",
+  advance:
+    "This seller's advance does not cover another bin yet. Ask finance to record the advance first.",
   sku: "Choose a product.",
   other_seller: "This bin belongs to another seller (or no seller). Assign it first.",
   qty: "Enter a quantity from 1 to 10,000.",

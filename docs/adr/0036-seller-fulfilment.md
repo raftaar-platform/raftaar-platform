@@ -34,7 +34,13 @@ Sellers want to keep stock with us so we pick, pack and ship (research and price
   Building this changes money handling, so the Product Specification Pack is updated in the
   same pull request.
 
+Advance amount approved by the founder on 24 Dec 2026 as proposed. Built in T-309:
+`record_fulfilment_advance` (finance, bank/wallet reference, Dr COMPANY_BANK / Cr
+SELLER_PREPAID), bins only when the advance covers them, and `post_fulfilment_fees` after the
+month ends (Dr SELLER_PREPAID then SELLER_PAYABLE / Cr FULFILMENT_REVENUE, once per
+seller-month). Screens: `/admin/fulfilment` (finance), advance shown on `/seller/fulfilment`.
+
 ## Still open
 
-- The advance amount (see above).
+- Sales tax on fulfilment services (tax adviser).
 - Branded packaging pre-payment, insurance for stock held, and the locked high-value cage.
