@@ -26,6 +26,7 @@ import {
 } from "../../lib/dukaan/dukaan-events";
 import { DUKAAN_TEXT, type DukaanLang } from "../../lib/dukaan/dukaan-text";
 import { Banner } from "../ui/Feedback";
+import "../../app/dukaan/bills.css";
 
 type View =
   | { kind: "list" }
