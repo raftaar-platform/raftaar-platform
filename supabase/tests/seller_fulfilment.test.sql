@@ -3,18 +3,19 @@
 -- Always rolls back; success = ERROR: ALL_TESTS_PASSED.
 do $$
 declare
-  st uuid := gen_random_uuid(); mg uuid := gen_random_uuid(); su uuid := gen_random_uuid(); su2 uuid := gen_random_uuid();
+  st uuid := gen_random_uuid(); mg uuid := gen_random_uuid(); fi uuid := gen_random_uuid(); su uuid := gen_random_uuid(); su2 uuid := gen_random_uuid();
   isb uuid; city uuid; sel uuid; sel2 uuid; b1 uuid; b2 uuid; sku uuid; sku2 uuid; o1 uuid; o2 uuid;
   awb1 text; awb2 text; r jsonb; mon date := date_trunc('month', current_date)::date;
 begin
   select id, city_id into isb, city from public.nodes where code = 'ISB-HUB-01';
-  insert into auth.users (id, email) values (st, 'ff-st@example.test'), (mg, 'ff-mg@example.test'),
+  insert into auth.users (id, email) values (fi, 'ff-fi@example.test'), (st, 'ff-st@example.test'), (mg, 'ff-mg@example.test'),
     (su, 'ff-s1@example.test'), (su2, 'ff-s2@example.test');
-  insert into public.profiles (id, full_name) values (st, 'FF Staff'), (mg, 'FF Manager'), (su, 'FF Seller'), (su2, 'FF Seller 2')
+  insert into public.profiles (id, full_name) values (fi, 'FF Finance'), (st, 'FF Staff'), (mg, 'FF Manager'), (su, 'FF Seller'), (su2, 'FF Seller 2')
   on conflict (id) do nothing;
   insert into public.sellers (business_name, status, kyc_status, pickup_city_id) values ('Ahmed Store', 'active', 'approved', city) returning id into sel;
   insert into public.sellers (business_name, status, kyc_status, pickup_city_id) values ('Other Store', 'active', 'approved', city) returning id into sel2;
   insert into public.role_assignments (profile_id, role, node_id) values (st, 'hub_staff', isb), (mg, 'hub_manager', isb);
+  insert into public.role_assignments (profile_id, role) values (fi, 'finance');
   insert into public.role_assignments (profile_id, role, seller_id) values (su, 'seller_owner', sel), (su2, 'seller_owner', sel2);
   insert into public.parcels (country_code, seller_id, booked_via, service, receiver_name, receiver_phone,
     receiver_address, receiver_city_id, weight_grams, currency, cod_amount_minor, delivery_fee_minor,
@@ -38,7 +39,9 @@ begin
   begin perform public.save_fulfilment_sku(sel2, 'X1', 'Not mine'); assert false, 'A: other seller';
   exception when insufficient_privilege then null; end;
 
-  -- B. hub staff add bins, assign them, receive counted stock
+  -- B. finance records the advance (T-309); hub staff add bins, assign them, receive counted stock
+  perform set_config('request.jwt.claims', json_build_object('sub', fi, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  assert public.record_fulfilment_advance(sel, 140000, 'ADV-FF-1') = 'ok', 'B: advance';
   perform set_config('request.jwt.claims', json_build_object('sub', st, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   assert exists (select 1 from public.fulfilment_sellers() x where x.id = sel), 'B: staff see seller names';
   assert public.add_fulfilment_bin(isb, 'a-01', 'BIN') = 'ok', 'B: bin';

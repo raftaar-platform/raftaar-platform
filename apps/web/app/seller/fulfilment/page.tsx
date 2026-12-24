@@ -55,6 +55,12 @@ export default async function SellerFulfilment({
       .limit(30),
     supabase.rpc("fulfilment_month", { p_seller: seller, p_month: month }),
   ]);
+  const { data: adv } = await supabase.rpc("fulfilment_advance_status", { p_seller: seller });
+  const advance = (adv ?? {}) as {
+    paid_minor?: number;
+    left_minor?: number;
+    needed_for_next_bin_minor?: number;
+  };
   const skuRows = (skus ?? []) as { id: string; code: string; name: string }[];
   const stockRows = (stock ?? []) as unknown as {
     sku_id: string;
@@ -123,7 +129,17 @@ export default async function SellerFulfilment({
         <p className="rx-muted" style={{ fontSize: 14 }}>
           Rates: receiving Rs 5 a unit (min Rs 200 a delivery); storage Rs 200 a bin or Rs 3,000 a
           pallet a month (first 30 days free); pick and pack Rs 30 an order + Rs 5 each extra item;
-          returns Rs 30. Estimate until the month closes.
+          returns Rs 30. Estimate until the month closes. After the month ends the fees are taken
+          from your advance first, then from your COD payout.
+        </p>
+
+        <h2 className="rx-h3">Advance</h2>
+        <p>
+          Paid <span className="rx-ltr">{rs(advance.paid_minor ?? 0)}</span> · left{" "}
+          <span className="rx-ltr">{rs(advance.left_minor ?? 0)}</span>. To hold one more bin, total
+          advance paid must reach{" "}
+          <span className="rx-ltr">{rs(advance.needed_for_next_bin_minor ?? 120000)}</span> (a month
+          of each bin plus Rs 1,000). Send it by bank or wallet and share the reference with us.
         </p>
 
         <h2 className="rx-h3">Products and stock</h2>
