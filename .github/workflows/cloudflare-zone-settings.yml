@@ -13,15 +13,23 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     env:
-      TOKEN: ${{ secrets.CLOUDFLARE_ZONE_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
-      ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      TOKEN: ${{ secrets.CLOUDFLARE_ZONE_TOKEN || secrets.CF_ZONE_TOKEN || secrets.CLOUDFLARE_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+      ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID || secrets.CF_ZONE_ID || secrets.ZONE_ID || secrets.CLOUDFLARE_ZONE }}
+      HAS: >-
+        zone_token=${{ secrets.CLOUDFLARE_ZONE_TOKEN != '' }} cf_zone_token=${{ secrets.CF_ZONE_TOKEN != '' }}
+        cloudflare_token=${{ secrets.CLOUDFLARE_TOKEN != '' }} cf_api_token=${{ secrets.CF_API_TOKEN != '' }}
+        zone_id=${{ secrets.CLOUDFLARE_ZONE_ID != '' }} cf_zone_id=${{ secrets.CF_ZONE_ID != '' }}
+        bare_zone_id=${{ secrets.ZONE_ID != '' }} cloudflare_zone=${{ secrets.CLOUDFLARE_ZONE != '' }}
     steps:
       - name: Turn off ECH and HTTP/3
         run: |
           set -u
           api=https://api.cloudflare.com/client/v4
+          echo "::notice::secrets present: $HAS"
+          echo "::notice::token check: $(curl -s -H "Authorization: Bearer $TOKEN" $api/user/tokens/verify | jq -c '{success, status: .result.status}')"
           if [ -z "$TOKEN" ]; then echo "::error::No Cloudflare token secret"; exit 1; fi
           if [ -z "$ZONE" ]; then
+            echo "::notice::zone lookup: $(curl -s -H "Authorization: Bearer $TOKEN" "$api/zones?name=raftaarexpress.pk" | jq -c '{success, count: .result_info.count, errors: [.errors[]?.message]}')"
             ZONE=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/zones?name=raftaarexpress.pk" | jq -r '.result[0].id // empty')
           fi
           if [ -z "$ZONE" ]; then echo "::error::Zone not found (check CLOUDFLARE_ZONE_ID or token zone access)"; exit 1; fi
