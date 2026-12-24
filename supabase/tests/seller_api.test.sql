@@ -42,11 +42,11 @@ begin
   perform set_config('request.jwt.claims', '{}', true);
   r := public.api_book_parcel(key, jsonb_build_object('receiver_name', 'Ali', 'receiver_phone', '+923001234569',
     'receiver_address', 'House 5, Street 6, G-10', 'city', 'islamabad', 'weight_grams', 500,
-    'cod_amount_minor', 150000, 'idempotency_key', 'api-test-0001'));
+    'cod_amount_minor', 0, 'idempotency_key', 'api-test-0001'));
   assert r ->> 'awb' ~ '^REPK' and (r ->> 'repeat')::boolean = false, 'B: booked ' || r::text;
   r2 := public.api_book_parcel(key, jsonb_build_object('receiver_name', 'Ali', 'receiver_phone', '+923001234569',
     'receiver_address', 'House 5, Street 6, G-10', 'city', 'Islamabad', 'weight_grams', 500,
-    'cod_amount_minor', 150000, 'idempotency_key', 'api-test-0001'));
+    'cod_amount_minor', 0, 'idempotency_key', 'api-test-0001'));
   assert r2 ->> 'awb' = r ->> 'awb' and (r2 ->> 'repeat')::boolean, 'B: idempotent';
   execute 'reset role';
   assert (select booked_via::text = 'api' and seller_id = sa from public.parcels where awb = r ->> 'awb'), 'B: api channel, own seller';
