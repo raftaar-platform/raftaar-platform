@@ -25,3 +25,13 @@ at deploy), and each seller approves it for their store once.
   connection; customer privacy topics need no action (no Shopify customer data is stored).
 - Next slice: list unfulfilled orders, "Book with Raftaar" per order (the normal seller booking
   rules), and create the Shopify fulfillment with our tracking number and link.
+
+## Slice 2: book from Shopify orders
+
+`/seller/shopify` lists the store's open, unfulfilled orders (Admin GraphQL `orders`, newest 25,
+read on each visit, nothing copied into our database). "Book with Raftaar" re-reads that order
+on the server, books it through the normal `book_parcel` (same prices, limits and checks; the
+idempotency key `shopify-<order id>` makes a double press book once), then creates the Shopify
+fulfillment with our tracking number and link (`notifyCustomer: true`). COD is collected only
+for orders paid with Shopify's cash-on-delivery method, for the amount still owed. Weight comes
+from the order (500 g if missing); the city must match one of our cities by name.
