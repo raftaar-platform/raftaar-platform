@@ -165,6 +165,9 @@
   gap: 8px;
 }
 .rx-social__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: var(--rx-radius-pill);
   border: 1px solid var(--rx-line);
