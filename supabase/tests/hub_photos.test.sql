@@ -67,7 +67,7 @@ begin
   assert n = 1, 'D: photo row cannot be deleted';
 
   -- E. finance reads rows and files; the other hub and a seller see nothing
-  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_fin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   select count(*) into n from public.hub_photos where node_id = isb;
   assert n = 2, 'E: finance sees photos';
   select count(*) into n from storage.objects where bucket_id = 'hub-photos' and name in (p1, p2);
