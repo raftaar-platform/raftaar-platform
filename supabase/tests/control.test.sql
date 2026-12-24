@@ -38,9 +38,10 @@ begin
       pod_lat = 33.7, pod_lng = 73.05, pod_accuracy_m = 10, delivered_at = now() where id = p1;
 
   -- buyer emails queued once per milestone
-  -- (the T-056 confirmation-link email is sent at booking and is not a milestone)
+  -- (the T-056 confirmation-link email is sent at booking and the T-535 rating email after
+  -- delivery; neither is a milestone)
   select count(*) into n from public.notifications
-  where recipient_email = 'buyer@example.test' and template <> 'buyer_confirm';
+  where recipient_email = 'buyer@example.test' and template not in ('buyer_confirm', 'delivery_rating');
   assert n = 2, 'out-for-delivery and delivered emails queued';
   select count(*) into n from public.notifications
   where recipient_email = 'buyer@example.test' and template <> 'buyer_confirm' and channel = 'EMAIL' and status = 'PENDING';

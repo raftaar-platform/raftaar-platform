@@ -30,7 +30,7 @@ grant select (parcel_id, rider_id, stars, comment, rated_at, created_at) on publ
 insert into public.email_templates (template, locale, subject, body) values
 ('delivery_rating', 'en', 'How was your delivery? ({{awb}})',
  E'Assalam-o-Alaikum {{name}},\n\nYour parcel {{awb}} from {{shop}} was delivered. How was it? Tap a star — it takes five seconds:\n{{link}}\n\nYour answer helps us reward good riders.\n\n—\nRaftaar Express · https://raftaarexpress.pk\nThis is an automated message; please do not reply.'),
-('delivery_rating', 'ur', 'آپ کی ڈیلیوری کیسی رہی؟ ({{awb}})',
+('delivery_rating', 'ur', 'Raftaar Express: آپ کی ڈیلیوری کیسی رہی؟ ({{awb}})',
  E'السلام علیکم {{name}}،\n\n{{shop}} کا آپ کا پارسل {{awb}} ڈیلیور ہو گیا۔ ڈیلیوری کیسی رہی؟ ایک ستارہ دبائیں، صرف پانچ سیکنڈ:\n{{link}}\n\nآپ کے جواب سے اچھے رائیڈرز کو انعام ملتا ہے۔\n\n—\nرفتار ایکسپریس · Raftaar Express\nhttps://raftaarexpress.pk\nیہ خودکار ای میل ہے، اس کا جواب نہ دیں۔ This is an automated message from Raftaar Express; please do not reply.');
 
 -- Delivered with a buyer email: make the rating link and queue the email.
