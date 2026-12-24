@@ -48,11 +48,36 @@ const probe = () => {
         `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} (${lh.toFixed(2)})`,
       );
   }
+  // T-042: tap targets at least 44 px tall (docs/ux/accessibility-checklist.md). Links inside a
+  // sentence are exempt, as WCAG 2.5.8 allows.
+  const small = [];
+  const targets =
+    'button, .rx-btn, select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), header a, nav a, footer a';
+  for (const el of document.querySelectorAll(targets)) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || getComputedStyle(el).visibility === "hidden") continue;
+    if (r.height < 43.5)
+      small.push(
+        `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} "${(el.textContent ?? "").trim().slice(0, 20)}" (${Math.round(r.height)}px)`,
+      );
+  }
+  // T-042: text cut off by a box too small for it (ellipsis is deliberate and allowed).
+  const cut = [];
+  for (const el of document.querySelectorAll("body *")) {
+    const cs = getComputedStyle(el);
+    if (cs.overflowY !== "hidden" && cs.overflow !== "hidden") continue;
+    if (cs.textOverflow === "ellipsis" || !el.getClientRects().length) continue;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim());
+    if (own && el.scrollHeight > el.clientHeight + 2)
+      cut.push(`${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`);
+  }
   return {
     scroll: document.documentElement.scrollWidth,
     W,
     out: out.slice(0, 5),
     urdu: urdu.slice(0, 5),
+    small: small.slice(0, 5),
+    cut: cut.slice(0, 5),
   };
 };
 
@@ -70,6 +95,14 @@ for (const width of WIDTHS) {
         bad += 1;
         console.warn(`WIDER THAN ${width}px: ${url} (page ${r.scroll}px) ${r.out.join(", ")}`);
       }
+      if (r.small.length) {
+        bad += 1;
+        console.warn(`TAP TARGET UNDER 44px: ${url} ${r.small.join(", ")}`);
+      }
+      if (r.cut.length) {
+        bad += 1;
+        console.warn(`TEXT CUT OFF: ${url} ${r.cut.join(", ")}`);
+      }
       if (r.urdu.length) {
         bad += 1;
         console.warn(`URDU LINE HEIGHT TOO TIGHT: ${url} ${r.urdu.join(", ")}`);
@@ -80,9 +113,9 @@ for (const width of WIDTHS) {
 }
 await browser.close();
 if (bad) {
-  console.warn(`${bad} page(s) do not fit a phone.`);
+  console.warn(`${bad} page(s) failed the phone layout checks.`);
   process.exit(1);
 }
 console.warn(
-  "All public pages fit 360 and 390 px phones in English and Urdu, with room for Urdu letters.",
+  "All public pages fit 360 and 390 px phones in English and Urdu: room for Urdu letters, 44 px tap targets, no cut-off text.",
 );
