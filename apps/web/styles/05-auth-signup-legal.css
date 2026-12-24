@@ -248,22 +248,26 @@
 [dir="rtl"] {
   word-spacing: 0.08em;
 }
-[dir="rtl"] .rx-btn {
-  line-height: 1.6;
-  padding-block: 7px 13px;
+/* T-539: 1.6 clipped tall letters (e.g. "کھینچیں"); 2.1 gives them room, padding stays a little
+   heavier below so the text still looks centred. */
+[dir="rtl"] .rx-btn,
+[dir="rtl"] button {
+  line-height: 2.1;
+  padding-block: 3px 8px;
+  overflow: visible;
 }
 [dir="rtl"] .rx-btn--lg {
-  padding-block: 9px 17px;
+  padding-block: 5px 11px;
 }
 [dir="rtl"] .rx-chip {
-  line-height: 1.55;
-  padding: 1px 12px 5px;
+  line-height: 2;
+  padding: 0 12px 3px;
 }
 [dir="rtl"] .rx-tab,
 [dir="rtl"] .rx-dash__navitem,
 [dir="rtl"] .rx-langswitch {
-  line-height: 1.6;
-  padding-block: 6px 11px;
+  line-height: 2.1;
+  padding-block: 2px 7px;
 }
 [dir="rtl"] .rx-tab {
   font-size: 16px;
@@ -271,7 +275,7 @@
 [dir="rtl"] .rx-table th,
 [dir="rtl"] .rx-table td {
   vertical-align: middle;
-  line-height: 1.7;
+  line-height: 2;
 }
 [dir="rtl"] .rx-table th {
   padding-block: 8px 12px;

@@ -369,6 +369,27 @@
   font-family: var(--rx-font-urdu);
   line-height: 1.9;
 }
+/* T-539: Nastaliq's tall letters (ک، گ، ھ، لام) clip or touch the line above when a component
+   sets its own tight line height. Every text element inside Urdu gets Urdu spacing, even where a
+   component rule set a Latin line height; buttons get room above and below the letters. Checked by
+   scripts/check-mobile-layout.mjs (Urdu line height) on every page. */
+[dir="rtl"]
+  :is(p, li, dd, dt, label, legend, small, span, a, strong, em, td, th, figcaption, blockquote) {
+  line-height: 2.1;
+}
+[dir="rtl"] :is(h1, h2, h3, h4, h5, h6, .rx-h1, .rx-h2, .rx-h3, .rx-card__title) {
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+[dir="rtl"] :is(.rx-field__label, .rx-field__hint, .rx-banner, .rx-banner__text) {
+  line-height: 2.1;
+}
+[dir="rtl"] :is(.rx-input, input, select, textarea) {
+  line-height: 2.1;
+}
+[dir="rtl"] :is(h1, h2, h3, h4, h5, h6, .rx-h1, .rx-h2, .rx-h3) + :is(p, .rx-lead, .rx-muted) {
+  margin-top: 0.4em;
+}
 /* Tracking numbers, phone numbers and amounts stay left-to-right inside Urdu text. */
 [dir="rtl"] .rx-track__input,
 [dir="rtl"] .rx-ltr {

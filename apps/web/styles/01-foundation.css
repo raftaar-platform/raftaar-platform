@@ -539,3 +539,11 @@ a:hover {
 .rx-table td.rx-empty::before {
   content: none;
 }
+
+/* T-539: no browser-default grey frame around grouped fields; cards and legends do the grouping. */
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
