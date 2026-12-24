@@ -97,3 +97,12 @@
   padding: 24px 0;
   color: var(--rx-ink-muted);
 }
+/* T-568: links to the shop's marketplace profile and products. */
+.rx-dukaan__online {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx-dukaan__online .rx-btn {
+  min-height: 48px;
+}

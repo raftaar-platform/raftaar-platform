@@ -13,6 +13,7 @@ export * from "./payout.js";
 export * from "./partner-terms.js";
 export * from "./freelance-limits.js";
 export * from "./fulfilment.js";
+export * from "./local-shop.js";
 export * from "./market-listing.js";
 export * from "./market-delivery.js";
 export * from "./operator-score.js";

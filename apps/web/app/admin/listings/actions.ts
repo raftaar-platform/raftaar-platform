@@ -30,3 +30,21 @@ export async function moderate(fd: FormData): Promise<void> {
     `/admin/listings?${new URLSearchParams({ msg: MSG[code] ?? "Only admins can check listings." })}`,
   );
 }
+
+/** Admin: approve a local shop profile (goes public) or reject it with a reason (T-568). */
+export async function moderateShop(fd: FormData): Promise<void> {
+  const id = String(fd.get("shop") ?? "");
+  const decision = fd.get("decision") === "approve" ? "approve" : "reject";
+  if (!UUID.test(id)) redirect("/admin/listings");
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("moderate_shop_profile", {
+    p_shop: id,
+    p_decision: decision,
+    p_reason: String(fd.get("reason") ?? ""),
+  });
+  revalidatePath("/admin/listings");
+  const code = error ? "error" : String(data);
+  redirect(
+    `/admin/listings?${new URLSearchParams({ msg: MSG[code] ?? "Only admins can check shops." })}`,
+  );
+}
