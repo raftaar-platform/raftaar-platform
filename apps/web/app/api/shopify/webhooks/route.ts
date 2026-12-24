@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { shopifyConfig } from "../../../../lib/shopify/config";
 import { shopDomain, webhookHmacOk } from "../../../../lib/shopify/oauth";
 import { supabaseServer } from "../../../../lib/supabase/server";
+import { webhookAction } from "../../../../lib/shopify/webhooks";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Shopify webhooks (T-303): app/uninstalled and the required privacy topics. Signature checked
- * first. We keep no Shopify customer data in this slice, so customer requests need no action;
- * an uninstalled or redacted shop is forgotten.
+ * Shopify webhooks (T-303): app/uninstalled and the three mandatory privacy topics
+ * (integrations/shopify/shopify.app.toml). Signature checked first (401 if wrong); every
+ * signed request gets 200 at once. What each topic does: lib/shopify/webhooks.ts.
  */
 export async function POST(req: Request): Promise<NextResponse> {
   const cfg = shopifyConfig();
@@ -23,7 +24,7 @@ export async function POST(req: Request): Promise<NextResponse> {
   if (!ok) return new NextResponse(null, { status: 401 });
   const topic = req.headers.get("x-shopify-topic") ?? "";
   const shop = shopDomain(req.headers.get("x-shopify-shop-domain") ?? "");
-  if (shop && (topic === "app/uninstalled" || topic === "shop/redact")) {
+  if (shop && webhookAction(topic) === "forget_shop") {
     const supabase = await supabaseServer();
     await supabase.rpc("shopify_shop_redact", { p_shop: shop });
   }

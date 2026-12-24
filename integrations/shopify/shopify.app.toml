@@ -1,0 +1,35 @@
+# Raftaar Express Shopify app (T-303, ADR 0041). Deployed with Shopify CLI:
+#   cd integrations/shopify && shopify app deploy
+# See docs/integrations/shopify-app-store.md. The real client_id is NOT kept here: the CLI
+# links this file to the app on first run (`shopify app config link`) and fills it in your
+# local copy only. Never commit a real client_id or any secret.
+name = "Raftaar Express"
+client_id = "SET_BY_SHOPIFY_CLI_LINK"
+application_url = "https://raftaarexpress.pk/seller/shopify"
+embedded = false
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = false
+
+[access_scopes]
+# Keep in step with SHOPIFY_SCOPES in apps/web/lib/shopify/oauth.ts (a test checks this).
+scopes = "read_orders,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders"
+use_legacy_install_flow = true
+
+[auth]
+redirect_urls = ["https://raftaarexpress.pk/api/shopify/callback"]
+
+[webhooks]
+api_version = "2026-07"
+
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled"]
+uri = "https://raftaarexpress.pk/api/shopify/webhooks"
+
+[[webhooks.subscriptions]]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "https://raftaarexpress.pk/api/shopify/webhooks"
+
+[pos]
+embedded = false
