@@ -33,12 +33,15 @@ jobs:
           sudo apt-get install -y -qq postgresql-client >/dev/null
           url="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
           status=0
+          echo "::notice::Fresh database started; running SQL tests"
           for f in supabase/tests/*.test.sql; do
             out=$(psql "$url" -X -q -f "$f" 2>&1 || true)
             if echo "$out" | grep -q "ALL_TESTS_PASSED"; then
               echo "PASS $f"
             else
               echo "FAIL $f"; echo "$out"; status=1
+              msg=$(echo "$out" | grep -v '^[[:space:]]*$' | tail -4 | tr '\n' ' ' | cut -c1-500 | sed 's/%/%25/g')
+              echo "::error::FAIL $(basename "$f") -- $msg"
             fi
           done
           exit $status
