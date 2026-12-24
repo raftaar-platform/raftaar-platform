@@ -518,3 +518,66 @@ body:has(> .rx-footer) > .rx-footer {
   height: 10px;
   margin-bottom: 8px;
 }
+
+/* Rider run v2 (T-514): today at a glance, stop numbers, cash in high contrast. */
+.rx-run__sum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.rx-run__sum div {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: var(--rx-radius-md);
+  background: var(--rx-bg-card);
+  border: 1px solid var(--rx-border);
+  box-shadow: var(--rx-elev-1);
+}
+.rx-run__sum dt {
+  font-size: var(--rx-type-caption);
+  color: var(--rx-text-muted);
+}
+[lang="ur"] .rx-run__sum dt {
+  font-size: var(--rx-type-small);
+  line-height: 1.8;
+}
+.rx-run__sum dd {
+  margin: 0;
+  font-family: var(--rx-font-heading);
+  font-size: var(--rx-type-heading);
+  font-weight: 700;
+  color: var(--rx-brand);
+}
+.rx-run__sum .is-cash {
+  background: var(--rx-warning-bg);
+  border-color: #ffe0c2;
+}
+.rx-run__sum .is-cash dd {
+  color: var(--rx-warning);
+}
+.rx-run__stop {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--rx-brand);
+  color: var(--rx-text-on-brand);
+  font-family: var(--rx-font-heading);
+  font-weight: 700;
+}
+.rx-run__awb {
+  flex: 1;
+  font-size: var(--rx-type-small);
+  color: var(--rx-text-muted);
+  letter-spacing: 0.04em;
+}
+.rx-run__cod:not(.is-none) {
+  padding: 10px 14px;
+  border-radius: var(--rx-radius-md);
+  background: var(--rx-warning-bg);
+  color: var(--rx-warning);
+  font-size: 24px;
+}
