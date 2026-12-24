@@ -1,0 +1,26 @@
+name: Integrations
+
+# T-303: the WooCommerce plugin — PHP syntax check and its helper tests (no WordPress needed).
+
+on:
+  pull_request:
+    paths: ["integrations/**", ".github/workflows/integrations.yml"]
+  push:
+    branches: [main]
+    paths: ["integrations/**", ".github/workflows/integrations.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  woocommerce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: PHP syntax
+        run: for f in $(find integrations/woocommerce -name '*.php'); do php -l "$f"; done
+      - name: Helper tests
+        run: php integrations/woocommerce/raftaar-express/tests/helpers-test.php
