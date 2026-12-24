@@ -6,7 +6,9 @@ import { Banner } from "../../../components/ui/Feedback";
 import { pkTime } from "../../../lib/shared/format";
 import { shopifyConfig } from "../../../lib/shopify/config";
 import { supabaseServer } from "../../../lib/supabase/server";
-import { disconnectShopify } from "./actions";
+import { bookingKey, openOrders, type ShopifyOrder } from "../../../lib/shopify/orders";
+import { rs } from "../../../lib/shared/format";
+import { bookShopifyOrder, disconnectShopify } from "./actions";
 
 export const metadata: Metadata = { title: "Shopify", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -29,7 +31,39 @@ const RESULT: Record<string, { tone: "success" | "danger" | "info"; text: string
   not_ready: { tone: "info", text: "Shopify connection is being set up. Please check back soon." },
 };
 
-/** Seller: connect a Shopify store (T-303 Shopify, slice 1). */
+const BOOK_ERR: Record<string, string> = {
+  name: "the customer's name is missing in Shopify",
+  phone: "the phone number is not a valid Pakistani mobile",
+  address: "the address is too short",
+  city: "we do not deliver to this city yet",
+  weight: "the weight is outside 1 g – 30 kg",
+  cod_limit: "the COD amount is above your limit",
+  not_approved: "your seller account is not approved yet",
+};
+
+/** Messages after "Book with Raftaar" (booked:AWB, booked_no_tracking:AWB, book:<reason>, …). */
+function bookResult(r: string): { tone: "success" | "danger" | "info"; text: string } | undefined {
+  const [kind, rest = ""] = r.split(":");
+  if (kind === "booked")
+    return { tone: "success", text: `Booked ${rest}. Tracking sent to Shopify.` };
+  if (kind === "booked_no_tracking")
+    return {
+      tone: "info",
+      text: `Booked ${rest}. Shopify did not accept the tracking; add it there by hand.`,
+    };
+  if (kind === "book")
+    return { tone: "danger", text: `Not booked: ${BOOK_ERR[rest] ?? "please try again"}.` };
+  const other: Record<string, string> = {
+    city: "Not booked: we could not match the city in this order to one of our cities.",
+    order_gone: "That order is no longer open in Shopify.",
+    shopify_down: "Shopify did not answer. Please try again.",
+    not_connected: "Connect your store first.",
+    book_failed: "Could not book. Please try again.",
+  };
+  return other[kind ?? ""] ? { tone: "danger", text: other[kind ?? ""] ?? "" } : undefined;
+}
+
+/** Seller: connect a Shopify store and book its orders (T-303 Shopify, slices 1–2). */
 export default async function SellerShopifyPage({
   searchParams,
 }: {
@@ -57,7 +91,36 @@ export default async function SellerShopifyPage({
     .maybeSingle();
   const c = conn as { shop: string; connected_at: string } | null;
   const ready = shopifyConfig() !== null;
-  const r = typeof sp.r === "string" ? RESULT[sp.r] : undefined;
+  const rawR = typeof sp.r === "string" ? sp.r : "";
+  const r = RESULT[rawR] ?? bookResult(rawR);
+
+  // T-303 slice 2: open orders from the connected store, and which ones are already booked.
+  let orders: ShopifyOrder[] = [];
+  let ordersError = false;
+  const booked = new Map<string, string>();
+  if (c && own) {
+    const { data: tok } = await supabase.rpc("shopify_token", { p_seller: own });
+    const t = tok as { shop?: string; token?: string } | null;
+    if (t?.shop && t.token) {
+      try {
+        orders = await openOrders(t.shop, t.token);
+      } catch {
+        ordersError = true;
+      }
+    }
+    if (orders.length) {
+      const { data: ps } = await supabase
+        .from("parcels")
+        .select("awb, booking_key")
+        .eq("seller_id", own)
+        .in(
+          "booking_key",
+          orders.map((o) => bookingKey(o.id)),
+        );
+      for (const p of (ps ?? []) as { awb: string; booking_key: string }[])
+        booked.set(p.booking_key, p.awb);
+    }
+  }
 
   return (
     <>
@@ -79,7 +142,8 @@ export default async function SellerShopifyPage({
               {pkTime(c.connected_at)}
             </p>
             <p className="rx-field__hint" style={{ margin: 0 }}>
-              Booking orders from this page arrives next; until then you can book with the API.
+              Open, unfulfilled orders are listed below. Book one and the tracking number goes back
+              to Shopify, which tells your customer.
             </p>
             {own ? (
               <form action={disconnectShopify}>
@@ -90,7 +154,47 @@ export default async function SellerShopifyPage({
               </form>
             ) : null}
           </section>
-        ) : !ready ? (
+        ) : null}
+        {c && own ? (
+          <section style={{ marginTop: 16 }}>
+            <h2 className="rx-h3">Orders to ship</h2>
+            {ordersError ? (
+              <Banner tone="warning">Could not load orders from Shopify. Try again shortly.</Banner>
+            ) : null}
+            {!ordersError && orders.length === 0 ? <p>No open orders waiting to ship.</p> : null}
+            <div style={{ display: "grid", gap: 12 }}>
+              {orders.map((o) => {
+                const awb = booked.get(bookingKey(o.id));
+                return (
+                  <article key={o.id} className="rx-card" style={{ display: "grid", gap: 6 }}>
+                    <strong>
+                      {o.name} · {o.receiver.name || "—"}
+                    </strong>
+                    <span className="rx-field__hint">
+                      {o.receiver.address || "No address"} · {o.receiver.city || "No city"} ·{" "}
+                      {(o.grams / 1000).toFixed(1)} kg ·{" "}
+                      {o.cod ? `COD ${rs(o.codMinor)}` : "Prepaid"}
+                    </span>
+                    {awb ? (
+                      <a href={`/track?awb=${awb}`} className="rx-ltr">
+                        Booked: {awb}
+                      </a>
+                    ) : (
+                      <form action={bookShopifyOrder}>
+                        <input type="hidden" name="seller" value={own} />
+                        <input type="hidden" name="order" value={o.id} />
+                        <button className="rx-btn rx-btn--primary" type="submit">
+                          Book with Raftaar
+                        </button>
+                      </form>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+        {c ? null : !ready ? (
           <Banner tone="info">{RESULT.not_ready?.text}</Banner>
         ) : own ? (
           <form
