@@ -27,7 +27,14 @@ jobs:
         with:
           version: 2.122.0
       - name: Start local Supabase (applies all migrations)
-        run: supabase start
+        run: |
+          set +e
+          supabase start 2>&1 | tee /tmp/start.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            echo "::error title=A migration failed on a fresh database::$(grep -iE 'error|failed' /tmp/start.log | tail -4 | tr '\n' ' ' | cut -c1-900)"
+          fi
+          exit $code
       - name: Run SQL tests on the fresh database
         run: |
           sudo apt-get install -y -qq postgresql-client >/dev/null
@@ -39,6 +46,8 @@ jobs:
               echo "PASS $f"
             else
               echo "FAIL $f"; echo "$out"; status=1
+              # Annotation so the failing test and its last lines show on the pull request itself.
+              echo "::error file=$f,title=SQL test failed::$(echo "$out" | grep -v '^\s*$' | tail -4 | tr '\n' ' ' | cut -c1-900)"
             fi
           done
           exit $status
