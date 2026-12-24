@@ -26,8 +26,12 @@ jobs:
           set -u
           api=https://api.cloudflare.com/client/v4
           echo "::notice::secrets present: $HAS"
+          shape=other; [[ "$TOKEN" =~ ^[0-9a-f]{32}$ ]] && shape="32-hex (looks like a Zone ID, not a token)"
+          [[ "$TOKEN" =~ [[:space:]] ]] && shape="$shape, has spaces or newlines"
+          echo "::notice::token length ${#TOKEN}, shape: $shape"
           echo "::notice::token check: $(curl -s -H "Authorization: Bearer $TOKEN" $api/user/tokens/verify | jq -c '{success, status: .result.status}')"
           if [ -z "$TOKEN" ]; then echo "::error::No Cloudflare token secret"; exit 1; fi
+          if [ -z "$ZONE" ] && [[ "$TOKEN" =~ ^[0-9a-f]{32}$ ]]; then echo "::error::CLOUDFLARE_ZONE_TOKEN holds a Zone ID. Put the Zone ID in CLOUDFLARE_ZONE_ID and an API token in CLOUDFLARE_ZONE_TOKEN"; exit 1; fi
           if [ -z "$ZONE" ]; then
             echo "::notice::zone lookup: $(curl -s -H "Authorization: Bearer $TOKEN" "$api/zones?name=raftaarexpress.pk" | jq -c '{success, count: .result_info.count, errors: [.errors[]?.message]}')"
             ZONE=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/zones?name=raftaarexpress.pk" | jq -r '.result[0].id // empty')
