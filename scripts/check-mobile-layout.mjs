@@ -1,5 +1,5 @@
 /* eslint-env node */
-/* global process, console */
+/* global process, console, fetch, document, getComputedStyle */
 // T-530: every public page must fit a 360 px phone in English and Urdu (no sideways scroll).
 // Usage: node scripts/check-mobile-layout.mjs [base-url]   (needs the playwright package)
 import { chromium } from "playwright";
