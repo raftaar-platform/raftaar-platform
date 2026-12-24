@@ -9,6 +9,7 @@ import { STATUS } from "../../lib/shared/status";
 import { trackParcel, type TrackResult } from "../../lib/public/tracking";
 import { nextStep, offRoute, stageOf, STAGES } from "../../lib/public/track-journey";
 import { SITE_URL } from "../../lib/public/site-map";
+import { expectedDelivery, pkClock } from "@raftaar/domain";
 
 export const metadata: Metadata = pageMeta("/track", "Track your parcel");
 
@@ -27,6 +28,8 @@ const T = {
     privacy: "For privacy, this page never shows names, phone numbers, addresses or amounts.",
     progress: "Delivery progress",
     promised: "Promised by",
+    expected: "Expected by",
+    estimateNote: "Our estimate. The promised date is set when the rider picks it up.",
     lateCredited: "Late: the delivery fee has been refunded to the seller.",
     share: "Share on WhatsApp",
     shareText: "Track my Raftaar parcel:",
@@ -47,6 +50,8 @@ const T = {
     privacy: "رازداری کے لیے یہ صفحہ کبھی نام، فون نمبر، پتہ یا رقم نہیں دکھاتا۔",
     progress: "ڈیلیوری کی پیش رفت",
     promised: "وعدے کی تاریخ",
+    expected: "متوقع تاریخ",
+    estimateNote: "یہ ہمارا اندازہ ہے۔ وعدے کی تاریخ رائیڈر کے پارسل اٹھانے پر طے ہوتی ہے۔",
     lateCredited: "تاخیر ہوئی: ڈیلیوری فیس سیلر کو واپس کر دی گئی ہے۔",
     share: "واٹس ایپ پر بھیجیں",
     shareText: "میرا رفتار پارسل ٹریک کریں:",
@@ -60,6 +65,15 @@ interface TrackPageProps {
     readonly awb?: string | string[];
     readonly lang?: string | string[];
   }>;
+}
+
+function day(iso: string, lang: "en" | "ur"): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "ur" ? "ur-PK" : "en-PK", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 }
 
 function when(iso: string, lang: "en" | "ur"): string {
@@ -80,6 +94,15 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
   const asked = raw.length > 0;
   const check = checkAwb(raw);
   const result: TrackResult | null = check.ok ? await trackParcel(check.awb) : null;
+  const expected =
+    result && result.found
+      ? expectedDelivery({
+          state: result.state,
+          service: result.service ?? null,
+          promisedOn: result.promised_on ?? null,
+          ...pkClock(new Date()),
+        })
+      : null;
 
   return (
     <>
@@ -130,18 +153,18 @@ export default async function TrackPage({ searchParams }: TrackPageProps) {
                   {lang === "ur" ? STATUS[result.state].ur : STATUS[result.state].en}
                 </p>
                 <p className="rx-trk__next">{nextStep(result.state, lang)}</p>
-                {result.promised_on ? (
+                {expected ? (
                   <p className="rx-trk__promise">
-                    {t.promised}{" "}
-                    <strong>
-                      {new Date(`${result.promised_on}T12:00:00Z`).toLocaleDateString(
-                        lang === "ur" ? "ur-PK" : "en-PK",
-                        { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" },
-                      )}
-                    </strong>
-                    {result.late_credited ? (
-                      <span className="rx-trk__late">{t.lateCredited}</span>
+                    {expected.kind === "promise" ? t.promised : t.expected}{" "}
+                    <strong>{day(expected.day, lang)}</strong>
+                    {expected.kind === "estimate" && !result.promised_on ? (
+                      <span className="rx-trk__estimate">{t.estimateNote}</span>
                     ) : null}
+                  </p>
+                ) : null}
+                {result.late_credited ? (
+                  <p className="rx-trk__promise">
+                    <span className="rx-trk__late">{t.lateCredited}</span>
                   </p>
                 ) : null}
                 <div className="rx-trk__route">
