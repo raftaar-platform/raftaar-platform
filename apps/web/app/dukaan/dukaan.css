@@ -1,0 +1,99 @@
+/* Dukaan OS (T-570): one-thumb shop screen. Targets 48 px (used standing at a counter). */
+.rx-dukaan__setup,
+.rx-dukaan__add {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.rx-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.rx-check input {
+  width: 22px;
+  height: 22px;
+}
+.rx-dukaan__bar {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.rx-dukaan__bar .rx-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rx-dukaan__bar .rx-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.rx-dukaan .rx-input,
+.rx-dukaan .rx-btn {
+  min-height: 48px;
+}
+.rx-dukaan__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rx-dukaan__item {
+  border: 1px solid var(--rx-line);
+  border-radius: 14px;
+  background: var(--rx-surface);
+}
+.rx-dukaan__row {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.rx-dukaan__name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rx-dukaan__name strong {
+  overflow-wrap: anywhere;
+}
+.rx-dukaan__stock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rx-dukaan__move {
+  display: grid;
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+.rx-dukaan__tabs {
+  display: flex;
+  gap: 8px;
+}
+.rx-dukaan__tabs .rx-btn {
+  flex: 1 1 0;
+}
+.rx-dukaan__qty {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rx-dukaan__empty {
+  padding: 24px 0;
+  color: var(--rx-ink-muted);
+}
