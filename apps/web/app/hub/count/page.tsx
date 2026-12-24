@@ -5,6 +5,7 @@ import { businessDate } from "@raftaar/domain";
 import { type ClosedCount, CountDesk } from "../../../components/hub/CountDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { COUNT_TEXT } from "../../../lib/hub/stock-count";
+import { hubPhotosFor } from "../../../lib/hub/hub-photos";
 
 export const metadata: Metadata = { title: "Stock count", robots: { index: false } };
 
@@ -21,12 +22,13 @@ export default async function CountPage({ searchParams }: { readonly searchParam
   // Only closed counts are readable (the open one stays blind).
   const { data: rows } = await supabase
     .from("stock_counts")
-    .select("business_date, expected, counted, missing, extra, close_note")
+    .select("id, business_date, expected, counted, missing, extra, close_note")
     .eq("node_id", chosen.id)
     .order("business_date", { ascending: false })
     .limit(8);
   const closed: ClosedCount[] = (
     (rows ?? []) as {
+      id: string;
       business_date: string;
       expected: number | null;
       counted: number | null;
@@ -35,6 +37,7 @@ export default async function CountPage({ searchParams }: { readonly searchParam
       close_note: string | null;
     }[]
   ).map((r) => ({
+    id: r.id,
     date: r.business_date,
     expected: r.expected ?? 0,
     counted: r.counted ?? 0,
@@ -44,6 +47,21 @@ export default async function CountPage({ searchParams }: { readonly searchParam
   }));
   const today = businessDate(new Date());
   const todayClosed = closed.find((c) => c.date === today) ?? null;
+  // Photos of recent counts, including today's open (blind) one: photos are not count data.
+  const { data: photoRows } = await supabase
+    .from("hub_photos")
+    .select("count_id")
+    .eq("node_id", chosen.id)
+    .not("count_id", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(60);
+  const countIds = [
+    ...new Set([
+      ...closed.flatMap((c) => (c.id ? [c.id] : [])),
+      ...((photoRows ?? []) as { count_id: string }[]).map((r) => r.count_id),
+    ]),
+  ];
+  const photos = await hubPhotosFor(supabase, "count", countIds);
   const other = lang === "ur" ? "en" : "ur";
 
   return (
@@ -74,6 +92,7 @@ export default async function CountPage({ searchParams }: { readonly searchParam
         <CountDesk
           lang={lang}
           node={chosen.id}
+          photos={photos}
           todayClosed={todayClosed}
           history={closed.filter((c) => c.date !== today)}
         />

@@ -2,15 +2,21 @@
 
 import { useState, useTransition } from "react";
 import { resolveIncident } from "../../app/hub/incidents/actions";
+import type { HubPhoto } from "../../lib/hub/hub-photos";
 import { type Incident, INCIDENT_TEXT, type OperatorRow } from "../../lib/hub/incidents";
+import { HubPhotoAttach, HubPhotoStrip } from "./HubPhotoAttach";
 
 export function IncidentDesk({
   lang,
+  node,
+  photos,
   open,
   closed,
   operators,
 }: {
   readonly lang: "en" | "ur";
+  readonly node: string;
+  readonly photos: Readonly<Record<string, readonly HubPhoto[]>>;
   readonly open: readonly Incident[];
   readonly closed: readonly Incident[];
   readonly operators: readonly OperatorRow[];
@@ -39,6 +45,13 @@ export function IncidentDesk({
                 {i.awb ? <span className="rx-ltr">{i.awb}</span> : null}
                 <small>{when(i.createdAt)}</small>
               </p>
+              <HubPhotoAttach
+                lang={lang}
+                node={node}
+                subject="incident"
+                refId={String(i.id)}
+                photos={photos[String(i.id)] ?? []}
+              />
               <form
                 className="rx-crates__receive"
                 onSubmit={(e) => {
@@ -113,6 +126,7 @@ export function IncidentDesk({
               <li key={i.id}>
                 {t.kinds[i.kind]} · <span className="rx-ltr">{i.crate}</span>
                 {i.awb ? <span className="rx-ltr"> · {i.awb}</span> : null} · {i.note}
+                <HubPhotoStrip lang={lang} photos={photos[String(i.id)] ?? []} />
               </li>
             ))}
           </ul>
