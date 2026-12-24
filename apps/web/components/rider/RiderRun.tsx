@@ -50,7 +50,15 @@ function locate(): Promise<Gps> {
   );
 }
 
-function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | "ur" }) {
+function ParcelCard({
+  p,
+  lang,
+  stop,
+}: {
+  readonly p: RunParcel;
+  readonly lang: "en" | "ur";
+  readonly stop: number;
+}) {
   const t = RIDER_TEXT[lang];
   const router = useRouter();
   const [mode, setMode] = useState<"idle" | "deliver" | "fail">("idle");
@@ -196,7 +204,13 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
   return (
     <article className="rx-card rx-run__card">
       <header className="rx-run__head">
-        <strong className="rx-ltr" dir="ltr">
+        <span
+          className="rx-run__stop"
+          aria-label={lang === "ur" ? `اسٹاپ ${stop}` : `Stop ${stop}`}
+        >
+          {stop}
+        </span>
+        <strong className="rx-ltr rx-run__awb" dir="ltr">
           {p.awb}
         </strong>
         {p.attempt > 1 ? (
@@ -424,6 +438,35 @@ function ParcelCard({ p, lang }: { readonly p: RunParcel; readonly lang: "en" | 
   );
 }
 
+/** Today at a glance (T-514): stops, cash to collect, cash stops. Big numbers for a quick look. */
+function RunSummary({
+  lang,
+  run,
+}: {
+  readonly lang: "en" | "ur";
+  readonly run: readonly RunParcel[];
+}) {
+  const cash = run.reduce((s, p) => s + p.codMinor, 0);
+  const cashStops = run.filter((p) => p.codMinor > 0).length;
+  const ur = lang === "ur";
+  return (
+    <dl className="rx-run__sum">
+      <div>
+        <dt>{ur ? "اسٹاپ" : "Stops"}</dt>
+        <dd className="rx-ltr">{run.length}</dd>
+      </div>
+      <div className="is-cash">
+        <dt>{ur ? "کل وصولی" : "Cash to collect"}</dt>
+        <dd className="rx-ltr">{rs(cash)}</dd>
+      </div>
+      <div>
+        <dt>{ur ? "نقد والے اسٹاپ" : "Cash stops"}</dt>
+        <dd className="rx-ltr">{cashStops}</dd>
+      </div>
+    </dl>
+  );
+}
+
 /** The rider's run (T-112): every parcel out for delivery, with call, map, deliver and could-not-deliver. */
 export function RiderRun({
   lang,
@@ -437,9 +480,10 @@ export function RiderRun({
     <p className="rx-lead">{t.empty}</p>
   ) : (
     <div className="rx-settings">
+      <RunSummary lang={lang} run={run} />
       <p className="rx-lead">{t.lead(run.length)}</p>
-      {run.map((p) => (
-        <ParcelCard key={p.awb} p={p} lang={lang} />
+      {run.map((p, i) => (
+        <ParcelCard key={p.awb} p={p} lang={lang} stop={i + 1} />
       ))}
     </div>
   );
