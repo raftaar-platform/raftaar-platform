@@ -10,4 +10,6 @@ Needs: the founders' offline `age` private key file, and `pg_restore` 17.
 4. Verify row counts against the source, then decide on cut-over.
 5. Securely delete `restore.dump` afterwards.
 
-Test this restore once a month (task T-028 acceptance criterion).
+Every night the workflow also restores the dump into a throwaway database on the runner and
+checks it (row counts, every journal balanced); the result is in the run summary. The decrypt
+test above (step 2) still needs the private key: do it once a month (T-028).
