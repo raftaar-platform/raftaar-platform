@@ -11,6 +11,7 @@
 @import "../styles/10-home-public-pages.css";
 @import "../styles/11-kpi-investor-card.css";
 @import "../styles/12-rewards.css";
+@import "../styles/13-market-checkout.css";
 
 /* next/font provides the files; tokens name the stacks. */
 :root {

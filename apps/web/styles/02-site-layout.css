@@ -357,6 +357,7 @@
 }
 [dir="rtl"] .rx-h1,
 [dir="rtl"] .rx-h2,
+[dir="rtl"] .rx-h3,
 [dir="rtl"] .rx-card__title,
 [dir="rtl"] .rx-dialog__title {
   font-family: var(--rx-font-urdu);
