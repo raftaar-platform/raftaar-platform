@@ -1,0 +1,39 @@
+# T-540: some Pakistani networks reset connections that use Encrypted ClientHello (ECH) or
+# HTTP/3 on Cloudflare. This turns both off for raftaarexpress.pk and prints the result.
+# Needs repository secrets CLOUDFLARE_ZONE_TOKEN (Zone Settings: Edit) and CLOUDFLARE_ZONE_ID.
+name: cloudflare-zone-settings
+on:
+  workflow_dispatch:
+  push:
+    branches: ["T-540/**"]
+    paths: [".github/workflows/cloudflare-zone-settings.yml"]
+permissions:
+  contents: read
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.CLOUDFLARE_ZONE_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+      ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+    steps:
+      - name: Turn off ECH and HTTP/3
+        run: |
+          set -u
+          api=https://api.cloudflare.com/client/v4
+          if [ -z "$TOKEN" ]; then echo "::error::No Cloudflare token secret"; exit 1; fi
+          if [ -z "$ZONE" ]; then
+            ZONE=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/zones?name=raftaarexpress.pk" | jq -r '.result[0].id // empty')
+          fi
+          if [ -z "$ZONE" ]; then echo "::error::Zone not found (check CLOUDFLARE_ZONE_ID or token zone access)"; exit 1; fi
+          ok=1
+          for s in ech http3 0rtt; do
+            r=$(curl -s -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+              --data '{"value":"off"}' "$api/zones/$ZONE/settings/$s")
+            if [ "$(echo "$r" | jq -r .success)" = "true" ]; then
+              echo "::notice::$s is now $(echo "$r" | jq -r .result.value)"
+            else
+              echo "::warning::$s not changed: $(echo "$r" | jq -c '[.errors[]?.message]')"
+              [ "$s" = "0rtt" ] || ok=0
+            fi
+          done
+          [ $ok = 1 ] || exit 1
