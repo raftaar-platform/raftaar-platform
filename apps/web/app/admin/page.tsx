@@ -236,6 +236,9 @@ export default async function AdminHome({
           <Link href="/admin/ratings" className="rx-btn rx-btn--secondary">
             Ratings
           </Link>
+          <Link href="/admin/rewards" className="rx-btn rx-btn--secondary">
+            Rewards
+          </Link>
           <Link href="/admin/health" className="rx-btn rx-btn--secondary">
             System health
           </Link>

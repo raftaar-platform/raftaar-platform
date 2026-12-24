@@ -28,3 +28,4 @@ export * from "./slo.js";
 export * from "./cod-withholding.js";
 export * from "./address-check";
 export * from "./rewards.js";
+export * from "./reward-badges.js";

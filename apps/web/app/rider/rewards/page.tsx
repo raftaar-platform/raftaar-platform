@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
+import { ActivityCard, parseActivity } from "../../../components/rewards/ActivityCard";
 import { RewardsCard, parseRewards } from "../../../components/rewards/RewardsCard";
 import { Banner } from "../../../components/ui/Feedback";
 import { supabaseServer } from "../../../lib/supabase/server";
@@ -9,7 +10,7 @@ import { supabaseServer } from "../../../lib/supabase/server";
 export const metadata: Metadata = { title: "Rewards", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-/** Rider: activity points and level (T-075). */
+/** Rider: activity points, level, badges, streak and challenges (T-075). */
 export default async function RiderRewards({
   searchParams,
 }: {
@@ -28,7 +29,10 @@ export default async function RiderRewards({
     .eq("profile_id", user.id)
     .maybeSingle();
   if (!rider) redirect(`/apply/rider?lang=${lang}`);
-  const { data, error } = await supabase.rpc("my_reward_points");
+  const [{ data, error }, { data: activity }] = await Promise.all([
+    supabase.rpc("my_reward_points"),
+    supabase.rpc("my_reward_activity"),
+  ]);
   const ur = lang === "ur";
 
   return (
@@ -50,6 +54,7 @@ export default async function RiderRewards({
           </Banner>
         ) : null}
         <RewardsCard data={parseRewards(data)} lang={lang} seller={false} />
+        <ActivityCard data={parseActivity(activity)} lang={lang} seller={false} />
       </main>
       <SiteFooter />
     </>
