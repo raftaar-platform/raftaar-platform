@@ -15,12 +15,12 @@ login in one step. Commission settlement comes later (T-143).
 
 | Route                         | File                                                                                                                               | Who       |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `/join/outlet`, `/join/hub`   | `app/join/[kind]/page.tsx`, `lib/join-text.ts`                                                                                     | Anyone    |
+| `/join/outlet`, `/join/hub`   | `app/join/[kind]/page.tsx`, `lib/public/join-text.ts`                                                                              | Anyone    |
 | `/apply/outlet`, `/apply/hub` | `app/apply/{outlet,hub}/page.tsx`, `components/apply/PartnerApplyPage.tsx`, `PartnerApplyForm.tsx`, `app/apply/partner-actions.ts` | Applicant |
 | `/admin/partners`             | `app/admin/partners/page.tsx`, `actions.ts`                                                                                        | Admin     |
 | `/counter`, `/hub`            | existing; approved partner lands here after sign-in                                                                                | Partner   |
 
-Helpers and wording: `lib/partner-apply.ts`.
+Helpers and wording: `lib/public/partner-apply.ts`.
 
 ## Database
 
@@ -69,10 +69,10 @@ day; commission per outlet (after T-143).
 
 ## Tests
 
-`supabase/tests/partner_applications.test.sql`; `apps/web/lib/partner-apply.test.ts`,
+`supabase/tests/partner_applications.test.sql`; `apps/web/lib/public/partner-apply.test.ts`,
 `join-text.test.ts`.
 
 ## Where to change what
 
 Terms → `packages/domain/src/partner-terms.ts` + ADR 0015 (founder decision). Who becomes what on
-approval → `review_partner_application`. Wording → `lib/partner-apply.ts`, `lib/join-text.ts`.
+approval → `review_partner_application`. Wording → `lib/public/partner-apply.ts`, `lib/public/join-text.ts`.

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { SellerPayoutList } from "../../../components/seller/SellerPayoutList";
-import { parseSellerPayouts } from "../../../lib/payouts";
+import { parseSellerPayouts } from "../../../lib/seller/payouts";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { CodPayouts } from "../../../components/seller/CodPayouts";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { BOOKING_TEXT } from "../../../lib/booking-text";
-import { parseCodSummary } from "../../../lib/cod-summary";
-import { COD_TEXT } from "../../../lib/cod-text";
+import { BOOKING_TEXT } from "../../../lib/booking/booking-text";
+import { parseCodSummary } from "../../../lib/seller/cod-summary";
+import { COD_TEXT } from "../../../lib/seller/cod-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "COD and payouts", robots: { index: false } };

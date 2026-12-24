@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { JobApplyForm } from "../../../components/careers/JobApplyForm";
 import { Banner } from "../../../components/ui/Feedback";
-import { CAREERS_TEXT, parseOpenings, SLUG } from "../../../lib/careers";
+import { CAREERS_TEXT, parseOpenings, SLUG } from "../../../lib/public/careers";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { sendCode } from "../../login/actions";
 

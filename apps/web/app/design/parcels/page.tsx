@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { ParcelList } from "../../../components/seller/ParcelList";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { type ParcelRow, pickupDates } from "../../../lib/parcels-list";
-import { PARCELS_TEXT } from "../../../lib/parcels-text";
+import { type ParcelRow, pickupDates } from "../../../lib/booking/parcels-list";
+import { PARCELS_TEXT } from "../../../lib/booking/parcels-text";
 
 export const metadata: Metadata = { title: "Parcels (sample)", robots: { index: false } };
 

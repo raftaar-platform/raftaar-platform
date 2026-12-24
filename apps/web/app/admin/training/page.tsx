@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { CARDS_FOR_ROLE, SOP_CARDS, type SopCardId } from "../../../lib/sop-cards";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { CARDS_FOR_ROLE, SOP_CARDS, type SopCardId } from "../../../lib/staff/sop-cards";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { recordCheck } from "./actions";
 

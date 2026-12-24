@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { type OpenBatch, ReturnsDesk } from "../../../components/hub/ReturnsDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { groupBySeller, parseReturns, RETURN_TEXT } from "../../../lib/returns";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { groupBySeller, parseReturns, RETURN_TEXT } from "../../../lib/hub/returns";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Returns", robots: { index: false } };

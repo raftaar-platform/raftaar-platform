@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { attemptFailed, deliver, type RiderResult, sendOtp } from "../../app/rider/actions";
-import { makeEvent, OUTBOX_TEXT } from "../../lib/outbox";
-import { enqueue, savePhoto } from "../../lib/outbox-store";
+import { makeEvent, OUTBOX_TEXT } from "../../lib/shared/outbox";
+import { enqueue, savePhoto } from "../../lib/shared/outbox-store";
 import {
   FAIL_REASONS,
   type FailReason,
@@ -12,10 +12,10 @@ import {
   mapsLink,
   retryDates,
   type RunParcel,
-} from "../../lib/rider";
-import { RIDER_TEXT } from "../../lib/rider-text";
+} from "../../lib/rider/rider";
+import { RIDER_TEXT } from "../../lib/rider/rider-text";
 
-import { speak } from "../../lib/voice";
+import { speak } from "../../lib/shared/voice";
 import { Banner } from "../ui/Feedback";
 import { PhotoPick } from "../ui/PhotoPick";
 import { rs } from "../../lib/shared/format";

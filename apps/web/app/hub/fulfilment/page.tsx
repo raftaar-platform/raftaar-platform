@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { PACKAGING_LABEL } from "../../../lib/fulfilment";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { PACKAGING_LABEL } from "../../../lib/seller/fulfilment";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import {
   addBin,

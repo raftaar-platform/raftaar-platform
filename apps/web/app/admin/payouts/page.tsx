@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PayoutDesk } from "../../../components/admin/PayoutDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { parseQueue } from "../../../lib/payouts";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { parseQueue } from "../../../lib/seller/payouts";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Seller payouts", robots: { index: false } };

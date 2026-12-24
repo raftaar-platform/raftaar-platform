@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { staffErrorFrom } from "../../../lib/staff-admin";
+import { staffErrorFrom } from "../../../lib/staff/staff-admin";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

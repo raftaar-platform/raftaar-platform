@@ -2,9 +2,9 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { bookHomePickup, previewHomePickup, type SendState } from "../../app/send/actions";
-import type { QuoteView } from "../../lib/booking";
-import { SLOTS } from "../../lib/customer-pickup";
-import { SEND_TEXT } from "../../lib/customer-pickup-text";
+import type { QuoteView } from "../../lib/booking/booking";
+import { SLOTS } from "../../lib/public/customer-pickup";
+import { SEND_TEXT } from "../../lib/public/customer-pickup-text";
 import { Banner } from "../ui/Feedback";
 
 const rs = (minor: number) => `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;

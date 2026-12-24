@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isInvitableRole, parseOverview } from "../lib/admin-data";
+import { isInvitableRole, parseOverview } from "../lib/admin/admin-data";
 
 describe("admin home", () => {
   it("reads the overview and shows bad values as zero", () => {

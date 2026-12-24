@@ -62,7 +62,7 @@ describe("Urdu video copy (T-096)", () => {
 
 describe("branding and contacts (T-096)", () => {
   it("shows the same phone and email as the website", () => {
-    const web = readFileSync(join(__dirname, "../../../apps/web/lib/contact.ts"), "utf8");
+    const web = readFileSync(join(__dirname, "../../../apps/web/lib/public/contact.ts"), "utf8");
     expect(web).toContain(`phoneDisplay: "${CONTACT.phoneDisplay}"`);
     expect(web).toContain(`email: "${CONTACT.email}"`);
   });

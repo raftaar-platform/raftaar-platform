@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { EditParcel } from "../../../components/seller/EditParcel";
-import { parseHistory } from "../../../lib/edit-parcel";
+import { parseHistory } from "../../../lib/booking/edit-parcel";
 
 export const metadata: Metadata = { title: "Edit parcel (sample)", robots: { index: false } };
 

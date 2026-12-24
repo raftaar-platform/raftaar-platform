@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseStaffList, staffErrorFrom, needs2fa } from "../lib/staff-admin";
+import { parseStaffList, staffErrorFrom, needs2fa } from "../lib/staff/staff-admin";
 import {
   deviceLabel,
   isDeviceKey,
   newDeviceKey,
   parseDeviceStatus,
   safeDeviceNext,
-} from "../lib/staff-device";
+} from "../lib/staff/staff-device";
 
 describe("staff device binding", () => {
   it("makes 43-character url-safe keys", () => {

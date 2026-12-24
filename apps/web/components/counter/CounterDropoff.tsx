@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { counterDropoff, type DropoffActionResult } from "../../app/counter/actions";
-import { DROPOFF_TEXT, dropoffLabel, dropoffRowError } from "../../lib/counter-dropoff";
-import { scannedAwbs } from "../../lib/hub";
+import { DROPOFF_TEXT, dropoffLabel, dropoffRowError } from "../../lib/counter/counter-dropoff";
+import { scannedAwbs } from "../../lib/hub/hub";
 import { Banner } from "../ui/Feedback";
 
 /** Seller drop-off panel on the counter (T-061): scan many labels, receive them here, print receipts. */

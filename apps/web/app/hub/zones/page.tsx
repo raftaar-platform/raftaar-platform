@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { ZoneEditor, type ZoneRow } from "../../../components/hub/ZoneEditor";
-import { parseBoard } from "../../../lib/hub";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { parseBoard } from "../../../lib/hub/hub";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Delivery areas", robots: { index: false } };

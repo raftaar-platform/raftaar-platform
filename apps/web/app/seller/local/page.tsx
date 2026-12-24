@@ -5,7 +5,7 @@ import { ShopLocation } from "../../../components/seller/ShopLocation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 
-import { LOCAL_TEXT, parseLocalJob } from "../../../lib/local-jobs";
+import { LOCAL_TEXT, parseLocalJob } from "../../../lib/public/local-jobs";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { cancelRider, requestRider } from "./actions";
 import { rs } from "../../../lib/shared/format";

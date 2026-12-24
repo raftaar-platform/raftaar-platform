@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { CodPayouts } from "../../../components/seller/CodPayouts";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { parseCodSummary } from "../../../lib/cod-summary";
-import { COD_TEXT } from "../../../lib/cod-text";
+import { parseCodSummary } from "../../../lib/seller/cod-summary";
+import { COD_TEXT } from "../../../lib/seller/cod-text";
 
 export const metadata: Metadata = { title: "COD and payouts (sample)", robots: { index: false } };
 

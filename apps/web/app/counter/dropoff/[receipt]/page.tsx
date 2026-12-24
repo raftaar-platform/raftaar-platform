@@ -7,7 +7,7 @@ import {
   dropoffLabel,
   parseDropoffNo,
   parseDropoffReceipt,
-} from "../../../../lib/counter-dropoff";
+} from "../../../../lib/counter/counter-dropoff";
 import { supabaseServer } from "../../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Drop-off receipt", robots: { index: false } };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCodSummary, signedRs } from "../lib/cod-summary";
+import { parseCodSummary, signedRs } from "../lib/seller/cod-summary";
 
 describe("COD summary", () => {
   it("reads the database answer and drops unknown rows", () => {

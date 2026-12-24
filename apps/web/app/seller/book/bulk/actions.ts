@@ -1,6 +1,6 @@
 "use server";
 
-import { type BookingError } from "../../../../lib/booking";
+import { type BookingError } from "../../../../lib/booking/booking";
 import {
   batchKeyFor,
   type BulkRowInput,
@@ -8,7 +8,7 @@ import {
   checkCsv,
   type CheckResult,
   MAX_ROWS,
-} from "../../../../lib/bulk-booking";
+} from "../../../../lib/booking/bulk-booking";
 import { supabaseServer } from "../../../../lib/supabase/server";
 
 /** Checks an uploaded CSV against the seller's cities and COD limit; books nothing. */

@@ -2,10 +2,10 @@
 
 import { pkMobile } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
-import { kgToGrams } from "../../lib/booking";
-import { isSlot, type SendError, sendErrorFrom } from "../../lib/customer-pickup";
-import type { QuoteView } from "../../lib/booking";
-import { quoteView } from "../../lib/booking";
+import { kgToGrams } from "../../lib/booking/booking";
+import { isSlot, type SendError, sendErrorFrom } from "../../lib/public/customer-pickup";
+import type { QuoteView } from "../../lib/booking/booking";
+import { quoteView } from "../../lib/booking/booking";
 import { supabaseServer } from "../../lib/supabase/server";
 import { UUID } from "../../lib/shared/format";
 

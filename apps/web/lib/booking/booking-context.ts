@@ -1,5 +1,5 @@
 /** What a booking screen needs before it opens (T-054, T-055): one loader for both screens. */
-import type { supabaseServer } from "./supabase/server";
+import type { supabaseServer } from "../supabase/server";
 
 type Client = Awaited<ReturnType<typeof supabaseServer>>;
 

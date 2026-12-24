@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { closeCount, type CountResult, scanStock, startCount } from "../../app/hub/count/actions";
-import { COUNT_TEXT } from "../../lib/stock-count";
+import { COUNT_TEXT } from "../../lib/hub/stock-count";
 import { CameraScan } from "../ui/CameraScan";
 
 export interface ClosedCount {

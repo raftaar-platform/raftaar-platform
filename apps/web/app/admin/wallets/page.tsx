@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
-import { parseWallets, WALLET_RESULT } from "../../../lib/wallets";
+import { parseWallets, WALLET_RESULT } from "../../../lib/admin/wallets";
 import { decideUnlock, lockWallet, releaseLock, requestUnlock } from "./actions";
 import { rs } from "../../../lib/shared/format";
 

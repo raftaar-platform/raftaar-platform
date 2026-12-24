@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { type RuleSetRow, PricingDesk, type TaxRow } from "../../../components/admin/PricingDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Pricing and tax", robots: { index: false } };

@@ -8,7 +8,7 @@ import {
   type LinkError,
   linkErrorFrom,
   pinOk,
-} from "../../../lib/buyer-link";
+} from "../../../lib/public/buyer-link";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
 
 export type BuyerResult = { readonly ok: true } | { readonly ok: false; readonly error: LinkError };

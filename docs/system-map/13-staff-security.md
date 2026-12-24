@@ -13,12 +13,12 @@ reset two-step and deactivate people.
 
 ## Screens
 
-| Route            | File                                         | Who         |
-| ---------------- | -------------------------------------------- | ----------- |
-| `/login`         | `app/login/*`                                | Everyone    |
-| `/admin`         | `app/admin/{page,actions}.tsx`               | Admin       |
-| `/admin/staff`   | `app/admin/staff/{page,actions}.tsx`         | Super admin |
-| every staff page | `lib/staff-auth.ts` (`requireVerifiedStaff`) | Staff       |
+| Route            | File                                               | Who         |
+| ---------------- | -------------------------------------------------- | ----------- |
+| `/login`         | `app/login/*`                                      | Everyone    |
+| `/admin`         | `app/admin/{page,actions}.tsx`                     | Admin       |
+| `/admin/staff`   | `app/admin/staff/{page,actions}.tsx`               | Super admin |
+| every staff page | `lib/staff/staff-auth.ts` (`requireVerifiedStaff`) | Staff       |
 
 ## Database
 

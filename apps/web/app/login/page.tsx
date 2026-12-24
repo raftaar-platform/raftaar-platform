@@ -1,11 +1,11 @@
-import { safeSellerNext } from "../../lib/login-next";
+import { safeSellerNext } from "../../lib/staff/login-next";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTACT, whatsapp } from "../../lib/contact";
+import { CONTACT, whatsapp } from "../../lib/public/contact";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { Field, Input } from "../../components/ui/Field";
-import { isLang, isLoginError, LOGIN_TEXT } from "../../lib/login-text";
+import { isLang, isLoginError, LOGIN_TEXT } from "../../lib/staff/login-text";
 import { sendCode, verifyCode } from "./actions";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };

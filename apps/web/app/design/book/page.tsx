@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { BookingForm } from "../../../components/seller/BookingForm";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { BOOKING_TEXT } from "../../../lib/booking-text";
+import { BOOKING_TEXT } from "../../../lib/booking/booking-text";
 
 export const metadata: Metadata = { title: "Booking form (sample)", robots: { index: false } };
 

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { approvePayout, payPayout } from "../../app/admin/payouts/actions";
 
-import { PAY_TEXT, type QueuePayout } from "../../lib/payouts";
+import { PAY_TEXT, type QueuePayout } from "../../lib/seller/payouts";
 import { PhotoPick } from "../ui/PhotoPick";
 import { rs } from "../../lib/shared/format";
 

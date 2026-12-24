@@ -9,8 +9,8 @@ import {
   type SealedCrate,
 } from "../../../components/hub/ManifestDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { MANIFEST_TEXT } from "../../../lib/manifests";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { MANIFEST_TEXT } from "../../../lib/hub/manifests";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Bus manifests", robots: { index: false } };

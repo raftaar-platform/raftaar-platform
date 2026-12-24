@@ -9,7 +9,7 @@ import {
   parseRun,
   pkDate,
   retryDates,
-} from "../lib/rider";
+} from "../lib/rider/rider";
 
 describe("rider", () => {
   it("reads the run defensively", () => {

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { pageMeta } from "../../lib/seo";
+import { pageMeta } from "../../lib/public/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { SocialLinks } from "../../components/SocialLinks";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { CONTACT, TEAM, initials, mailto, whatsapp } from "../../lib/contact";
-import { DELIVERIES_BEFORE_PLATFORM, FOUNDED, TRANSPORT_PARTNERS } from "../../lib/story";
+import { CONTACT, TEAM, initials, mailto, whatsapp } from "../../lib/public/contact";
+import { DELIVERIES_BEFORE_PLATFORM, FOUNDED, TRANSPORT_PARTNERS } from "../../lib/public/story";
 
 export const metadata: Metadata = pageMeta("/investors", "Investors and partners");
 

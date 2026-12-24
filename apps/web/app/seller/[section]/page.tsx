@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { isSellerSection, SECTION_TEXT, sectionHref } from "../../../lib/seller-sections";
+import { isSellerSection, SECTION_TEXT, sectionHref } from "../../../lib/seller/seller-sections";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Seller", robots: { index: false } };

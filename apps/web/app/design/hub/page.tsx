@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HubDesk } from "../../../components/hub/HubDesk";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { parseBoard } from "../../../lib/hub";
+import { parseBoard } from "../../../lib/hub/hub";
 
 export const metadata: Metadata = { title: "Hub desk (sample)", robots: { index: false } };
 

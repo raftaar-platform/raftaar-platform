@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseBoard, parseScanResults, scannedAwbs } from "../lib/hub";
+import { parseBoard, parseScanResults, scannedAwbs } from "../lib/hub/hub";
 
 describe("hub scanning", () => {
   it("splits scanner input, drops repeats and flags junk", () => {

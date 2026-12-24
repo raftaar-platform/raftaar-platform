@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { ParcelList, type PickupRow } from "../../../components/seller/ParcelList";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { BOOKING_TEXT } from "../../../lib/booking-text";
+import { BOOKING_TEXT } from "../../../lib/booking/booking-text";
 import {
   asFilter,
   asPage,
@@ -15,8 +15,8 @@ import {
   PAGE_SIZE,
   parseParcelRows,
   pickupDates,
-} from "../../../lib/parcels-list";
-import { PARCELS_TEXT } from "../../../lib/parcels-text";
+} from "../../../lib/booking/parcels-list";
+import { PARCELS_TEXT } from "../../../lib/booking/parcels-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Parcels", robots: { index: false } };

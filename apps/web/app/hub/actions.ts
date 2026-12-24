@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { parseScanResults, type ScanResult, scannedAwbs } from "../../lib/hub";
+import { parseScanResults, type ScanResult, scannedAwbs } from "../../lib/hub/hub";
 import { supabaseServer } from "../../lib/supabase/server";
 import { UUID } from "../../lib/shared/format";
 

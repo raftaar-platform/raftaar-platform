@@ -7,8 +7,8 @@ import {
   normalSeal,
   parseReceive,
   type ReceiveSummary,
-} from "../../../lib/crates";
-import { scannedAwbs } from "../../../lib/hub";
+} from "../../../lib/hub/crates";
+import { scannedAwbs } from "../../../lib/hub/hub";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

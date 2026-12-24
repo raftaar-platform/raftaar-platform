@@ -1,6 +1,6 @@
 /** Seller parcel list and pickup requests (T-105). Pure helpers, tested. */
 import { type ParcelState, PARCEL_STATES } from "@raftaar/domain";
-import { IN_TRANSIT_STATES } from "./seller-dashboard";
+import { IN_TRANSIT_STATES } from "../seller/seller-dashboard";
 
 export const PAGE_SIZE = 50;
 

@@ -4,7 +4,12 @@ import { createClient } from "@supabase/supabase-js";
 import { BidForm } from "../../../components/board/BidForm";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { BOARD_TEXT, type BoardView, isBoardToken, parseBoardView } from "../../../lib/load-board";
+import {
+  BOARD_TEXT,
+  type BoardView,
+  isBoardToken,
+  parseBoardView,
+} from "../../../lib/hub/load-board";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
 import { pkTime, rs } from "../../../lib/shared/format";
 

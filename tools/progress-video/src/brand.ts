@@ -1,6 +1,6 @@
 /**
  * Brand and contact details shown in every video (T-096). Business contacts only.
- * Must match apps/web/lib/contact.ts; a test checks that they agree.
+ * Must match apps/web/lib/public/contact.ts; a test checks that they agree.
  */
 export const BRAND = {
   indigo: "#2E0970",

@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 import { Field, Input, Select } from "../../../components/ui/Field";
-import { whatsapp } from "../../../lib/contact";
-import { canEdit, loadOnboarding, stepsDone } from "../../../lib/onboarding-data";
-import { isOnboardingError, ONBOARDING_TEXT } from "../../../lib/onboarding-text";
+import { whatsapp } from "../../../lib/public/contact";
+import { canEdit, loadOnboarding, stepsDone } from "../../../lib/seller/onboarding-data";
+import { isOnboardingError, ONBOARDING_TEXT } from "../../../lib/seller/onboarding-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 import {
   saveCnic,

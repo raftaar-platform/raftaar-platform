@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { type IncidentError, incidentError } from "../../../lib/incidents";
+import { type IncidentError, incidentError } from "../../../lib/hub/incidents";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export type IncidentResult =

@@ -2,20 +2,20 @@
 
 import { pkMobile } from "@raftaar/schemas";
 import { redirect } from "next/navigation";
-import { checkAwb } from "../../lib/awb-input";
-import { kgToGrams, rupeesToMinor } from "../../lib/booking";
+import { checkAwb } from "../../lib/shared/awb-input";
+import { kgToGrams, rupeesToMinor } from "../../lib/booking/booking";
 import {
   cleanWalletRef,
   type CounterError,
   counterErrorFrom,
   isWalletProvider,
-} from "../../lib/counter-booking";
+} from "../../lib/counter/counter-booking";
 import {
   type DropoffReceiptRef,
   type DropoffRow,
   parseDropoffResult,
-} from "../../lib/counter-dropoff";
-import { type FeeError, feeErrorFrom } from "../../lib/customer-fee";
+} from "../../lib/counter/counter-dropoff";
+import { type FeeError, feeErrorFrom } from "../../lib/public/customer-fee";
 import { supabaseServer } from "../../lib/supabase/server";
 import { UUID } from "../../lib/shared/format";
 

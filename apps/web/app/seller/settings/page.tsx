@@ -5,12 +5,12 @@ import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { SellerNav } from "../../../components/seller/SellerNav";
 import { Banner } from "../../../components/ui/Feedback";
 import { Field, Input, Select } from "../../../components/ui/Field";
-import { BOOKING_TEXT } from "../../../lib/booking-text";
-import { CONTACT, whatsapp } from "../../../lib/contact";
-import { ONBOARDING_TEXT } from "../../../lib/onboarding-text";
+import { BOOKING_TEXT } from "../../../lib/booking/booking-text";
+import { CONTACT, whatsapp } from "../../../lib/public/contact";
+import { ONBOARDING_TEXT } from "../../../lib/seller/onboarding-text";
 
-import { isSettingsError, parseSettings, toLocalMobile } from "../../../lib/settings-data";
-import { SETTINGS_TEXT } from "../../../lib/settings-text";
+import { isSettingsError, parseSettings, toLocalMobile } from "../../../lib/staff/settings-data";
+import { SETTINGS_TEXT } from "../../../lib/staff/settings-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { changePayout, savePickup } from "./actions";
 import { rs } from "../../../lib/shared/format";

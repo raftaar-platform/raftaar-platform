@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { approveDeposit, recordDeposit, saveTaxStatus } from "./actions";
 import { rs } from "../../../lib/shared/format";

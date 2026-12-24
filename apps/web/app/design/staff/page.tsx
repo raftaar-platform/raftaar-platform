@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { StaffList } from "../../../components/admin/StaffList";
-import { parseStaffList } from "../../../lib/staff-admin";
+import { parseStaffList } from "../../../lib/staff/staff-admin";
 
 export const metadata: Metadata = { title: "Staff (sample)", robots: { index: false } };
 

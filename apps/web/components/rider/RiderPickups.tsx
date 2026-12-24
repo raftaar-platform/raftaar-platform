@@ -7,16 +7,16 @@ import {
   pickupFailed,
   pickupScan,
 } from "../../app/rider/actions";
-import { makeEvent } from "../../lib/outbox";
-import { enqueue } from "../../lib/outbox-store";
-import { gpsOk, mapsLink } from "../../lib/rider";
+import { makeEvent } from "../../lib/shared/outbox";
+import { enqueue } from "../../lib/shared/outbox-store";
+import { gpsOk, mapsLink } from "../../lib/rider/rider";
 import {
   cleanScan,
   PICKUP_FAIL_REASONS,
   PICKUP_TEXT,
   type Pickup,
   type PickupFailReason,
-} from "../../lib/rider-pickup";
+} from "../../lib/rider/rider-pickup";
 import { Banner } from "../ui/Feedback";
 
 type Gps = { lat: number; lng: number; accuracy: number };

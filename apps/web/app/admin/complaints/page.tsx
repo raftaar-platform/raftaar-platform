@@ -3,10 +3,15 @@ import Link from "next/link";
 import { ComplaintThread } from "../../../components/ComplaintThread";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { shortDate } from "../../../lib/cod-summary";
-import { COMPLAINT_SELECT, isOpen, OUTCOMES, parseComplaints } from "../../../lib/complaints";
-import { COMPLAINTS_TEXT } from "../../../lib/complaints-text";
-import { requireVerifiedStaff } from "../../../lib/staff-auth";
+import { shortDate } from "../../../lib/seller/cod-summary";
+import {
+  COMPLAINT_SELECT,
+  isOpen,
+  OUTCOMES,
+  parseComplaints,
+} from "../../../lib/public/complaints";
+import { COMPLAINTS_TEXT } from "../../../lib/public/complaints-text";
+import { requireVerifiedStaff } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { replyComplaint, resolveComplaint, takeComplaint } from "./actions";
 

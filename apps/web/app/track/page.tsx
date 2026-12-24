@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { pageMeta } from "../../lib/seo";
+import { pageMeta } from "../../lib/public/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { StatusChip } from "../../components/ui/StatusChip";
 import { TrackForm } from "../../components/ui/TrackForm";
-import { AWB_MESSAGES, checkAwb } from "../../lib/awb-input";
-import { STATUS } from "../../lib/status";
-import { trackParcel, type TrackResult } from "../../lib/tracking";
+import { AWB_MESSAGES, checkAwb } from "../../lib/shared/awb-input";
+import { STATUS } from "../../lib/shared/status";
+import { trackParcel, type TrackResult } from "../../lib/public/tracking";
 
 export const metadata: Metadata = pageMeta("/track", "Track your parcel");
 

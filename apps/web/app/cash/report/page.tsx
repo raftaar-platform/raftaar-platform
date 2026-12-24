@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
 
-import { DAY_TEXT, parseDayReport, reportDay } from "../../../lib/day-report";
-import { requireStaffDevice } from "../../../lib/staff-auth";
+import { DAY_TEXT, parseDayReport, reportDay } from "../../../lib/hub/day-report";
+import { requireStaffDevice } from "../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { rs } from "../../../lib/shared/format";
 

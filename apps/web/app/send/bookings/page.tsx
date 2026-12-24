@@ -3,8 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { Banner } from "../../../components/ui/Feedback";
-import { parseBookings } from "../../../lib/customer-pickup";
-import { SEND_TEXT } from "../../../lib/customer-pickup-text";
+import { parseBookings } from "../../../lib/public/customer-pickup";
+import { SEND_TEXT } from "../../../lib/public/customer-pickup-text";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "My bookings", robots: { index: false } };

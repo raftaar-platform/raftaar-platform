@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { setVoice, speak, voiceOn } from "../../lib/voice";
+import { setVoice, speak, voiceOn } from "../../lib/shared/voice";
 
 const TEXT = {
   en: { on: "Voice on", off: "Voice off", hello: "Voice prompts are on." },

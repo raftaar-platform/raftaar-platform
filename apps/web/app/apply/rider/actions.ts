@@ -9,7 +9,7 @@ import {
   isVehicle,
   needsExpiry,
   sniffDoc,
-} from "../../../lib/rider-apply";
+} from "../../../lib/public/rider-apply";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

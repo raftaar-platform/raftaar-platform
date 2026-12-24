@@ -10,8 +10,8 @@ import {
   type LinkError,
   linkErrorFrom,
   parseView,
-} from "../../../lib/buyer-link";
-import { BUYER_TEXT } from "../../../lib/buyer-link-text";
+} from "../../../lib/public/buyer-link";
+import { BUYER_TEXT } from "../../../lib/public/buyer-link-text";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
 
 // Private page: never indexed, and the token in the address is never sent to other sites.

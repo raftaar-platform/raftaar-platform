@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { type CodSummary, shortDate, signedRs } from "../../lib/cod-summary";
-import { COD_TEXT } from "../../lib/cod-text";
+import { type CodSummary, shortDate, signedRs } from "../../lib/seller/cod-summary";
+import { COD_TEXT } from "../../lib/seller/cod-text";
 
 import { Banner } from "../ui/Feedback";
 import { rs } from "../../lib/shared/format";

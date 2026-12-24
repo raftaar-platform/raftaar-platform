@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isStaleDeployError, RELOAD_KEY, shouldAutoReload } from "../../lib/stale-deploy";
+import { isStaleDeployError, RELOAD_KEY, shouldAutoReload } from "../../lib/shared/stale-deploy";
 
 /** Friendly bilingual error screen (T-169). Reloads by itself once after a site update. */
 export function ErrorScreen({

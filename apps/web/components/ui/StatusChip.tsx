@@ -1,5 +1,5 @@
 import type { ParcelState } from "@raftaar/domain";
-import { STATUS } from "../../lib/status";
+import { STATUS } from "../../lib/shared/status";
 
 interface StatusChipProps {
   readonly state: ParcelState;

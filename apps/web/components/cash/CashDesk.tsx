@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { bankDeposit, type CashState, closeDay } from "../../app/cash/actions";
-import { CASH_TEXT } from "../../lib/cash-desk";
+import { CASH_TEXT } from "../../lib/hub/cash-desk";
 import { Banner } from "../ui/Feedback";
 import { PhotoPick } from "../ui/PhotoPick";
 import { rs } from "../../lib/shared/format";

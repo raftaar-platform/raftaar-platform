@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { isValidAwb } from "@raftaar/domain";
 import { pickedFile } from "../../../components/ui/PhotoPick";
-import { type CollectResult, parseCollect } from "../../../lib/collection";
-import { imageType } from "../../../lib/rider";
+import { type CollectResult, parseCollect } from "../../../lib/rider/collection";
+import { imageType } from "../../../lib/rider/rider";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { RTO_REASONS } from "@raftaar/domain";
 import { handOver, makeBatch, type ReturnResult, startReturn } from "../../app/hub/returns/actions";
-import { RETURN_TEXT, type SellerGroup } from "../../lib/returns";
+import { RETURN_TEXT, type SellerGroup } from "../../lib/hub/returns";
 import { CameraScan } from "../ui/CameraScan";
 
 export interface OpenBatch {

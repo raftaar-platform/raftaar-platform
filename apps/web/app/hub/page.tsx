@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { requireStaffDevice } from "../../lib/staff-auth";
+import { requireStaffDevice } from "../../lib/staff/staff-auth";
 import { HubDesk } from "../../components/hub/HubDesk";
-import { CASH_TEXT } from "../../lib/cash-desk";
+import { CASH_TEXT } from "../../lib/hub/cash-desk";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
-import { parseBoard } from "../../lib/hub";
-import { HUB_TEXT } from "../../lib/hub-text";
-import { hubMode, showsDesk, workflowsFor } from "../../lib/hub-mode";
-import { parseRooms, parseZones } from "../../lib/hub-sort";
+import { parseBoard } from "../../lib/hub/hub";
+import { HUB_TEXT } from "../../lib/hub/hub-text";
+import { hubMode, showsDesk, workflowsFor } from "../../lib/hub/hub-mode";
+import { parseRooms, parseZones } from "../../lib/hub/hub-sort";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Hub", robots: { index: false } };

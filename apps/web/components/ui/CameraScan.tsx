@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { awbFromScan } from "../../lib/camera-scan";
+import { awbFromScan } from "../../lib/shared/camera-scan";
 
 /** Minimal typing for the browser BarcodeDetector (Chrome on Android, Edge, Samsung Internet). */
 interface Detected {

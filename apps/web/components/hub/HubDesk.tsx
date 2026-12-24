@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { CameraScan } from "../ui/CameraScan";
-import { appendScan } from "../../lib/camera-scan";
+import { appendScan } from "../../lib/shared/camera-scan";
 import { planRun, type RiderRoom, zoneFor } from "@raftaar/domain";
-import type { Zone } from "../../lib/hub-sort";
+import type { Zone } from "../../lib/hub/hub-sort";
 import { useRef, useState, useTransition } from "react";
 import { dispatchParcels, type HubResult, receiveParcels, recordCall } from "../../app/hub/actions";
-import { type HubBoard, type ScanResult, scannedAwbs } from "../../lib/hub";
-import { HUB_TEXT, type HubLang } from "../../lib/hub-text";
+import { type HubBoard, type ScanResult, scannedAwbs } from "../../lib/hub/hub";
+import { HUB_TEXT, type HubLang } from "../../lib/hub/hub-text";
 
 import { Banner } from "../ui/Feedback";
 import { rs } from "../../lib/shared/format";

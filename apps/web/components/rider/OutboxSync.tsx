@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { syncOutbox, uploadPodPhoto } from "../../app/rider/actions";
-import { backoffMs, isFinished, OUTBOX_TEXT, type OutboxEvent } from "../../lib/outbox";
+import { backoffMs, isFinished, OUTBOX_TEXT, type OutboxEvent } from "../../lib/shared/outbox";
 import {
   deviceId,
   enqueue,
@@ -12,7 +12,7 @@ import {
   pending,
   remove,
   removePhoto,
-} from "../../lib/outbox-store";
+} from "../../lib/shared/outbox-store";
 
 /** ADR 0020: an offline delivery carries its photo on the phone; upload it first, then send the path. */
 async function withPhoto(e: OutboxEvent): Promise<OutboxEvent> {
@@ -30,7 +30,7 @@ async function withPhoto(e: OutboxEvent): Promise<OutboxEvent> {
   await removePhoto(key);
   return next;
 }
-import { speak } from "../../lib/voice";
+import { speak } from "../../lib/shared/voice";
 import { Banner } from "../ui/Feedback";
 
 /** Rider PWA shell (T-062): installs the service worker, shows online state and sends queued work. */

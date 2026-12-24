@@ -6,7 +6,7 @@ import {
   type ManifestError,
   manifestError,
   normalVehicle,
-} from "../../../lib/manifests";
+} from "../../../lib/hub/manifests";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

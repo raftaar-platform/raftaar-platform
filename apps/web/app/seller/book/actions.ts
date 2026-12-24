@@ -11,7 +11,7 @@ import {
   type QuoteView,
   rupeesToMinor,
   serviceFor,
-} from "../../../lib/booking";
+} from "../../../lib/booking/booking";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

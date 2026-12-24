@@ -1,5 +1,5 @@
 import { cancelInvite, inviteStaff, resendInvite } from "../../app/admin/actions";
-import { INVITABLE_ROLES } from "../../lib/admin-data";
+import { INVITABLE_ROLES } from "../../lib/admin/admin-data";
 import { type Column, DataTable } from "../ui/DataTable";
 import { Field, Input } from "../ui/Field";
 

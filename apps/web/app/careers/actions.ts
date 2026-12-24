@@ -2,8 +2,8 @@
 
 import { pkMobile } from "@raftaar/schemas";
 import { revalidatePath } from "next/cache";
-import { type CareerError, careerErrorFrom } from "../../lib/careers";
-import { sniffDoc } from "../../lib/rider-apply";
+import { type CareerError, careerErrorFrom } from "../../lib/public/careers";
+import { sniffDoc } from "../../lib/public/rider-apply";
 import { supabaseServer } from "../../lib/supabase/server";
 import { pickedFile } from "../../components/ui/PhotoPick";
 import { UUID } from "../../lib/shared/format";

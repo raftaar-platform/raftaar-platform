@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ComplaintThread } from "../../../components/ComplaintThread";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { SellerNav } from "../../../components/seller/SellerNav";
-import { shortDate } from "../../../lib/cod-summary";
-import { parseComplaints } from "../../../lib/complaints";
-import { COMPLAINTS_TEXT } from "../../../lib/complaints-text";
+import { shortDate } from "../../../lib/seller/cod-summary";
+import { parseComplaints } from "../../../lib/public/complaints";
+import { COMPLAINTS_TEXT } from "../../../lib/public/complaints-text";
 
 export const metadata: Metadata = { title: "Complaints (sample)", robots: { index: false } };
 

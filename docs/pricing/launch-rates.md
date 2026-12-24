@@ -19,7 +19,7 @@ These are before tax, so that with 16% GST from `tax_rules` the customer pays th
 all-in price (Rs 157 / 172 / 345 and Rs 274 / 305 / 611; checked with banker's rounding).
 "Each kg above 2 kg" is our assumption (the 1 kg step), not a PostEx figure.
 
-Published on raftaarexpress.pk/rates and the home page (`apps/web/lib/public-info.ts`).
+Published on raftaarexpress.pk/rates and the home page (`apps/web/lib/public/public-info.ts`).
 Status: **DRAFT** until two admins load it as a new rule-set version (maker-checker) and
 finance confirms the GST rate per province in `tax_rules`. Sources: storelala.com and
 ismailblogger.com summaries of the PostEx calculator (Oct–Dec 2026); check postex.pk before

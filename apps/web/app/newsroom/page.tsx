@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { pageMeta } from "../../lib/seo";
+import { pageMeta } from "../../lib/public/seo";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { NEWS_TEXT, parseNews, pkDateLong } from "../../lib/careers";
+import { NEWS_TEXT, parseNews, pkDateLong } from "../../lib/public/careers";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = pageMeta("/newsroom", "Newsroom");

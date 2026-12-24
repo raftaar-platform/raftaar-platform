@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { awbFromScan } from "../../../lib/camera-scan";
-import { type CountError, countError } from "../../../lib/stock-count";
+import { awbFromScan } from "../../../lib/shared/camera-scan";
+import { type CountError, countError } from "../../../lib/hub/stock-count";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

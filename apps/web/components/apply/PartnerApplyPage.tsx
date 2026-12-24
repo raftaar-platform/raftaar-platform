@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { sendCode } from "../../app/login/actions";
-import { PARTNER_TEXT, type PartnerKind, parsePartnerApps } from "../../lib/partner-apply";
+import { PARTNER_TEXT, type PartnerKind, parsePartnerApps } from "../../lib/public/partner-apply";
 import { supabaseServer } from "../../lib/supabase/server";
 import { SiteFooter, SiteHeader } from "../SiteChrome";
 import { Banner } from "../ui/Feedback";

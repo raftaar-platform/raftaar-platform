@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { staffMfaStatus } from "../../lib/staff-auth";
+import { staffMfaStatus } from "../../lib/staff/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const dynamic = "force-dynamic";

@@ -88,4 +88,4 @@ failed attempts by reason; COD handed in the same day (target 100%); riders bloc
 ## Where to change what
 
 Proof rules → `rider_deliver` (founder decision needed, BR-01). Cash rules → ADR 0018 / 0019 and
-`packages/domain/src/freelance-limits.ts`. Wording → `apps/web/lib/hub-text.ts` and rider texts.
+`packages/domain/src/freelance-limits.ts`. Wording → `apps/web/lib/hub/hub-text.ts` and rider texts.

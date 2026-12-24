@@ -10,7 +10,7 @@ import { Banner, Toast } from "../../components/ui/Feedback";
 import { Field, Input, Select } from "../../components/ui/Field";
 import { StatusChip } from "../../components/ui/StatusChip";
 import { TrackForm } from "../../components/ui/TrackForm";
-import { STATUS } from "../../lib/status";
+import { STATUS } from "../../lib/shared/status";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 

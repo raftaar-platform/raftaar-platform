@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RiderLocal } from "../../../components/rider/RiderLocal";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { type LocalOffer, parseLocalJob, RIDER_LOCAL_TEXT } from "../../../lib/local-jobs";
+import { type LocalOffer, parseLocalJob, RIDER_LOCAL_TEXT } from "../../../lib/public/local-jobs";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Shop deliveries", robots: { index: false } };

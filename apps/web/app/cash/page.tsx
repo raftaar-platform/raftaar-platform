@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { CashDesk } from "../../components/cash/CashDesk";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
-import { CASH_TEXT } from "../../lib/cash-desk";
-import { COUNTER_TEXT } from "../../lib/counter-text";
-import { requireStaffDevice } from "../../lib/staff-auth";
+import { CASH_TEXT } from "../../lib/hub/cash-desk";
+import { COUNTER_TEXT } from "../../lib/counter/counter-text";
+import { requireStaffDevice } from "../../lib/staff/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
 import { rs } from "../../lib/shared/format";
 

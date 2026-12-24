@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
-import { pageMeta } from "../../lib/seo";
+import { pageMeta } from "../../lib/public/seo";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = pageMeta("/status", "System status");

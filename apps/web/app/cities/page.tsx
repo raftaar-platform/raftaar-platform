@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DeliveryCounter } from "../../components/DeliveryCounter";
 import { InfoPage } from "../../components/InfoPage";
-import { LAUNCHES, type LaunchStatus } from "../../lib/public-info";
-import { pageMeta } from "../../lib/seo";
+import { LAUNCHES, type LaunchStatus } from "../../lib/public/public-info";
+import { pageMeta } from "../../lib/public/seo";
 
 export const metadata: Metadata = pageMeta("/cities", "Cities and pickup points");
 

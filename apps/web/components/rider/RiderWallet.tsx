@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { OUTBOX_CHANGED, pending } from "../../lib/outbox-store";
-import { type Wallet, WALLET_TEXT, walletView } from "../../lib/rider-wallet";
-import { speak } from "../../lib/voice";
+import { OUTBOX_CHANGED, pending } from "../../lib/shared/outbox-store";
+import { type Wallet, WALLET_TEXT, walletView } from "../../lib/rider/rider-wallet";
+import { speak } from "../../lib/shared/voice";
 import { Banner } from "../ui/Feedback";
 
 const KEY = "rx-rider-wallet";

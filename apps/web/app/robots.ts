@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PRIVATE_PATHS, SITE_URL } from "../lib/site-map";
+import { PRIVATE_PATHS, SITE_URL } from "../lib/public/site-map";
 
 export default function robots(): MetadataRoute.Robots {
   return {

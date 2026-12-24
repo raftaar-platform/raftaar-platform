@@ -7,8 +7,8 @@ import {
   parseView,
   pinOk,
   rupees,
-} from "../lib/buyer-link";
-import { PRIVATE_PATHS } from "../lib/site-map";
+} from "../lib/public/buyer-link";
+import { PRIVATE_PATHS } from "../lib/public/site-map";
 
 describe("buyer link", () => {
   it("accepts only 32-character url-safe tokens", () => {

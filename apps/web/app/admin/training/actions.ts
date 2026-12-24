@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isSopCardId } from "../../../lib/sop-cards";
+import { isSopCardId } from "../../../lib/staff/sop-cards";
 import { supabaseServer } from "../../../lib/supabase/server";
 
 /** A trainer records a hands-on check result (T-200). */

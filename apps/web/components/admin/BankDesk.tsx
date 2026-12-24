@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { type ImportState, importLines, matchLine } from "../../app/admin/bank/actions";
-import { MATCH_TEXT } from "../../lib/bank-lines";
+import { MATCH_TEXT } from "../../lib/admin/bank-lines";
 
 import { Banner } from "../ui/Feedback";
 import { rs } from "../../lib/shared/format";

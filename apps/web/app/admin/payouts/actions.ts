@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { pickedFile } from "../../../components/ui/PhotoPick";
-import { cleanLast4, cleanTxn, type PayError, payErrorFrom } from "../../../lib/payouts";
-import { imageType } from "../../../lib/rider";
+import { cleanLast4, cleanTxn, type PayError, payErrorFrom } from "../../../lib/seller/payouts";
+import { imageType } from "../../../lib/rider/rider";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

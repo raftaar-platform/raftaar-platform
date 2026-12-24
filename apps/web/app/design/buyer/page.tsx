@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { BuyerLink } from "../../../components/buyer/BuyerLink";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { parseView } from "../../../lib/buyer-link";
-import { BUYER_TEXT } from "../../../lib/buyer-link-text";
+import { parseView } from "../../../lib/public/buyer-link";
+import { BUYER_TEXT } from "../../../lib/public/buyer-link-text";
 
 export const metadata: Metadata = { title: "Buyer link (sample)", robots: { index: false } };
 

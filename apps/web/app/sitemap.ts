@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { GUIDES } from "../lib/guides";
-import { PUBLIC_PAGES, SITE_UPDATED, SITE_URL } from "../lib/site-map";
+import { GUIDES } from "../lib/public/guides";
+import { PUBLIC_PAGES, SITE_UPDATED, SITE_URL } from "../lib/public/site-map";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = PUBLIC_PAGES.map((p) => ({

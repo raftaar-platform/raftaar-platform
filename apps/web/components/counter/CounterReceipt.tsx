@@ -1,5 +1,5 @@
-import { type Receipt, receiptLabel } from "../../lib/counter-booking";
-import { COUNTER_BOOKING_TEXT } from "../../lib/counter-booking-text";
+import { type Receipt, receiptLabel } from "../../lib/counter/counter-booking";
+import { COUNTER_BOOKING_TEXT } from "../../lib/counter/counter-booking-text";
 
 const rs = (minor: number) => `Rs ${Math.round(minor / 100).toLocaleString("en-PK")}`;
 const when = (iso: string) =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { code128Path, code128Values, code128Widths, qrPath } from "../lib/barcode";
+import { code128Path, code128Values, code128Widths, qrPath } from "../lib/shared/barcode";
 
 describe("Code 128", () => {
   it("uses set B for letters and set C for the digit tail of an AWB", () => {

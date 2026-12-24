@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "../../components/InfoPage";
-import { COD_FEE, RATE_CARD, RATE_WEIGHTS } from "../../lib/public-info";
-import { pageMeta } from "../../lib/seo";
+import { COD_FEE, RATE_CARD, RATE_WEIGHTS } from "../../lib/public/public-info";
+import { pageMeta } from "../../lib/public/seo";
 
 export const metadata: Metadata = pageMeta("/rates", "Delivery rates");
 

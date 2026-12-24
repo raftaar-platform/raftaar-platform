@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
 import { SellerDashboard } from "../../../components/seller/SellerDashboard";
-import { EMPTY_DASHBOARD, SAMPLE_DASHBOARD } from "../../../lib/seller-dashboard";
+import { EMPTY_DASHBOARD, SAMPLE_DASHBOARD } from "../../../lib/seller/seller-dashboard";
 
 export const metadata: Metadata = { title: "Seller dashboard (sample)", robots: { index: false } };
 

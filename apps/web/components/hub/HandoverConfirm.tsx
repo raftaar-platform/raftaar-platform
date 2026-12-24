@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { confirmHandover } from "../../app/m/[token]/actions";
-import { type ConfirmResult, HANDOVER_TEXT } from "../../lib/handover";
+import { type ConfirmResult, HANDOVER_TEXT } from "../../lib/hub/handover";
 
 export function HandoverConfirm({
   token,

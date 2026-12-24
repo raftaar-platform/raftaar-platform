@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { RTO_REASONS } from "@raftaar/domain";
-import { awbFromScan } from "../../../lib/camera-scan";
-import { type ReturnError, returnError } from "../../../lib/returns";
+import { awbFromScan } from "../../../lib/shared/camera-scan";
+import { type ReturnError, returnError } from "../../../lib/hub/returns";
 import { supabaseServer } from "../../../lib/supabase/server";
 import { UUID } from "../../../lib/shared/format";
 

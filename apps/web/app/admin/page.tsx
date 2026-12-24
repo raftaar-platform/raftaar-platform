@@ -5,9 +5,9 @@ import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { Banner } from "../../components/ui/Feedback";
 import { PickupQueue, type QueueRow } from "../../components/admin/PickupQueue";
 import { type InviteRow, StaffSection } from "../../components/admin/StaffSection";
-import { parseOverview } from "../../lib/admin-data";
-import { isSlot } from "../../lib/parcels-list";
-import { requireVerifiedStaff } from "../../lib/staff-auth";
+import { parseOverview } from "../../lib/admin/admin-data";
+import { isSlot } from "../../lib/booking/parcels-list";
+import { requireVerifiedStaff } from "../../lib/staff/staff-auth";
 import { supabaseServer } from "../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };

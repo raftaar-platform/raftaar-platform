@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { type SellerDashboardData } from "../../lib/seller-dashboard";
-import { SELLER_TEXT } from "../../lib/seller-text";
+import { type SellerDashboardData } from "../../lib/seller/seller-dashboard";
+import { SELLER_TEXT } from "../../lib/seller/seller-text";
 import { DataTable } from "../ui/DataTable";
 import { SellerNav } from "./SellerNav";
 import { Banner } from "../ui/Feedback";

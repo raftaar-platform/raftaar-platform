@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { BookingGate } from "../../lib/booking-context";
-import { BOOKING_TEXT, type BookingLang } from "../../lib/booking-text";
-import { whatsapp } from "../../lib/contact";
+import type { BookingGate } from "../../lib/booking/booking-context";
+import { BOOKING_TEXT, type BookingLang } from "../../lib/booking/booking-text";
+import { whatsapp } from "../../lib/public/contact";
 import { Banner } from "../ui/Feedback";
 
 /** What a seller sees when booking is not open yet, with the way forward (T-054, T-055). */

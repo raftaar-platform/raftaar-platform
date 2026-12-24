@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { RiderRun } from "../../../components/rider/RiderRun";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
-import { parseRun } from "../../../lib/rider";
-import { RIDER_TEXT } from "../../../lib/rider-text";
+import { parseRun } from "../../../lib/rider/rider";
+import { RIDER_TEXT } from "../../../lib/rider/rider-text";
 
 export const metadata: Metadata = { title: "Rider (sample)", robots: { index: false } };
 

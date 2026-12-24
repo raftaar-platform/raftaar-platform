@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { applyAsPartner, type PartnerState } from "../../app/apply/partner-actions";
-import { PARTNER_TEXT, type PartnerKind } from "../../lib/partner-apply";
+import { PARTNER_TEXT, type PartnerKind } from "../../lib/public/partner-apply";
 import { Banner } from "../ui/Feedback";
 
 /** Outlet / hub partner application form (T-127 / T-128). */

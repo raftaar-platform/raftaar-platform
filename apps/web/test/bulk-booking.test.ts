@@ -6,7 +6,7 @@ import {
   MAX_ROWS,
   parseCsv,
   TEMPLATE_CSV,
-} from "../lib/bulk-booking";
+} from "../lib/booking/bulk-booking";
 
 const CITIES = [
   { id: "00000000-0000-4000-8000-000000000001", name: "Islamabad" },

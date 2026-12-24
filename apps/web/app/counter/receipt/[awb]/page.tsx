@@ -4,9 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { CounterReceipt } from "../../../../components/counter/CounterReceipt";
 import { PrintButton } from "../../../../components/labels/PrintButton";
 import { ShippingLabel } from "../../../../components/labels/ShippingLabel";
-import { parseReceipt } from "../../../../lib/counter-booking";
-import { COUNTER_BOOKING_TEXT } from "../../../../lib/counter-booking-text";
-import { requireStaffDevice } from "../../../../lib/staff-auth";
+import { parseReceipt } from "../../../../lib/counter/counter-booking";
+import { COUNTER_BOOKING_TEXT } from "../../../../lib/counter/counter-booking-text";
+import { requireStaffDevice } from "../../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../../lib/supabase/server";
 
 export const metadata: Metadata = { title: "Receipt", robots: { index: false } };

@@ -1,4 +1,4 @@
-import { ldJson } from "../lib/seo";
+import { ldJson } from "../lib/public/seo";
 
 /** Structured data for search engines and AI answer engines. Server component. */
 export function JsonLd({ data }: { readonly data: unknown }) {

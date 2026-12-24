@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../../components/SiteChrome";
 import { Banner } from "../../../../components/ui/Feedback";
 
-import { OUTCOMES } from "../../../../lib/complaints";
-import { COMPLAINTS_TEXT } from "../../../../lib/complaints-text";
-import { requireVerifiedStaff } from "../../../../lib/staff-auth";
+import { OUTCOMES } from "../../../../lib/public/complaints";
+import { COMPLAINTS_TEXT } from "../../../../lib/public/complaints-text";
+import { requireVerifiedStaff } from "../../../../lib/staff/staff-auth";
 import { supabaseServer } from "../../../../lib/supabase/server";
 import { approveCompensation, decideAppeal } from "../actions";
 import { rs } from "../../../../lib/shared/format";

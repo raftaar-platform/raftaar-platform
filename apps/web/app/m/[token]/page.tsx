@@ -9,7 +9,7 @@ import {
   isHandoverToken,
   type PartnerView,
   parsePartnerView,
-} from "../../../lib/handover";
+} from "../../../lib/hub/handover";
 import { SUPABASE_URL, supabaseKey } from "../../../lib/supabase/config";
 
 // Private page for the bus conductor: never indexed, link never sent to other sites.
