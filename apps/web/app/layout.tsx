@@ -1,3 +1,4 @@
+import { OfflineNotice } from "../components/ui/OfflineNotice";
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <ErrorFocus />
+        <OfflineNotice />
         {children}
       </body>
     </html>
