@@ -17,7 +17,7 @@
     "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "1.21.1",
+    "@opennextjs/cloudflare": "1.21.2",
     "@raftaar/domain": "workspace:*",
     "@raftaar/schemas": "workspace:*",
     "@raftaar/tokens": "workspace:*",
